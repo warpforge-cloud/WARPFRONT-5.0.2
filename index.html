@@ -96,6 +96,12 @@ body.card-detail-open{overflow:hidden}
 @keyframes combatHitBloom{0%{opacity:0;transform:scale(.72)}27%{opacity:.95}100%{opacity:0;transform:scale(1.28)}}
 @media(prefers-reduced-motion:reduce){.unit.fx-attacking-melee,.unit.fx-attacking-ranged,.unit.fx-attacking-melee::after,.unit.fx-attacking-ranged::after,.unit.fx-hit,.unit.fx-hit::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
+<style id="supplied-unit-art-styles">
+.card-artwork img.card-artwork-img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;padding:5px 12px 0;background:radial-gradient(ellipse at 50% 42%,rgba(77,96,84,.22),transparent 72%)}
+.leader-crest{overflow:hidden}
+.leader-crest.has-portrait:after{display:none!important;content:none!important}
+.leader-portrait-img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
+</style>
 </head>
 <body>
 <style>
@@ -1722,7 +1728,9 @@ function cardClassificationBadges(ci){
   return '<span class="badge class-chip">'+(CARD_TYPE_LABELS[meta.type]||'单位')+'</span><span class="badge class-chip">'+(CARD_ROLE_LABELS[meta.role]||'通用')+'</span>';
 }
 
-function cardArtwork(ci){
+const CARD_ART_URLS={"0":"https://aka.doubaocdn.com/l/jamtBVL3ty","1":"https://aka.doubaocdn.com/l/WiUEjB5B0j","2":"https://aka.doubaocdn.com/l/UemZRVurRV","3":"https://aka.doubaocdn.com/l/wdV3Yzmjmo","4":"https://aka.doubaocdn.com/l/JBvloQhm8u","5":"https://aka.doubaocdn.com/l/2VqjbVUJrJ","6":"https://aka.doubaocdn.com/l/rGBVwqSyVH","7":"https://aka.doubaocdn.com/l/wee2VGaOpx","8":"https://aka.doubaocdn.com/l/xVLqp2LeVU","10":"https://aka.doubaocdn.com/l/6FBrXDagir","12":"https://aka.doubaocdn.com/l/zwOuMw6GaB","13":"https://aka.doubaocdn.com/l/J4T14pSMJE","14":"https://aka.doubaocdn.com/l/5vJdupkAQ7","15":"https://aka.doubaocdn.com/l/kowpz0mUb2","16":"https://aka.doubaocdn.com/l/qgiU2t6eUr","17":"https://aka.doubaocdn.com/l/7eMC7fDKYU","19":"https://aka.doubaocdn.com/l/2HvdBQrMfs","21":"https://aka.doubaocdn.com/l/jXWavq0oQ6","29":"https://aka.doubaocdn.com/l/GO007deZY2","40":"https://aka.doubaocdn.com/l/PazF6PgZa3","42":"https://aka.doubaocdn.com/l/betCwf81Vo"};
+const LEADER_ART_URLS={cadia:'https://aka.doubaocdn.com/l/rGBVwqSyVH',emperors:'https://aka.doubaocdn.com/l/wWk0OkyVUH',marbo:'https://aka.doubaocdn.com/l/FEcsiSfDxh',straken:'https://aka.doubaocdn.com/l/YeJInvD1K9'};
+function cardArtworkFallback(ci){
  const c=CARDS[ci],meta=CARD_CLASSIFICATION[ci]||{type:'infantry',role:'support'};
  const f=c.faction||'cadia',palette=f==='catachan'?['#9bbf73','#27452f','#d5e4a8']:f==='emperors'?['#c18bcf','#41294e','#f0d59b']:['#b9c69b','#2b3c3c','#e0d1a1'];
  const id='art-'+ci,seed=ci*17+31,rot=seed%28-14;
@@ -1736,6 +1744,21 @@ function cardArtwork(ci){
  else if(meta.type==='aircraft')silhouette='<path d="M400 83 L424 143 L540 187 L535 204 L423 185 L414 235 L443 250 L438 263 L400 250 L362 263 L357 250 L386 235 L377 185 L265 204 L260 187 L376 143Z" fill="'+palette[0]+'" fill-opacity=".16" stroke="'+palette[2]+'" stroke-width="5" stroke-linejoin="round"/>';
  else silhouette='<circle cx="400" cy="115" r="34" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5"/><path d="M334 222 C340 166 366 150 400 150 C434 150 460 166 466 222Z" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5" stroke-linejoin="round"/><path d="M366 174 L340 202 M434 174 L460 202" stroke="'+palette[0]+'" stroke-width="9" stroke-linecap="round"/>';
  return '<svg viewBox="0 0 800 310" role="img" aria-label="'+esc(c.name)+' 阵营兵种插画" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+palette[1]+'"/><stop offset="1" stop-color="#0b141b"/></linearGradient><radialGradient id="'+id+'glow"><stop offset="0" stop-color="'+palette[0]+'" stop-opacity=".35"/><stop offset="1" stop-color="'+palette[0]+'" stop-opacity="0"/></radialGradient></defs><rect width="800" height="310" fill="url(#'+id+')"/><ellipse cx="400" cy="155" rx="280" ry="190" fill="url(#'+id+'glow)"/><g opacity=".22" stroke="'+palette[2]+'" fill="none"><circle cx="400" cy="155" r="126" stroke-width="2"/><circle cx="400" cy="155" r="102" stroke-width="1.5"/><path d="M65 155H250 M550 155H735 M400 18V50 M400 260V292" stroke-width="2"/></g><g transform="rotate('+rot+' 400 155)">'+crest+silhouette+'</g><g fill="'+palette[2]+'" opacity=".55"><circle cx="'+(120+seed%30)+'" cy="72" r="3"/><circle cx="'+(650-seed%40)+'" cy="235" r="4"/><circle cx="180" cy="218" r="2"/><circle cx="620" cy="88" r="2"/></g></svg>';
+}
+function cardArtwork(ci){
+ const c=CARDS[ci],src=CARD_ART_URLS[ci];
+ if(!src||!c)return cardArtworkFallback(ci);
+ return '<img class="card-artwork-img" data-card-art="'+ci+'" src="'+src+'" alt="'+esc(c.name)+'" loading="eager" decoding="async" referrerpolicy="no-referrer">';
+}
+function installCardArtworkFallback(){
+ document.querySelectorAll('img.card-artwork-img').forEach(img=>{
+  if(img.dataset.fallbackBound==='true')return;img.dataset.fallbackBound='true';
+  img.addEventListener('error',()=>{const ci=Number(img.dataset.cardArt),holder=document.createElement('div');holder.innerHTML=cardArtworkFallback(ci);if(holder.firstElementChild)img.replaceWith(holder.firstElementChild);},{once:true});
+ });
+ document.querySelectorAll('img.leader-portrait-img').forEach(img=>{
+  if(img.dataset.fallbackBound==='true')return;img.dataset.fallbackBound='true';
+  img.addEventListener('error',()=>{img.remove();img.parentElement?.classList.remove('has-portrait');},{once:true});
+ });
 }
 function cardDetailModal(ci){
  const c=CARDS[ci];if(!c)return '';
@@ -1758,8 +1781,9 @@ const s=state(),l=engine.leader(side),p=side==='p',faction=p?s.playerFaction:s.e
 const ratio=Math.max(0,Math.min(100,(hp/maxHp)*100));
 const title=theme==='emperors'?'帝皇之子 · 混沌远征军':theme==='catachan'?'卡塔昌丛林突击军 · CATACHAN':'星界军 · 卡迪亚战区';
 const rank=theme==='emperors'?'PRIMARCH / COMMANDER':theme==='catachan'?'JUNGLE COMMAND / CATACHAN':'HIGH COMMAND / REGIMENTAL';
+const leaderPortrait=LEADER_ART_URLS[commander]||null;
 let html=`<section class="leader-card ${p?'player-side':'enemy-side'} faction-${theme}" data-entity="commander" data-side="${side}" data-faction="${theme}" data-commander="${esc(commander)}">
-<div class="leader-head"><div><div class="leader-kicker">${title}</div><div class="leader-name">${esc(l.name)}</div><div class="leader-rank">${rank} · ${p?'FRIENDLY':'HOSTILE'} COMMAND</div></div><div class="leader-crest" aria-hidden="true"></div></div>
+<div class="leader-head"><div><div class="leader-kicker">${title}</div><div class="leader-name">${esc(l.name)}</div><div class="leader-rank">${rank} · ${p?'FRIENDLY':'HOSTILE'} COMMAND</div></div><div class="leader-crest ${leaderPortrait?'has-portrait':''}" aria-hidden="true">${leaderPortrait?'<img class="leader-portrait-img" src="'+leaderPortrait+'" alt="'+esc(l.name)+'" loading="eager" decoding="async" referrerpolicy="no-referrer">':''}</div></div>
 <div class="leader-body"><div class="leader-vitals"><span class="leader-hp ${p?'green':'red'}">${hp}<small style="font-size:11px;color:#8fa0ab;font-weight:700"> / ${maxHp} HP</small></span><span class="badge ${p?'good':'warn'}">${armor} 护甲</span></div><div class="hp-track"><div class="hp-fill" style="width:${ratio}%;${p?'':'background:linear-gradient(90deg,#a94f50,#e28f80)'}"></div></div>
 <div class="leader-metrics"><div class="leader-metric"><span>ARMOR</span><b>${armor}</b></div><div class="leader-metric"><span>MELEE</span><b>${engine.leaderPower(side,'近战')}</b></div><div class="leader-metric"><span>RANGED</span><b>${l.r}</b></div></div>
 <div class="leader-lore"><b>Passive doctrine / 被动</b>${esc(l.passive)}</div><div class="leader-lore"><b>Signature command / 主动技能</b>${esc(l.skill)} · ${l.cost} 能量</div></div>`;
@@ -2066,7 +2090,7 @@ function installCatachanImageFallback(){
   if(img.complete&&img.naturalWidth===0)fallback();
  });
 }
-function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
+function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');installCardArtworkFallback();$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null};
 function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight,pending.cardId);}}).catch(()=>{});}
 function toneFx(freq,end,duration,type,volume,delay=0){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running')return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);}
