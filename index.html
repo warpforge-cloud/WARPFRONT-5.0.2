@@ -465,9 +465,40 @@ class WarpfrontGame {
     const h=this.hand(side),d=this.deck(side),pool=this.discard(side);
     if(!d.length&&pool.length)d.push(...pool.splice(0,pool.length));
     if(!d.length)return false;
-    const drawn=d.shift();
-    if(h.length>=9){this.log((side==='p'?'我方':'敌方')+'抽到'+(CARDS[drawn]?.name||'未知卡牌')+'，但手牌已满（9张），该卡被销毁。');return true;}
-    h.push(drawn);return true;
+
+    // Draws are weighted by battle stage. Cards above the current cost ceiling
+    // remain in the deck until later rounds; they are not discarded or removed.
+    const turn=Math.max(1,Number(this.s.turn)||1);
+    let maxCost=5,weights=[0,6,6,5,2,1];
+    if(turn>=3&&turn<=4){maxCost=6;weights=[0,2,5,6,6,3,1];}
+    else if(turn>=5&&turn<=6){maxCost=8;weights=[0,1,2,4,6,6,4,2,1];}
+    else if(turn>=7&&turn<=8){maxCost=10;weights=[0,1,1,2,4,6,6,5,4,2,1];}
+    else if(turn>=9){maxCost=12;weights=[0,1,2,2,3,3,3,3,3,3,3,2,2];}
+
+    const eligible=[];
+    let totalWeight=0;
+    for(let i=0;i<d.length;i++){
+      const card=CARDS[d[i]];
+      if(!card||card.cost>maxCost)continue;
+      const weight=weights[card.cost]||1;
+      eligible.push({index:i,weight});
+      totalWeight+=weight;
+    }
+    if(!eligible.length){
+      this.log((side==='p'?'我方':'敌方')+'本回合抽牌暂缓：当前阶段费用上限为'+maxCost+'费，剩余牌均为更高费用；高费卡保留在牌库。');
+      return false;
+    }
+
+    let roll=Math.random()*totalWeight,selected=eligible[eligible.length-1];
+    for(const item of eligible){roll-=item.weight;if(roll<0){selected=item;break;}}
+    const drawn=d.splice(selected.index,1)[0];
+
+    if(h.length>=9){
+      this.log((side==='p'?'我方':'敌方')+'抽到'+(CARDS[drawn]?.name||'未知卡牌')+'，但手牌已满（9张），该卡被销毁。');
+      return true;
+    }
+    h.push(drawn);
+    return true;
   }
   damageCommander(side,amount) {
     let d=Math.max(0,Math.floor(amount));const ak=this.armorKey(side),hk=this.hpKey(side);
