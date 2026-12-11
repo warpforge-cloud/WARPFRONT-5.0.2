@@ -2225,7 +2225,7 @@ proto.attack=function(side,actorId,targetId,mode){
  const detailed='战斗详情：'+prefix+actorName+'以'+mode+'攻击'+(side==='p'?'敌方':'我方')+actualTargetName+'：'+hitText+suffix+'。';
  // Remove the older generic attack-only line; keep death, passive and status logs.
  const oldActorName=actorName;
- const oldLine=prefix+oldActorName+(wasIntercepted?'的攻击被先锋护卫'+actualTargetName+'拦截':'')+(bypass?'并发动突破':'')+'，以'+mode+'完成攻击。';
+ const oldLine=prefix+(actorId==='commander'?'指挥官':oldActorName)+(wasIntercepted?'的攻击被先锋护卫'+actualTargetName+'拦截':'')+(bypass?'并发动突破':'')+'，以'+mode+'完成攻击。';
  const oldIndex=this.s.logs.indexOf(oldLine);
  if(oldIndex>=0)this.s.logs.splice(oldIndex,1);
  this.log(detailed);
