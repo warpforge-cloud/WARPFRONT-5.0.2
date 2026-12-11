@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.8 · 完美剑术生命支付修复版</title>
+<title>WARPFRONT 5.8.1 · 完美剑术生命支付修复版</title>
 </head>
 <body>
 <style>
@@ -19,7 +19,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.8 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.8.1 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -199,7 +199,7 @@ body{padding-bottom:112px}
 .unit.faction-catachan:before{background:linear-gradient(#b9d48a,#63864d)}
 
 
-/* WARPFRONT 5.8 faction-themed battlefield ornaments. Decorative only. */
+/* WARPFRONT 5.8.1 faction-themed battlefield ornaments. Decorative only. */
 .battlefield{isolation:isolate;background:radial-gradient(ellipse at 12% 0%,rgba(91,138,160,.14),transparent 40%),radial-gradient(ellipse at 88% 0%,rgba(157,84,99,.12),transparent 40%),linear-gradient(160deg,#111b24,#0c131a 76%)}
 .battlefield[data-player-faction="catachan"],.battlefield[data-enemy-faction="catachan"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(94,135,67,.23),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(65,105,57,.13),transparent 37%),linear-gradient(160deg,#111b20,#0b1517 76%)}
 .battlefield[data-player-faction="emperors"],.battlefield[data-enemy-faction="emperors"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(139,70,153,.2),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(180,139,78,.11),transparent 36%),linear-gradient(160deg,#181321,#0d1119 76%)}
@@ -219,6 +219,7 @@ body{padding-bottom:112px}
 .battle-faction-ornament[data-faction="catachan"]:after{right:-12px;top:-25px;width:105px;height:110px;opacity:.38;background:radial-gradient(ellipse at 50% 50%,rgba(96,137,61,.28) 0 10%,transparent 11%),radial-gradient(ellipse at 18% 35%,rgba(112,153,68,.45) 0 17%,transparent 18%),radial-gradient(ellipse at 76% 20%,rgba(112,153,68,.38) 0 18%,transparent 19%),radial-gradient(ellipse at 72% 75%,rgba(76,125,57,.34) 0 16%,transparent 17%);filter:blur(1px)}
 .ornament-image.beast{border:1px solid rgba(161,193,112,.28);background:radial-gradient(circle,rgba(105,146,70,.36),rgba(12,24,16,.8))}
 .ornament-image.beast img{object-fit:cover;object-position:center;border-radius:8px;filter:saturate(.75) contrast(1.08);opacity:.95}
+.ornament-image.beast .beast-fallback{display:block;width:100%;height:100%;opacity:.96;filter:drop-shadow(0 2px 8px rgba(0,0,0,.38))}
 .battle-faction-ornament[data-faction="cadia"]{border-color:rgba(170,160,117,.3);background:linear-gradient(110deg,rgba(43,48,43,.96),rgba(17,27,30,.91))}
 .battle-faction-ornament[data-faction="cadia"]:after{right:8px;top:8px;width:70px;height:60px;border:1px solid rgba(187,175,129,.18);transform:skew(-18deg);opacity:.65}
 .ornament-image.aquila{border:1px solid rgba(191,184,149,.23);background:radial-gradient(circle,rgba(185,177,136,.18),rgba(9,15,18,.4))}
@@ -234,15 +235,15 @@ body{padding-bottom:112px}
 
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.8</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.8.1</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.8 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
+<div class="footer">WARPFRONT 5.8.1 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.8</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.8.1</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -1478,7 +1479,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.8</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.8.1</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">三阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -1604,7 +1605,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。特殊状态也会显示在单位卡上。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.8 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.8.1 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -1644,7 +1645,7 @@ const eKey=allowed(eFaction,eLeader)?eLeader:(eFaction==='emperors'?'emperors':e
 const opts=(f,current)=>Object.entries(LEADERS).filter(([k])=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v.name}</option>`).join('');
 const label=f=>f==='emperors'?'帝皇之子远征军':f==='catachan'?'卡塔昌丛林突击军':'星界军 · 卡迪亚防线';
 const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS[k].skill)}</div>`;
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.8</span></div><div class="config-grid" style="margin-top:12px">
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.8.1</span></div><div class="config-grid" style="margin-top:12px">
 <div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
 <div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
 <section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>13张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">每方最多6个单位，手牌上限10张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
@@ -1679,7 +1680,48 @@ function bindApplyButton(){
  // inside an embedded component. Prevent the synthesized click from applying twice.
  button.addEventListener('touchend',onApplyButtonEvent,{passive:false});
 }
-function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();$('notice').textContent=notice;bindApplyButton();}
+function installCatachanImageFallback(){
+ const images=document.querySelectorAll('.ornament-image.beast img');
+ images.forEach(img=>{
+  const fallback=()=>{
+   if(img.dataset.fallbackApplied==='true')return;
+   img.dataset.fallbackApplied='true';
+   img.style.display='none';
+   img.insertAdjacentHTML('afterend',`<svg class="beast-fallback" viewBox="0 0 160 160" aria-hidden="true">
+    <circle cx="80" cy="80" r="72" fill="#243b29" opacity=".58"/>
+    <circle cx="80" cy="80" r="63" fill="none" stroke="#9dbb74" stroke-opacity=".25" stroke-width="1.5"/>
+    <g fill="none" stroke="#b7d18b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M86 75 C102 61 111 51 108 39 C105 28 116 24 125 17"/>
+     <path d="M99 52 L111 47 M106 39 L119 35 M117 26 L126 17 L132 22"/>
+     <path d="M65 88 L43 76 L29 83 L22 96 M64 99 L42 98 L31 110 L24 122"/>
+     <path d="M68 108 L49 119 L44 134 L35 141 M96 88 L117 76 L131 83 L138 96"/>
+     <path d="M96 99 L118 98 L129 110 L136 122 M92 108 L111 119 L116 134 L125 141"/>
+     <path d="M64 75 L51 65 L39 67 M96 75 L109 65 L121 67"/>
+    </g>
+    <g fill="#789653" stroke="#bfd995" stroke-width="2.2" stroke-linejoin="round">
+     <ellipse cx="80" cy="98" rx="20" ry="25"/>
+     <ellipse cx="80" cy="76" rx="15" ry="14"/>
+     <ellipse cx="80" cy="119" rx="12" ry="9"/>
+     <path d="M67 75 C55 63 48 55 52 45 C63 47 72 55 75 65 Z"/>
+     <path d="M93 75 C105 63 112 55 108 45 C97 47 88 55 85 65 Z"/>
+     <path d="M63 81 C49 71 39 67 31 72 C35 84 46 91 61 92 Z"/>
+     <path d="M97 81 C111 71 121 67 129 72 C125 84 114 91 99 92 Z"/>
+     <path d="M72 59 L64 48 L68 37 L78 49 Z"/>
+     <path d="M88 59 L96 48 L92 37 L82 49 Z"/>
+    </g>
+    <g fill="#d4e6aa">
+     <circle cx="74" cy="74" r="2.8"/><circle cx="86" cy="74" r="2.8"/>
+    </g>
+    <g fill="none" stroke="#d0e4a1" stroke-width="2.4" stroke-linecap="round">
+     <path d="M70 104 L90 104 M72 113 L88 113 M75 122 L85 122"/>
+    </g>
+   </svg>`);
+  };
+  img.addEventListener('error',fallback,{once:true});
+  if(img.complete&&img.naturalWidth===0)fallback();
+ });
+}
+function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null};
 function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight);}}).catch(()=>{});}
 function toneFx(freq,end,duration,type,volume,delay=0){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running')return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);}
