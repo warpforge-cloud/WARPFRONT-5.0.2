@@ -45,6 +45,57 @@ body.card-detail-open{overflow:hidden}
  .card-detail-close{right:9px;top:9px}
 }
 </style>
+<style id="combat-polish-59">
+/* Presentation-only combat feedback. No gameplay values or timing are changed. */
+.unit.fx-attacking-melee,.unit.fx-attacking-ranged{position:relative;isolation:isolate}
+.unit.fx-attacking-melee::after,.unit.fx-attacking-ranged::after,.unit.fx-hit::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:0}
+.unit.fx-attacking-melee{animation:combatLungeEnhanced .58s cubic-bezier(.18,.82,.24,1) both}
+.unit.fx-attacking-ranged{animation:combatRecoilEnhanced .42s cubic-bezier(.2,.72,.24,1) both}
+.unit.fx-attacking-melee-cadia::after{
+ background:linear-gradient(112deg,transparent 27%,rgba(224,239,245,.04) 40%,rgba(236,249,255,.9) 49%,rgba(134,190,220,.38) 53%,transparent 65%);
+ animation:combatBladeSweep .52s cubic-bezier(.16,.72,.24,1) both
+}
+.unit.fx-attacking-melee-catachan::after{
+ background:linear-gradient(112deg,transparent 25%,rgba(183,210,133,.04) 40%,rgba(219,237,177,.8) 49%,rgba(119,157,91,.34) 54%,transparent 66%);
+ animation:combatBladeSweep .58s cubic-bezier(.16,.72,.24,1) both
+}
+.unit.fx-attacking-melee-emperors::after{
+ background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(213,160,231,.22) 8px 9px),linear-gradient(112deg,transparent 24%,rgba(208,144,225,.04) 38%,rgba(245,220,255,.86) 49%,rgba(180,105,206,.48) 54%,transparent 68%);
+ box-shadow:inset 0 0 24px rgba(195,119,218,.28);
+ animation:combatChainswordSweep .66s cubic-bezier(.16,.72,.24,1) both
+}
+.unit.fx-attacking-ranged-cadia::after{
+ background:radial-gradient(ellipse at 87% 43%,rgba(160,226,255,.95),rgba(85,177,232,.52) 13%,transparent 39%);
+ animation:combatLaserPulse .34s ease-out both
+}
+.unit.fx-attacking-ranged-emperors::after{
+ background:radial-gradient(ellipse at 87% 43%,rgba(255,221,168,.95),rgba(205,118,222,.48) 17%,transparent 45%);
+ animation:combatBoltPulse .42s ease-out both
+}
+.unit.fx-attacking-ranged-catachan::after{
+ background:radial-gradient(ellipse at 87% 43%,rgba(202,222,159,.9),rgba(127,164,98,.4) 15%,transparent 42%);
+ animation:combatJunglePulse .36s ease-out both
+}
+.unit.fx-attacking-ranged-flamer::after{
+ background:radial-gradient(ellipse at 86% 47%,rgba(255,226,154,.95),rgba(238,123,60,.56) 23%,rgba(168,66,43,.18) 43%,transparent 64%);
+ animation:combatFlamerPulse .58s ease-out both
+}
+.unit.fx-hit{animation:combatImpactEnhanced .58s cubic-bezier(.18,.78,.22,1) both}
+.unit.fx-hit::after{inset:-2px;background:radial-gradient(ellipse at 52% 45%,color-mix(in srgb,var(--impact,#ffc17e),transparent 44%),transparent 68%);animation:combatHitBloom .52s ease-out both}
+.float-damage.heavy{font-size:20px;text-shadow:0 2px 12px #000,0 0 18px #ffc477}
+.float-damage.fatal{color:#ffe0a8;text-shadow:0 2px 12px #000,0 0 22px #ff754f}
+@keyframes combatLungeEnhanced{0%{transform:translateX(0) scale(1)}28%{transform:translateX(7px) scale(1.015,.985)}52%{transform:translateX(15px) scale(1.025,.975);filter:brightness(1.32)}72%{transform:translateX(5px) scale(.99,1.01)}100%{transform:translateX(0) scale(1);filter:brightness(1)}}
+@keyframes combatRecoilEnhanced{0%{transform:translateX(0);filter:brightness(1)}24%{transform:translateX(-4px);filter:brightness(1.18)}54%{transform:translateX(1px);filter:brightness(1.55)}100%{transform:translateX(0);filter:brightness(1)}}
+@keyframes combatBladeSweep{0%{opacity:0;transform:translateX(-28%) rotate(-9deg)}32%{opacity:1}100%{opacity:0;transform:translateX(30%) rotate(8deg)}}
+@keyframes combatChainswordSweep{0%{opacity:0;transform:translateX(-30%) skewX(-12deg)}22%{opacity:.9}58%{opacity:.72;transform:translateX(8%) skewX(5deg)}100%{opacity:0;transform:translateX(34%) skewX(12deg)}}
+@keyframes combatLaserPulse{0%{opacity:0;transform:scale(.55)}24%{opacity:1}100%{opacity:0;transform:scale(1.45)}}
+@keyframes combatBoltPulse{0%{opacity:0;transform:scale(.35)}26%{opacity:1}58%{opacity:.72;transform:scale(1.15)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes combatJunglePulse{0%{opacity:0;transform:scale(.55)}28%{opacity:.9}100%{opacity:0;transform:scale(1.35)}}
+@keyframes combatFlamerPulse{0%{opacity:0;transform:scale(.3)}24%{opacity:1}68%{opacity:.66;transform:scale(1.22)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes combatImpactEnhanced{0%{transform:translateX(0) scale(1);filter:brightness(1)}19%{transform:translateX(-7px) rotate(-.8deg) scale(.99,1.015);filter:brightness(1.75)}43%{transform:translateX(5px) rotate(.5deg)}67%{transform:translateX(-2px) scale(1.005,.995)}100%{transform:translateX(0) rotate(0) scale(1);filter:brightness(1)}}
+@keyframes combatHitBloom{0%{opacity:0;transform:scale(.72)}27%{opacity:.95}100%{opacity:0;transform:scale(1.28)}}
+@media(prefers-reduced-motion:reduce){.unit.fx-attacking-melee,.unit.fx-attacking-ranged,.unit.fx-attacking-melee::after,.unit.fx-attacking-ranged::after,.unit.fx-hit,.unit.fx-hit::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
 </head>
 <body>
 <style>
@@ -2017,18 +2068,81 @@ function installCatachanImageFallback(){
 }
 function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null};
-function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight);}}).catch(()=>{});}
+function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight,pending.cardId);}}).catch(()=>{});}
 function toneFx(freq,end,duration,type,volume,delay=0){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running')return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);}
 function noiseFx(volume,duration,filter=1400){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running'||!soundState.noise)return;const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=soundState.noise;f.type='lowpass';f.frequency.value=filter;g.gain.setValueAtTime(volume,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);src.connect(f);f.connect(g);g.connect(c.destination);src.start();src.stop(c.currentTime+duration+.01);}
-function playCombatSound(kind,faction='cadia',weight=1){primeAudio();const c=soundState.ctx;if(!c||!soundState.enabled)return;if(c.state!=='running'){soundState.pending={kind,faction,weight};return;}const emperor=faction==='emperors';if(kind==='melee'){if(emperor){toneFx(640,145,.22,'sawtooth',.055,.02);toneFx(410,95,.19,'triangle',.075,.06);toneFx(125,58,.12,'sine',.10,.02);noiseFx(.045,.11,2100);}else{toneFx(190,54,.18,'sawtooth',.10);toneFx(92,48,.16,'triangle',.10,.035);noiseFx(.07,.13,850);}}else if(kind==='ranged'){if(emperor){toneFx(1180,260,.21,'sine',.065);toneFx(760,185,.2,'triangle',.06,.035);toneFx(360,780,.24,'sawtooth',.035,.08);noiseFx(.035,.10,3200);}else{toneFx(145,58,.13,'square',.10);toneFx(78,42,.19,'sawtooth',.08,.035);toneFx(420,155,.1,'triangle',.04,.015);noiseFx(.085,.16,1100);}}else if(kind==='deploy'){if(emperor){toneFx(360,720,.28,'sine',.065);toneFx(540,1080,.32,'sine',.05,.10);toneFx(810,1220,.28,'triangle',.032,.19);}else{toneFx(170,260,.13,'triangle',.08);toneFx(390,490,.20,'sine',.055,.08);}}else if(kind==='skill'){toneFx(emperor?880:420,emperor?210:180,.28,'sawtooth',.05);toneFx(220,62,.22,'triangle',.075,.08);}}
+function playCombatSound(kind,faction='cadia',weight=1,cardId=null){
+ primeAudio();const c=soundState.ctx;if(!c||!soundState.enabled)return;
+ if(c.state!=='running'){soundState.pending={kind,faction,weight,cardId};return;}
+ const emperor=faction==='emperors',catachan=faction==='catachan',variant=Math.floor(Math.random()*3);
+ const punch=.82+Math.min(10,Math.max(0,Number(weight)||0))*.035;
+ const tone=(freq,end,duration,type,volume,delay=0)=>toneFx(freq,end,duration,type,Math.min(.16,volume*punch),delay);
+ const grit=(volume,duration,filter)=>noiseFx(Math.min(.16,volume*punch),duration,filter);
+ if(kind==='melee'){
+  if(emperor){
+   // Synthetic chainsword-like energy rasp, not a real saw recording.
+   tone(142+variant*18,68,.34,'sawtooth',.075);
+   tone(285+variant*26,92,.28,'sawtooth',.05,.045);
+   tone(760+variant*70,180,.12,'triangle',.055,.12);
+   tone(118+variant*12,52,.24,'square',.026,.16);
+   grit(.07,.19,1450);
+  }else if(catachan){
+   // Rough jungle-blade sweep with a dry foliage-like edge and short impact.
+   grit(.095,.16,1250);
+   tone(610+variant*65,175,.15,'triangle',.06,.018);
+   tone(255+variant*20,88,.16,'sawtooth',.038,.065);
+   tone(98,48,.12,'sine',.07,.10);
+  }else{
+   // Cadia-style clean energy-blade / sabre sweep.
+   grit(.075,.13,2350);
+   tone(960+variant*120,250,.095,'sawtooth',.045);
+   tone(445+variant*22,92,.17,'triangle',.066,.065);
+   tone(148,60,.11,'sine',.042,.11);
+  }
+ }else if(kind==='ranged'){
+  if(emperor){
+   // Layered arcade bolt impact: synthetic crack, heavy body, short tail.
+   grit(.105,.12,2200);
+   tone(218+variant*20,64,.13,'triangle',.10);
+   tone(940+variant*115,215,.105,'square',.052,.024);
+   tone(430+variant*28,108,.22,'sawtooth',.052,.075);
+   tone(142,66,.16,'sine',.068,.11);
+  }else if(catachan&&[34,39,40].includes(cardId)){
+   // Flamer units get an airy ignition-and-roar texture.
+   grit(.11,.22,1550);
+   tone(175+variant*16,82,.22,'sawtooth',.048);
+   tone(350+variant*34,150,.20,'triangle',.034,.07);
+   grit(.048,.12,900);
+  }else if(catachan){
+   // Dry jungle-carbine pulse with a woody low-end thump.
+   grit(.082,.105,1700);
+   tone(540+variant*55,185,.12,'square',.046,.008);
+   tone(188+variant*14,70,.14,'triangle',.072,.045);
+   tone(310,95,.11,'sawtooth',.028,.10);
+  }else{
+   // Cadia laser pulse: bright rising zap with a thin electrical tail.
+   tone(1120+variant*165,175,.14,'sawtooth',.048);
+   tone(1680+variant*140,610,.115,'sine',.045,.035);
+   tone(510+variant*35,135,.10,'triangle',.027,.095);
+   grit(.026,.075,3000);
+  }
+ }else if(kind==='deploy'){
+  if(emperor){tone(360+variant*25,720,.28,'sine',.065);tone(540,1080,.32,'sine',.05,.10);tone(810,1220,.28,'triangle',.032,.19);}
+  else if(catachan){tone(205+variant*18,310,.16,'triangle',.065);grit(.035,.10,1200);tone(390,540,.18,'sine',.045,.08);}
+  else{tone(170+variant*12,260,.13,'triangle',.08);tone(390,490,.20,'sine',.055,.08);}
+ }else if(kind==='skill'){
+  tone(emperor?880:catachan?590:420,emperor?210:catachan?145:180,.28,'sawtooth',.05);
+  tone(emperor?220:catachan?155:220,62,.22,'triangle',.075,.08);
+  if(catachan)grit(.04,.12,1050);
+ }
+}
 function combatSnapshot(){const s=state();return {playerHP:s.playerHP,enemyHP:s.enemyHP,playerCmdArmor:s.playerCmdArmor,enemyCmdArmor:s.enemyCmdArmor,playerUnits:s.playerUnits.map(u=>({...u})),enemyUnits:s.enemyUnits.map(u=>({...u}))};}
-function makeDamageFloat(el,amount,hpLoss,armorLoss){if(!el||amount<=0)return;const f=document.createElement('span');f.className='float-damage'+(hpLoss===0&&armorLoss>0?' armor':'');f.textContent=hpLoss>0?'−'+hpLoss+' HP'+(armorLoss>0?' / −'+armorLoss+' ARM':''):'−'+armorLoss+' ARM';el.appendChild(f);setTimeout(()=>f.remove(),1100);}
+function makeDamageFloat(el,amount,hpLoss,armorLoss,dead=false){if(!el||amount<=0)return;const f=document.createElement('span');f.className='float-damage'+(hpLoss===0&&armorLoss>0?' armor':'')+(amount>=4?' heavy':'')+(dead?' fatal':'');f.textContent=hpLoss>0?'−'+hpLoss+' HP'+(armorLoss>0?' / −'+armorLoss+' ARM':''):'−'+armorLoss+' ARM';el.appendChild(f);setTimeout(()=>f.remove(),1200);}
 function animateCombat(before,meta={}){if(!before)return;const after=combatSnapshot(),root=$('view'),events=[];for(const side of ['player','enemy']){const key=side==='player'?'playerUnits':'enemyUnits',oldMap=new Map(before[key].map(u=>[u.uid,u])),nowMap=new Map(after[key].map(u=>[u.uid,u]));for(const [id,old] of oldMap){const now=nowMap.get(id),hpNow=now?now.hp:0,armorNow=now?now.armor:0,hpLoss=Math.max(0,old.hp-hpNow),armorLoss=Math.max(0,old.armor-armorNow),total=hpLoss+armorLoss;if(total>0)events.push({side,id,hpLoss,armorLoss,total,dead:!now,card:old.card});}}
 for(const side of ['player','enemy']){const h=side==='player'?'playerHP':'enemyHP',a=side==='player'?'playerCmdArmor':'enemyCmdArmor',hpLoss=Math.max(0,before[h]-after[h]),armorLoss=Math.max(0,before[a]-after[a]);if(hpLoss+armorLoss>0)events.push({side,id:'commander',hpLoss,armorLoss,total:hpLoss+armorLoss,dead:after[h]<=0,commander:true});}
 if(meta.kind==='skill'&&meta.actorId!==undefined&&meta.actorId!==null){const caster=meta.actorId==='commander'?root.querySelector(`[data-entity="commander"][data-side="${meta.actorSide==='e'?'e':'p'}"]`):root.querySelector(`[data-entity="unit"][data-unit-id="${meta.actorId}"]`);if(caster){caster.classList.remove('fx-skill-cast');void caster.offsetWidth;caster.classList.add('fx-skill-cast');}}if(!events.length){if(meta.kind==='skill')playCombatSound('skill',meta.faction||'cadia');return;}const battlefield=root.querySelector('.battlefield');let heaviest=events.slice().sort((a,b)=>b.total-a.total)[0];if(battlefield){battlefield.classList.remove('fx-global-impact');void battlefield.offsetWidth;battlefield.classList.add('fx-global-impact');}
-for(const ev of events){const selector=ev.commander?`[data-entity="commander"][data-side="${ev.side==='player'?'p':'e'}"]`:`[data-entity="unit"][data-unit-id="${ev.id}"]`;const el=root.querySelector(selector);if(el){el.classList.remove('fx-hit','fx-hit-melee','fx-hit-ranged','fx-hit-skill');void el.offsetWidth;const hitMode=meta.kind==='skill'?'skill':(meta.mode==='远程'?'ranged':'melee');el.classList.add('fx-hit','fx-hit-'+hitMode);makeDamageFloat(el,ev.total,ev.hpLoss,ev.armorLoss);}}
-if(meta.actorId!==undefined&&meta.actorId!==null&&meta.actorId!=='commander'){const actor=root.querySelector(`[data-entity="unit"][data-unit-id="${meta.actorId}"]`);if(actor)actor.classList.add('fx-attacking-'+(meta.mode==='远程'?'ranged':'melee'));}
-const actorCard=(meta.actorSide==='e'?after.enemyUnits:after.playerUnits).find(u=>u.uid===meta.actorId)?.card;const faction=meta.faction||(actorCard>=20?'emperors':'cadia');playCombatSound(meta.kind|| (meta.mode==='远程'?'ranged':'melee'),faction,heaviest.total);
+for(const ev of events){const selector=ev.commander?`[data-entity="commander"][data-side="${ev.side==='player'?'p':'e'}"]`:`[data-entity="unit"][data-unit-id="${ev.id}"]`;const el=root.querySelector(selector);if(el){el.classList.remove('fx-hit','fx-hit-melee','fx-hit-ranged','fx-hit-skill');void el.offsetWidth;const hitMode=meta.kind==='skill'?'skill':(meta.mode==='远程'?'ranged':'melee');el.classList.add('fx-hit','fx-hit-'+hitMode);makeDamageFloat(el,ev.total,ev.hpLoss,ev.armorLoss,ev.dead);}}
+const actorCard=(meta.actorSide==='e'?after.enemyUnits:after.playerUnits).find(u=>u.uid===meta.actorId)?.card;const faction=meta.faction||(actorCard>=31?'catachan':actorCard>=20?'emperors':'cadia');if(meta.actorId!==undefined&&meta.actorId!==null&&meta.actorId!=='commander'){const actor=root.querySelector(`[data-entity="unit"][data-unit-id="${meta.actorId}"]`);if(actor){const modeClass=meta.mode==='远程'?'ranged':'melee';actor.classList.add('fx-attacking-'+modeClass,'fx-attacking-'+modeClass+'-'+faction);if(modeClass==='ranged'&&faction==='catachan'&&[34,39,40].includes(actorCard))actor.classList.add('fx-attacking-ranged-flamer');}}playCombatSound(meta.kind|| (meta.mode==='远程'?'ranged':'melee'),faction,heaviest.total,actorCard);
 const toast=root.querySelector('#combatToast');if(toast){toast.textContent=events.map(ev=>(ev.side==='player'?'我方':'敌方')+(ev.commander?'指挥官':'部队')+'受到 '+ev.total+' 点冲击'+(ev.dead?' · 已击破':'')).join('  /  ');toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');}}
 function animateDeploy(uid,faction){const el=$('view').querySelector(`[data-entity="unit"][data-unit-id="${uid}"]`);if(el){el.animate([{opacity:0,transform:'translateY(18px) scale(.96)',filter:'brightness(1.8)'},{opacity:1,transform:'translateY(0) scale(1)',filter:'brightness(1)'}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)'});}playCombatSound('deploy',faction);}
 function soundToggle(){const b=$('soundToggle'),label=$('soundLabel');if(soundState.enabled&&(!soundState.ctx||soundState.ctx.state!=='running')){primeAudio();if(label)label.textContent='音效 · 已解锁';return;}soundState.enabled=!soundState.enabled;if(b)b.setAttribute('aria-pressed',String(soundState.enabled));if(label)label.textContent='音效 · '+(soundState.enabled?'开启':'静音');if(soundState.enabled){primeAudio();toneFx(520,760,.12,'sine',.045);}}
