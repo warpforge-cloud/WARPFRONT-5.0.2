@@ -4,7 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.8.1 · 完美剑术生命支付修复版</title>
+<title>WARPFRONT 5.9 · 完美剑术生命支付修复版</title>
+<style id="card-detail-styles">
+body.card-detail-open{overflow:hidden}
+.detail-btn{width:100%;margin-top:8px;border-color:#566a78;background:linear-gradient(135deg,#243440,#17232c);color:#dbe6eb}
+.detail-btn:hover{border-color:#9cb18a;background:linear-gradient(135deg,#2b4038,#18282a)}
+.card-detail-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,10,.82);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.card-detail-dialog{position:relative;width:min(620px,100%);max-height:min(90dvh,900px);overflow:auto;overscroll-behavior:contain;border:1px solid #526775;border-radius:19px;background:linear-gradient(155deg,#1a2731,#0d151d 72%);box-shadow:0 24px 80px #000b;color:#e7eef1}
+.card-detail-close{position:absolute;z-index:5;right:12px;top:12px;width:38px;height:38px;border:1px solid #ffffff35;border-radius:12px;background:rgba(7,13,18,.78);color:#f3f6f7;font-size:22px;line-height:1;cursor:pointer}
+.card-artwork{position:relative;height:clamp(170px,25vh,240px);overflow:hidden;border-radius:18px 18px 0 0;border-bottom:1px solid #ffffff17;background:#13202a}
+.card-artwork svg{display:block;width:100%;height:100%}
+.card-artwork:after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(8,14,19,.88));pointer-events:none}
+.card-artwork-caption{position:absolute;z-index:2;left:18px;right:58px;bottom:15px}
+.card-artwork-caption small{display:block;color:#d2dfe0a8;font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+.card-artwork-caption b{display:block;margin-top:4px;color:#f0f4f3;font-size:clamp(18px,4.5vw,25px);line-height:1.15;font-weight:950;text-shadow:0 2px 12px #000}
+.card-detail-content{padding:16px 18px 20px}
+.card-detail-type{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.card-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 15px}
+.card-detail-stat{border:1px solid #334854;border-radius:11px;background:#101b23;padding:9px 7px;text-align:center}
+.card-detail-stat span{display:block;color:#8297a3;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.card-detail-stat b{display:block;margin-top:3px;font-size:16px;color:#e8f0f2;font-variant-numeric:tabular-nums}
+.card-detail-section{margin-top:13px;border:1px solid #30444f;border-radius:12px;background:rgba(12,21,28,.76);padding:12px 13px}
+.card-detail-section h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:#c9d7dc;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.card-detail-section h3:before{content:"";width:4px;height:14px;border-radius:4px;background:#9dbb7e}
+.card-detail-section p{margin:0;color:#becbd1;font-size:12px;line-height:1.7}
+.card-detail-skill{padding:9px 0;border-top:1px solid #ffffff12}
+.card-detail-skill:first-of-type{border-top:0;padding-top:2px}
+.card-detail-skill-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+.card-detail-skill-head b{font-size:12px;color:#edf2f3}
+.card-detail-cost{flex:none;border:1px solid #5b7258;border-radius:999px;padding:3px 8px;color:#c7dda9;background:#263727;font-size:10px;font-weight:850}
+.card-detail-note{margin-top:12px;color:#748792;font-size:9px;line-height:1.5;text-align:center;letter-spacing:.06em}
+@media(max-width:520px){
+ .card-detail-overlay{padding:8px;align-items:flex-end}
+ .card-detail-dialog{max-height:92dvh;border-radius:17px}
+ .card-artwork{height:25vh;min-height:165px}
+ .card-detail-content{padding:13px 13px 17px}
+ .card-detail-stats{gap:5px}
+ .card-detail-stat{padding:8px 4px}
+ .card-detail-stat b{font-size:15px}
+ .card-detail-close{right:9px;top:9px}
+}
+</style>
 </head>
 <body>
 <style>
@@ -19,7 +59,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.8.1 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.9 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -199,7 +239,7 @@ body{padding-bottom:112px}
 .unit.faction-catachan:before{background:linear-gradient(#b9d48a,#63864d)}
 
 
-/* WARPFRONT 5.8.1 faction-themed battlefield ornaments. Decorative only. */
+/* WARPFRONT 5.9 faction-themed battlefield ornaments. Decorative only. */
 .battlefield{isolation:isolate;background:radial-gradient(ellipse at 12% 0%,rgba(91,138,160,.14),transparent 40%),radial-gradient(ellipse at 88% 0%,rgba(157,84,99,.12),transparent 40%),linear-gradient(160deg,#111b24,#0c131a 76%)}
 .battlefield[data-player-faction="catachan"],.battlefield[data-enemy-faction="catachan"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(94,135,67,.23),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(65,105,57,.13),transparent 37%),linear-gradient(160deg,#111b20,#0b1517 76%)}
 .battlefield[data-player-faction="emperors"],.battlefield[data-enemy-faction="emperors"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(139,70,153,.2),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(180,139,78,.11),transparent 36%),linear-gradient(160deg,#181321,#0d1119 76%)}
@@ -235,15 +275,15 @@ body{padding-bottom:112px}
 
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.8.1</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.9</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.8.1 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
+<div class="footer">WARPFRONT 5.9 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.8.1</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.9</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -1386,10 +1426,219 @@ default:ok=false;
 }
 if(ok){u.skillUsesByIndex=u.skillUsesByIndex||{};u.skillUsesByIndex[idx]=(u.skillUsesByIndex[idx]||0)+1;u.skillUses=(u.skillUses||0)+1;const cost=this.skillCost(side,u,idx,target);this.s[this.energyKey(side)]-=cost;this.log((side==='p'?'我方':'敌方')+CARDS[u.card].name+'使用主动技能：'+skill.name+'（消耗'+cost+'能量）。');}return ok;};
 const oldAttack=proto.attack;proto.attack=function(side,actorId,targetId,mode){const enemy=side==='p'?'e':'p',actor=actorId==='commander'?null:this.find(side,actorId),target=targetId==='commander'?null:this.find(enemy,targetId);if(targetId!=='commander'&&(!target||target.hidden))return target?.hidden?'目标处于隐身状态，无法被普通攻击指定。':'目标不存在。';if(target&&target.card===36)return '卡塔昌狙击手受到丛林掩护，不能被普通攻击直接指定。';if(targetId==='commander'&&this.s[key(enemy,'MarboHidden')])return '斯莱·马博处于隐身状态，无法被普通攻击指定。';const marbo=actorId==='commander'&&this.s[side==='p'?'playerCommander':'enemyCommander']==='marbo'&&this.s[key(side,'MarboHidden')],oldG=this.guards;if(marbo)this.guards=function(x){return x===enemy?[]:oldG.call(this,x);};const hidden=!!(actor&&actor.hidden),ambush=hidden&&actor.card===35&&mode==='近战'?1:0;if(ambush)actor.tempM=(actor.tempM||0)+1;let resolved=targetId;const bypass=marbo||(actor&&this.canBypass(actor,mode));if(!bypass&&this.guards(enemy).length&&(targetId==='commander'||(target&&!CARDS[target.card].guard))){const g=this.pickTarget(enemy,actor?this.unitPower(actor,side,mode):this.leaderPower(side,mode));if(g)resolved=g.uid;}let out;try{out=oldAttack.call(this,side,actorId,targetId,mode);}finally{if(ambush&&actor)actor.tempM=Math.max(0,(actor.tempM||0)-ambush);if(marbo)this.guards=oldG;}if(out!=='')return out;if(actor&&hidden)actor.hidden=false;if(marbo)this.s[key(side,'MarboHidden')]=false;let extra=0;if(actor&&actor.card===42&&mode==='远程'&&!actor.harkerBonusUsed){actor.harkerBonusUsed=true;extra++;}if(actor&&hidden&&CARDS[actor.card].inf&&faction(this,side)==='catachan'&&this.units(side).some(x=>x.card===43)&&!this.s[key(side,'CatachanCaptainPassiveUsed')]){this.s[key(side,'CatachanCaptainPassiveUsed')]=true;extra++;this.log('卡塔昌上尉被动触发：隐身破除攻击额外造成1点伤害。');}if(this.s[key(side,'MarboNextAttackBonus')]){this.s[key(side,'MarboNextAttackBonus')]=false;extra++;}if(extra){if(resolved==='commander')this.damageCommander(enemy,extra);else if(this.find(enemy,resolved))this.damageUnit(enemy,resolved,extra,'技能',side);}return out;};
-const oldChoose=proto.aiChooseAttack;proto.aiChooseAttack=function(attacker,isCommander=false){const arr=this.s.playerUnits;this.s.playerUnits=arr.filter(u=>!u.hidden&&u.card!==36);let result;try{result=oldChoose.call(this,attacker,isCommander);}finally{this.s.playerUnits=arr;}if(this.s.playerMarboHidden&&result&&result.targetId==='commander')return null;return result;};
-const oldSkills=proto.aiUnitSkillPhase;proto.aiUnitSkillPhase=function(){oldSkills.call(this);for(const id of this.units('e').filter(u=>u.card>=31).map(u=>u.uid)){try{const u=this.find('e',id);if(!u||u.stunnedThisTurn||u.silencedThisTurn)continue;let v=null,go=false;const foes=this.units('p').filter(x=>!x.hidden),guards=this.guards('p'),allies=this.units('e');if(u.card===31){v=this.units('p').find(x=>x.hidden)||guards[0]||null;go=!!v;}else if(u.card===32)go=u.ready&&foes.length>0;else if(u.card===33)go=foes.length>0&&(guards.length>0||foes.length>=2);else if(u.card===34){v=this.pickTarget('p');go=!!v;}else if(u.card===35)go=guards.length>0&&!u.breakthroughActive;else if(u.card===36){v=foes.find(x=>x.hp<=(x.hpMax||CARDS[x.card].hp)/2)||null;go=!!v;}else if(u.card===37){v=foes.slice().sort((a,b)=>a.hp-b.hp)[0]||null;go=!!v;}else if(u.card===38){v=foes.filter(x=>x.ready&&!x.stunnedThisTurn).sort((a,b)=>this.aiThreatValue(b)-this.aiThreatValue(a))[0]||null;go=!!v;}else if(u.card===39){v=foes.find(x=>CARDS[x.card].vehicle)||null;go=!!v;}else if(u.card===40)go=foes.length>=2;else if(u.card===41)go=allies.length<6;else if(u.card===42)go=foes.length>0;else if(u.card===43){v=allies.filter(x=>CARDS[x.card].inf&&!x.hidden).sort((a,b)=>this.unitPower(b,'e','近战')-this.unitPower(a,'e','近战'))[0]||u;go=!!v;}if(go&&this.canSkill('e',u,0,v?.uid??null))this.useSkill('e',id,v?.uid??null,0);}catch(err){this.log('敌方卡塔昌技能处理异常，已跳过该单位。');}}};
-const oldAICommand=proto.aiCommanderSkillPhase;proto.aiCommanderSkillPhase=function(){if(this.s.enemyCommander==='marbo'){if(!this.s.enemyCmdSkillUsed&&this.s.enemyEnergy>=2&&(this.s.playerUnits.length||this.s.enemyUnits.length<=2))this.commanderSkill('e');return;}if(this.s.enemyCommander==='straken'){if(!this.s.enemyCmdSkillUsed&&this.s.enemyEnergy>=2&&this.s.enemyUnits.filter(x=>x.ready).length>=2&&this.guards('p').length)this.commanderSkill('e');return;}return oldAICommand.call(this);};
-const oldScore=proto.aiDeployScore;proto.aiDeployScore=function(id){let n=oldScore.call(this,id),count=this.s.enemyUnits.length,enemies=this.s.playerUnits.filter(x=>!x.hidden).length;if(id===31&&enemies)n+=4;if(id===32)n+=count<4?5:2;if(id===33&&this.guards('p').length)n+=8;if(id===34&&enemies>=2)n+=4;if(id===35&&this.guards('p').length)n+=7;if(id===36&&enemies)n+=3;if(id===37&&enemies)n+=4;if(id===38&&enemies)n+=5;if(id===39&&this.s.playerUnits.some(x=>CARDS[x.card].vehicle))n+=8;if(id===40&&enemies>=2)n+=5;if(id===41&&count>=1)n+=6;if(id===42&&enemies>=2)n+=4;if(id===43&&this.s.enemyUnits.some(x=>CARDS[x.card].inf))n+=5;return n;};
+
+const baseThreatValue=proto.aiThreatValue;
+proto.aiThreatValue=function(u){
+ const base=baseThreatValue.call(this,u);if(!u)return base;
+ const c=u.card;let bonus=0;
+ if(c===31)bonus+=2;
+ if(c===32)bonus+=u.ready?5:2;
+ if(c===33)bonus+=this.guards('p').length>=2?7:3;
+ if(c===34)bonus+=4;
+ if(c===35)bonus+=u.hidden?7:4;
+ if(c===36)bonus+=8;
+ if(c===37)bonus+=6+(u.duelKills||0)*1.5;
+ if(c===38)bonus+=u.ready?9:6;
+ if(c===39)bonus+=7;
+ if(c===40)bonus+=8;
+ if(c===41)bonus+=this.units('p').some(x=>x.hidden)?8:4;
+ if(c===42)bonus+=7;
+ if(c===43)bonus+=this.units('p').some(x=>x.hidden)?7:4;
+ return Math.min(34,base+bonus);
+};
+const baseDamageValue=proto.aiDamageValue;
+proto.aiDamageValue=function(u,d,side='p',mode='技能'){
+ let n=Math.max(0,Math.floor(d));
+ if(u&&u.strakenFirstHit&&(mode==='近战'||mode==='远程'))n=Math.ceil(n/2);
+ if(u&&u.card===40&&mode==='近战')n=Math.max(0,n-1);
+ return baseDamageValue.call(this,u,n,side,mode);
+};
+proto.aiChooseAttack=function(attacker,isCommander=false){
+ const visible=this.units('p').filter(u=>!u.hidden&&u.card!==36);
+ const guards=this.guards('p').filter(u=>!u.hidden&&u.card!==36);
+ const marboHidden=!!this.s.playerMarboHidden;
+ let best=null;
+ for(const mode of ['近战','远程']){
+  const marboBypass=isCommander&&this.s.enemyCommander==='marbo'&&this.s.enemyMarboHidden;
+  const bypass=marboBypass||(!isCommander&&this.canBypass(attacker,mode));
+  const targets=guards.length&&!bypass?guards.slice():visible.concat(marboHidden?[]:[{uid:'commander',isCommander:true}]);
+  let attackPower=isCommander?this.leaderPower('e',mode):this.unitPower(attacker,'e',mode);
+  if(!isCommander&&attacker){
+   if(attacker.card===35&&attacker.hidden&&mode==='近战')attackPower++;
+   if(attacker.card===42&&!attacker.harkerBonusUsed&&mode==='远程')attackPower++;
+  }
+  for(const target of targets){
+   let dealt,counterPower,retaliation,score,threat=0;
+   if(target.isCommander){
+    dealt=this.aiCommanderDamageValue('p',attackPower);
+    counterPower=this.leaderPower('p',mode);
+    retaliation=isCommander?this.aiCommanderDamageValue('e',counterPower):this.aiDamageValue(attacker,counterPower,'e',mode);
+    score=dealt.hpLoss*1.7+dealt.armorLoss*.48+(dealt.lethal?55:0);
+    if(this.s.playerHP<=8)score+=dealt.hpLoss*.4;
+   }else{
+    dealt=this.aiDamageValue(target,attackPower,'p',mode);
+    counterPower=target.stunnedThisTurn?0:this.unitPower(target,'p',mode);
+    retaliation=isCommander?this.aiCommanderDamageValue('e',counterPower):this.aiDamageValue(attacker,counterPower,'e',mode);
+    threat=this.aiThreatValue(target);
+    score=dealt.hpLoss*1.25+dealt.armorLoss*.38+threat*.18;
+    if(dealt.lethal)score+=16+threat*.48;
+    if(target.card===16||target.card===29)score+=2.5;
+    if(target.card===38||target.card===40){
+     if(mode==='近战'){
+      const reflect=isCommander?this.aiCommanderDamageValue('e',1):this.aiDamageValue(attacker,1,'e','技能');
+      score-=reflect.hpLoss*1.5+reflect.armorLoss*.35+(reflect.lethal?12:0);
+     }
+    }
+    if(target.card===33&&dealt.lethal)score-=.85;
+    if(target.strakenFirstHit&&(mode==='近战'||mode==='远程'))score-=1.25;
+   }
+   score-=retaliation.hpLoss*(isCommander ? .48 : .88)+retaliation.armorLoss*(isCommander ? .12 : .22);
+   if(retaliation.lethal)score-=isCommander?9:18+this.aiThreatValue(attacker)*.3;
+   if(!dealt.hpLoss&&!dealt.armorLoss)score-=3;
+   if(!best||score>best.score)best={targetId:target.isCommander?'commander':target.uid,mode:mode,score:score};
+  }
+ }
+ return best;
+};
+proto.aiCatachanSkillPhase=function(){
+ const foes=this.units('p'),visible=foes.filter(x=>!x.hidden&&x.card!==36),guards=this.guards('p'),allies=this.units('e');
+ const choose=(arr,dmg)=>arr.slice().sort((a,b)=>{
+  const da=this.aiDamageValue(a,dmg,'p','技能'),db=this.aiDamageValue(b,dmg,'p','技能');
+  const sa=(da.lethal?24:0)+this.aiThreatValue(a)-((a.hp+a.armor)*.12);
+  const sb=(db.lethal?24:0)+this.aiThreatValue(b)-((b.hp+b.armor)*.12);
+  return sb-sa;
+ })[0]||null;
+ const canUse=(u,index,target)=>this.canSkill('e',u,index,target);
+ for(const id of allies.filter(x=>x.card>=31&&x.card<=43).map(x=>x.uid)){
+  try{
+   let u=this.find('e',id);if(!u||u.stunnedThisTurn||u.silencedThisTurn)continue;
+   let target=null,go=false,index=0,targetId=null;
+   const activeGuards=guards.filter(x=>(x.guardDisabledThroughTurn||-1)<this.s.turn);
+   switch(u.card){
+    case 31:
+     target=foes.find(x=>x.hidden)||activeGuards[0]||null;go=!!target;targetId=target?target.uid:null;break;
+    case 32:
+     go=!!u.ready&&visible.length>0;break;
+    case 33:{
+     const guardKill=activeGuards.some(x=>(x.hp+x.armor)<=2&&this.aiThreatValue(x)>=7);
+     go=activeGuards.length>=2||guardKill||(!activeGuards.length&&visible.length>=3);
+     break;
+    }
+    case 34:
+     target=choose(visible,2);go=!!target&&(visible.length>=2||this.aiDamageValue(target,2,'p','技能').lethal);targetId=target?target.uid:null;break;
+    case 35:
+     go=!!u.ready&&activeGuards.length>0&&!u.breakthroughActive;break;
+    case 36:
+     target=choose(visible.filter(x=>x.hp<=(x.hpMax||CARDS[x.card].hp)/2),5);go=!!target;targetId=target?target.uid:null;break;
+    case 37:{
+     const power=this.unitPower(u,'e','近战');
+     const ranked=visible.map(x=>{
+      const dealt=this.aiDamageValue(x,power,'p','技能');
+      const counter=this.aiDamageValue(u,this.unitPower(x,'p','近战'),'e','技能');
+      return {x:x,dealt:dealt,counter:counter,score:(dealt.lethal?28:0)+this.aiThreatValue(x)*.55-counter.total*.9-(counter.lethal?30:0)};
+     }).filter(x=>!x.counter.lethal||x.dealt.lethal).sort((a,b)=>b.score-a.score);
+     target=ranked[0]?.x||null;go=!!target&&ranked[0].score>5;targetId=target?target.uid:null;break;
+    }
+    case 38:
+     target=visible.filter(x=>x.ready&&!x.stunnedThisTurn&&!(x.stunTurns>0)).sort((a,b)=>this.aiThreatValue(b)-this.aiThreatValue(a))[0]||null;go=!!target;targetId=target?target.uid:null;break;
+    case 39:
+     target=choose(visible.filter(x=>CARDS[x.card].vehicle),5);go=!!target;targetId=target?target.uid:null;break;
+    case 40:
+     go=visible.length>=2;break;
+    case 41:
+     go=allies.length<6&&(allies.length<=4||this.s.enemyEnergy>=4);break;
+    case 42:
+     go=visible.length>=2||visible.some(x=>(x.hp+x.armor)<=1);break;
+    case 43:
+     target=allies.filter(x=>x.uid!==u.uid&&CARDS[x.card].inf&&!x.hidden)
+      .sort((a,b)=>(this.unitPower(b,'e','近战')+(b.ready?3:0))-(this.unitPower(a,'e','近战')+(a.ready?3:0)))[0]||null;
+     go=!!target&&(target.ready||this.unitPower(target,'e','近战')>=3);targetId=target?target.uid:null;break;
+   }
+   if(go&&canUse(u,index,targetId))this.useSkill('e',id,targetId,index);
+  }catch(err){this.log('敌方卡塔昌战术处理异常，已跳过该单位。');}
+ }
+};
+const baseAIUnitSkillPhase=proto.aiUnitSkillPhase;
+proto.aiUnitSkillPhase=function(){baseAIUnitSkillPhase.call(this);this.aiCatachanSkillPhase();this.aiCounterCatachanStealthPhase();};
+proto.aiCounterCatachanStealthPhase=function(){
+ if(this.s.playerFaction!=='catachan')return;
+ const targets=this.units('p').filter(x=>x.hidden).sort((a,b)=>this.aiThreatValue(b)-this.aiThreatValue(a));
+ for(const id of this.units('e').filter(u=>[8,13,14,18,19].includes(u.card)).map(u=>u.uid)){
+  const u=this.find('e',id),target=targets[0];
+  if(!u||!target||u.stunnedThisTurn||u.silencedThisTurn)continue;
+  try{
+   if(this.canSkill('e',u)&&this.useSkill('e',id,target.uid)){
+    this.log('敌方AI识别到卡塔昌隐身部队，改用主动技能进行反制。');
+    targets.shift();if(!targets.length)break;
+   }
+  }catch(err){this.log('敌方反隐身技能处理异常，已跳过该单位。');}
+ }
+};
+const baseReserve=proto.aiSkillReserve;
+proto.aiSkillReserve=function(){
+ const base=baseReserve.call(this);
+ if(this.s.enemyFaction!=='catachan'||!this.units('e').some(x=>x.card>=31))return base;
+ const foes=this.units('p').filter(x=>!x.hidden&&x.card!==36),guards=this.guards('p'),candidates=[];
+ for(const u of this.units('e')){
+  let value=0,index=0,target=null;
+  if(u.card===34&&foes.length>=2)value=8;
+  else if(u.card===38&&foes.some(x=>x.ready))value=9;
+  else if(u.card===39&&foes.some(x=>CARDS[x.card].vehicle))value=10;
+  else if(u.card===40&&foes.length>=2)value=8;
+  else if(u.card===41&&this.units('e').length<6&&this.units('e').length<=4)value=6;
+  else if(u.card===42&&foes.length>=2)value=7;
+  else if(u.card===37&&foes.some(x=>this.aiDamageValue(x,this.unitPower(u,'e','近战'),'p','技能').lethal))value=7;
+  else if(u.card===33&&(guards.length>=2||foes.length>=3))value=7;
+  if(value&&this.canSkill('e',u,index,target))candidates.push({cost:this.skillCost('e',u,index,target),value:value});
+ }
+ candidates.sort((a,b)=>b.value/Math.max(1,b.cost)-a.value/Math.max(1,a.cost));
+ let extra=0,cap=Math.max(0,Math.min(4,this.s.enemyEnergy)-Math.min(base,this.s.enemyEnergy));
+ for(const item of candidates){if(extra+item.cost<=cap)extra+=item.cost;if(extra>=cap)break;}
+ return Math.min(this.s.enemyEnergy,base+extra);
+};
+const oldAICommand=proto.aiCommanderSkillPhase;
+proto.aiCommanderSkillPhase=function(){
+ if(this.s.enemyCommander==='marbo'){
+  const guards=this.guards('p'),visible=this.units('p').some(x=>!x.hidden&&x.card!==36);
+  if(!this.s.enemyCmdSkillUsed&&this.s.enemyEnergy>=2&&(guards.length>0||visible)&&(this.units('e').length<=2||guards.length>0))this.commanderSkill('e');
+  return;
+ }
+ if(this.s.enemyCommander==='straken'){
+  const ready=this.units('e').filter(x=>x.ready).length;
+  if(!this.s.enemyCmdSkillUsed&&this.s.enemyEnergy>=2&&ready>=2&&(this.units('p').some(x=>!x.hidden&&x.card!==36)||this.s.playerHP>0))this.commanderSkill('e');
+  return;
+ }
+ return oldAICommand.call(this);
+};
+const oldScore=proto.aiDeployScore;
+proto.aiDeployScore=function(id){
+ let score=oldScore.call(this,id);
+ const count=this.s.enemyUnits.length,foes=this.s.playerUnits.filter(x=>!x.hidden&&x.card!==36),guards=this.guards('p');
+ if(this.s.enemyFaction==='catachan'){
+  if(id===31&&(this.s.playerUnits.some(x=>x.hidden)||guards.length))score+=10;
+  if(id===32&&count<4&&foes.length)score+=7;
+  if(id===33&&(guards.length>=2||(guards.length===1&&foes.length>=3)))score+=10;
+  if(id===34&&foes.length>=2)score+=9;
+  if(id===35&&guards.length&&count<6)score+=10;
+  if(id===36&&foes.some(x=>x.hp<=(x.hpMax||CARDS[x.card].hp)/2))score+=10;
+  if(id===37&&foes.some(x=>this.aiDamageValue(x,4,'p','技能').lethal))score+=7;
+  if(id===38&&foes.some(x=>x.ready))score+=9;
+  if(id===39&&foes.some(x=>CARDS[x.card].vehicle))score+=13;
+  if(id===40&&foes.length>=2)score+=9;
+  if(id===41&&count>=1&&count<5)score+=8;
+  if(id===42&&foes.length>=2)score+=8;
+  if(id===43&&this.s.enemyUnits.some(x=>CARDS[x.card].inf))score+=8;
+ }
+ if(this.s.playerFaction==='catachan'){
+  if(id===8&&this.s.playerUnits.some(x=>x.hidden))score+=10;
+  if(id===5&&foes.length>=3)score+=7;
+  if(id===17&&foes.length>=2)score+=7;
+  if(id===18&&guards.length)score+=8;
+  if(id===16&&this.guards('e').length===0)score+=5;
+  if(id===0&&this.guards('e').length===0)score+=4;
+ }
+ return score;
+};
 })(window.WARPFRONT_45);
 
 (()=>{
@@ -1398,6 +1647,7 @@ const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS}=window.WARPFRON
 const $=id=>document.getElementById(id);
 let engine=new WarpfrontGame(),page='battle',notice='选择我方单位，再选择攻击模式和敌方目标。';
 let pLeader='steel',eLeader='cadia',pFaction='cadia',eFaction='cadia';
+let activeCardDetail=null;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state=()=>engine.s;
 
@@ -1405,6 +1655,36 @@ function cardClassificationBadges(ci){
   const meta=CARD_CLASSIFICATION[ci]||{type:'infantry',role:'support'};
   return '<span class="badge class-chip">'+(CARD_TYPE_LABELS[meta.type]||'单位')+'</span><span class="badge class-chip">'+(CARD_ROLE_LABELS[meta.role]||'通用')+'</span>';
 }
+
+function cardArtwork(ci){
+ const c=CARDS[ci],meta=CARD_CLASSIFICATION[ci]||{type:'infantry',role:'support'};
+ const f=c.faction||'cadia',palette=f==='catachan'?['#9bbf73','#27452f','#d5e4a8']:f==='emperors'?['#c18bcf','#41294e','#f0d59b']:['#b9c69b','#2b3c3c','#e0d1a1'];
+ const id='art-'+ci,seed=ci*17+31,rot=seed%28-14;
+ let crest='';
+ if(f==='catachan')crest='<path d="M400 65 C350 110 346 160 400 196 C454 160 450 110 400 65Z" fill="none" stroke="'+palette[2]+'" stroke-width="5"/><path d="M400 82 C393 124 374 150 354 170 M400 82 C407 124 426 150 446 170" fill="none" stroke="'+palette[0]+'" stroke-width="5" stroke-linecap="round"/>';
+ else if(f==='emperors')crest='<path d="M400 65 L448 132 L400 199 L352 132Z" fill="none" stroke="'+palette[2]+'" stroke-width="5"/><circle cx="400" cy="132" r="28" fill="none" stroke="'+palette[0]+'" stroke-width="5"/><path d="M400 82V182 M350 132H450" stroke="'+palette[0]+'" stroke-width="3" opacity=".55"/>';
+ else crest='<path d="M400 70 L457 106 L443 170 L400 205 L357 170 L343 106Z" fill="none" stroke="'+palette[2]+'" stroke-width="5"/><path d="M400 87 L400 183 M359 127 L441 127" stroke="'+palette[0]+'" stroke-width="5" stroke-linecap="round"/><circle cx="400" cy="127" r="17" fill="none" stroke="'+palette[2]+'" stroke-width="4"/>';
+ let silhouette='';
+ if(meta.type==='vehicle')silhouette='<path d="M260 185 L300 143 L500 143 L540 185 L526 228 L274 228Z" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5"/><path d="M300 143 L330 112 L470 112 L500 143" fill="none" stroke="'+palette[0]+'" stroke-width="5"/><circle cx="320" cy="238" r="20" fill="'+palette[1]+'" stroke="'+palette[2]+'" stroke-width="4"/><circle cx="400" cy="238" r="20" fill="'+palette[1]+'" stroke="'+palette[2]+'" stroke-width="4"/><circle cx="480" cy="238" r="20" fill="'+palette[1]+'" stroke="'+palette[2]+'" stroke-width="4"/>';
+ else if(meta.type==='walker'||meta.type==='titan')silhouette='<path d="M346 115 L370 96 L430 96 L454 115 L444 185 L416 202 L384 202 L356 185Z" fill="'+palette[0]+'" fill-opacity=".2" stroke="'+palette[2]+'" stroke-width="5"/><path d="M365 190 L340 240 L315 263 M435 190 L460 240 L485 263 M350 240 L384 249 M450 240 L416 249" fill="none" stroke="'+palette[2]+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="400" cy="142" r="15" fill="'+palette[2]+'" opacity=".75"/>';
+ else if(meta.type==='aircraft')silhouette='<path d="M400 83 L424 143 L540 187 L535 204 L423 185 L414 235 L443 250 L438 263 L400 250 L362 263 L357 250 L386 235 L377 185 L265 204 L260 187 L376 143Z" fill="'+palette[0]+'" fill-opacity=".16" stroke="'+palette[2]+'" stroke-width="5" stroke-linejoin="round"/>';
+ else silhouette='<circle cx="400" cy="115" r="34" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5"/><path d="M334 222 C340 166 366 150 400 150 C434 150 460 166 466 222Z" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5" stroke-linejoin="round"/><path d="M366 174 L340 202 M434 174 L460 202" stroke="'+palette[0]+'" stroke-width="9" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 800 310" role="img" aria-label="'+esc(c.name)+' 阵营兵种插画" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+palette[1]+'"/><stop offset="1" stop-color="#0b141b"/></linearGradient><radialGradient id="'+id+'glow"><stop offset="0" stop-color="'+palette[0]+'" stop-opacity=".35"/><stop offset="1" stop-color="'+palette[0]+'" stop-opacity="0"/></radialGradient></defs><rect width="800" height="310" fill="url(#'+id+')"/><ellipse cx="400" cy="155" rx="280" ry="190" fill="url(#'+id+'glow)"/><g opacity=".22" stroke="'+palette[2]+'" fill="none"><circle cx="400" cy="155" r="126" stroke-width="2"/><circle cx="400" cy="155" r="102" stroke-width="1.5"/><path d="M65 155H250 M550 155H735 M400 18V50 M400 260V292" stroke-width="2"/></g><g transform="rotate('+rot+' 400 155)">'+crest+silhouette+'</g><g fill="'+palette[2]+'" opacity=".55"><circle cx="'+(120+seed%30)+'" cy="72" r="3"/><circle cx="'+(650-seed%40)+'" cy="235" r="4"/><circle cx="180" cy="218" r="2"/><circle cx="620" cy="88" r="2"/></g></svg>';
+}
+function cardDetailModal(ci){
+ const c=CARDS[ci];if(!c)return '';
+ const faction=c.faction||'cadia',meta=CARD_CLASSIFICATION[ci]||{type:'infantry',role:'support'};
+ const type=CARD_TYPE_LABELS[meta.type]||'单位',role=CARD_ROLE_LABELS[meta.role]||'通用';
+ const skills=engine.skillList({card:ci})||[];
+ const active=skills.filter(x=>!x.passive),extraPassive=skills.filter(x=>x.passive);
+ const fee=x=>x.dynamicCost?'动态费用':Number(x.cost)===0?'免费':x.cost+' 能量';
+ const skillMarkup=active.length?active.map(x=>'<div class="card-detail-skill"><div class="card-detail-skill-head"><b>'+esc(x.name)+'</b><span class="card-detail-cost">'+fee(x)+'</span></div><p>'+esc(x.desc||'技能效果以战场实际结算为准。')+'</p></div>').join(''):'<p>该单位没有主动技能。</p>';
+ const passiveText=(c.passive&&c.passive!=='无。'&&c.passive!=='无')?esc(c.passive):'无额外被动效果。';
+ const passiveMarkup=passiveText+(extraPassive.length?'<div class="card-detail-skill">'+extraPassive.map(x=>'<p><b>'+esc(x.name)+'：</b>'+esc(x.desc||'触发型被动效果。')+'</p>').join('')+'</div>':'');
+ const factionLabel=faction==='catachan'?'卡塔昌丛林突击军':faction==='emperors'?'帝皇之子':'星界军';
+ return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>PASSIVE · 被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>ACTIVE · 主动技能与费用</h3>'+skillMarkup+'</section><div class="card-detail-note">原创阵营 / 兵种矢量插画 · 卡牌效果读取当前游戏数据</div></div></section></div>';
+}
+
 function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/10</div></div>`;}
 function setPage(p){page=p;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));render();}
 function leaderPanel(side){
@@ -1428,14 +1708,13 @@ return html+'</section>';
 }
 function unitPanel(u,side){const s=state(),c=CARDS[u.card],p=side==='p',used=u.skillUses||0,limit=u.card===16?2:1;
 const faction=c.faction||'cadia',newFactionUnit=u.card>=20,skills=newFactionUnit?engine.skillList(u):[];
-const skillText=newFactionUnit?skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）：'+esc(sk.desc)).join('；'):esc(c.skill)+' · 消耗 '+c.sc+' 能量';
 const hpMax=u.hpMax||c.hp,ratio=Math.max(0,Math.min(100,(u.hp/hpMax)*100));
 let html=`<section class="unit ${p?'player-side':'enemy-side'} faction-${faction}" data-entity="unit" data-side="${side}" data-faction="${faction}" data-unit-id="${u.uid}">
 <div class="unit-heading"><div class="unitname">${esc(c.name)}</div><span class="unit-mark" aria-hidden="true">${esc(c.name.slice(0,2))}</span></div>
 <div class="unit-meta"><span class="badge ${p?(u.ready?'good':''):'warn'}">${p?(u.ready?'可行动':'待命 / 已行动'):(c.guard?'先锋护卫':'敌方部队')}</span><span class="badge">${faction==='emperors'?'SONIC / LEGION':faction==='catachan'?'CATACHAN / JUNGLE':'CADIAN / IMPERIAL'}</span>${cardClassificationBadges(u.card)}</div>
 <div class="row" style="margin-top:8px"><b style="font-size:16px">${u.hp}/${hpMax} HP</b><span class="muted">生命状态</span></div><div class="hp-track"><div class="hp-fill" style="width:${ratio}%;${faction==='emperors'?'background:linear-gradient(90deg,#9c69b1,#dfb777)':faction==='catachan'?'background:linear-gradient(90deg,#5c7d4d,#b1a96a)':''}"></div></div>
 <div class="unit-stats"><div class="mini-stat"><span>护甲</span><b>${u.armor}</b></div><div class="mini-stat"><span>近战</span><b>${engine.unitPower(u,side,'近战')}</b></div><div class="mini-stat"><span>远程</span><b>${engine.unitPower(u,side,'远程')}</b></div></div>
-<div class="ability"><strong>PASSIVE / 被动</strong>${esc(c.passive)}</div><div class="ability"><strong>ACTIVE / 主动技能</strong>${skillText}</div>`;
+<button type="button" class="btn detail-btn" data-act="detail" data-card="${u.card}">详情 · UNIT DOSSIER</button>`;
 if(c.sc>0&&u.card<20)html+=`<div class="muted" style="margin-top:7px">本回合技能使用 ${used}/${limit} 次</div>`;
 if(u.breakthroughActive)html+='<span class="badge good">突破已激活</span>';
 if(u.card===15)html+=`<span class="badge good">哨兵远程成长 +${u.sentinelGrowth||0}</span>`;
@@ -1479,7 +1758,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.8.1</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.9</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">三阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -1601,11 +1880,11 @@ return `
 
   <section class="rules-section" data-index="10">
     <h3><span>10</span>如何查看卡牌 · CARD REFERENCE</h3>
-    <p>进入上方「卡牌区」，可以查看当前阵营的手牌和完整名册。每张卡牌都会显示部署费用、生命值、近战、远程、被动效果与主动技能。</p>
-    <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。特殊状态也会显示在单位卡上。</p>
+    <p>进入上方「卡牌区」，可以查看当前阵营的手牌和完整名册。每张卡牌显示部署费用、生命值、近战与远程；点击卡牌下方「详情」查看主图、被动技能、主动技能与各自费用。</p>
+    <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。长篇技能说明收纳在详情面板中，战场保持简洁。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.8.1 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.9 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -1620,7 +1899,7 @@ for(let i=0;i<s.playerHand.length;i++){
  const ci=s.playerHand[i],c=CARDS[ci],f=c.faction||'cadia';
  const skills=f!=='cadia'?engine.skillList({card:ci}):null;
  const skillLine=skills?skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）'+esc(sk.desc)).join('；'):esc(c.skill)+' · '+c.sc+' 能量';
- html+=`<div class="card faction-${f}"><div class="row"><b class="card-title">${esc(c.name)}</b><span class="badge ${f==='emperors'?'new':''}">${c.cost} 费</span></div><div class="card-stats"><span class="card-stat">HP ${c.hp}</span><span class="card-stat">近战 ${c.m}</span><span class="card-stat">远程 ${c.r}</span></div><div class="class-tags">${cardClassificationBadges(ci)}</div><div class="card-ability">被动：${esc(c.passive)}</div><div class="card-ability">主动：${skillLine}</div><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${s.playerUnits.length>=6||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=c.cost?'部署部队':`需要 ${c.cost} 能量（当前 ${s.energy}）`}</button></div>`;
+ html+=`<div class="card faction-${f}"><div class="row"><b class="card-title">${esc(c.name)}</b><span class="badge ${f==='emperors'?'new':''}">${c.cost} 费</span></div><div class="card-stats"><span class="card-stat">HP ${c.hp}</span><span class="card-stat">近战 ${c.m}</span><span class="card-stat">远程 ${c.r}</span></div><div class="class-tags">${cardClassificationBadges(ci)}</div><button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · UNIT DOSSIER</button><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${s.playerUnits.length>=6||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=c.cost?'部署部队':`需要 ${c.cost} 能量（当前 ${s.energy}）`}</button></div>`;
 }
 html+='</div><div class="sectionhead" style="margin-top:18px">阵营完整名册 <em>'+deckIds.length+' 个单位档案 · 按兵种分类</em></div>';
 const groupOrder=['infantry','vehicle','walker','aircraft','titan'];
@@ -1632,7 +1911,7 @@ for(const type of groupOrder){
   const c=CARDS[ci],f=c.faction||'cadia';
   const skills=f!=='cadia'?engine.skillList({card:ci}):null;
   const skillLine=skills?skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）：'+esc(sk.desc)).join('；'):esc(c.skill)+' · '+c.sc+' 能量';
-  html+=`<div class="unit faction-${f}" data-faction="${f}"><div class="row"><b class="unitname">${esc(c.name)}</b><span class="badge">${c.cost} 费</span></div><div class="class-tags">${cardClassificationBadges(ci)}</div><div class="card-stats" style="margin-top:8px"><span class="card-stat">HP ${c.hp}</span><span class="card-stat">近战 ${c.m}</span><span class="card-stat">远程 ${c.r}</span></div><div class="card-ability" style="margin-top:7px">被动：${esc(c.passive)}</div><div class="card-ability">主动：${skillLine}</div></div>`;
+  html+=`<div class="unit faction-${f}" data-faction="${f}"><div class="row"><b class="unitname">${esc(c.name)}</b><span class="badge">${c.cost} 费</span></div><div class="class-tags">${cardClassificationBadges(ci)}</div><div class="card-stats" style="margin-top:8px"><span class="card-stat">HP ${c.hp}</span><span class="card-stat">近战 ${c.m}</span><span class="card-stat">远程 ${c.r}</span></div><button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · UNIT DOSSIER</button></div>`;
  }
 }
 html+=`<div class="muted" style="margin-top:10px">牌库 ${s.playerDeck.length} 张 · 弃牌堆 ${s.playerDiscard.length} 张。分类仅用于检索与展示，不改变卡牌数值或战斗规则。</div>`;
@@ -1645,7 +1924,7 @@ const eKey=allowed(eFaction,eLeader)?eLeader:(eFaction==='emperors'?'emperors':e
 const opts=(f,current)=>Object.entries(LEADERS).filter(([k])=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v.name}</option>`).join('');
 const label=f=>f==='emperors'?'帝皇之子远征军':f==='catachan'?'卡塔昌丛林突击军':'星界军 · 卡迪亚防线';
 const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS[k].skill)}</div>`;
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.8.1</span></div><div class="config-grid" style="margin-top:12px">
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.9</span></div><div class="config-grid" style="margin-top:12px">
 <div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
 <div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
 <section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>13张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">每方最多6个单位，手牌上限10张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
@@ -1721,7 +2000,7 @@ function installCatachanImageFallback(){
   if(img.complete&&img.naturalWidth===0)fallback();
  });
 }
-function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();$('notice').textContent=notice;bindApplyButton();}
+function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null};
 function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight);}}).catch(()=>{});}
 function toneFx(freq,end,duration,type,volume,delay=0){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running')return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);}
@@ -1741,7 +2020,9 @@ function soundToggle(){const b=$('soundToggle'),label=$('soundLabel');if(soundSt
 
 function reset(){engine.reset();page='battle';notice='战局已重置。';render();}
 function endTurn(){if(state().turnBusy)return;const before=combatSnapshot();engine.endTurn();notice='敌方行动阶段已完成。';render();requestAnimationFrame(()=>animateCombat(before,{actorSide:'e',mode:'远程',faction:eFaction}));}
-function click(e){if(e.target.closest('#soundToggle')){soundToggle();return;}if(e.target.closest('[data-act]'))primeAudio();const tab=e.target.closest('[data-tab]');if(tab){page=tab.dataset.tab;render();return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,s=state();
+function click(e){if(activeCardDetail!==null&&e.target.classList&&e.target.classList.contains('card-detail-overlay')){activeCardDetail=null;render();return;}if(e.target.closest('#soundToggle')){soundToggle();return;}if(e.target.closest('[data-act]'))primeAudio();const tab=e.target.closest('[data-tab]');if(tab){page=tab.dataset.tab;render();return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,s=state();
+ if(a==='detail'){const ci=Number(b.dataset.card);if(CARDS[ci]){activeCardDetail=ci;render();}return;}
+ if(a==='detail-close'){activeCardDetail=null;render();return;}
  if(a==='reset'){reset();return;}
  if(a==='end'){endTurn();return;}
  if(a==='clear'){s.selectedActor=null;s.selectedTarget=null;s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice='已清除选择。';render();return;}
@@ -1760,6 +2041,7 @@ function click(e){if(e.target.closest('#soundToggle')){soundToggle();return;}if(
  if(a==='cmdskill'){const before=combatSnapshot(),ok=engine.commanderSkill('p');notice=ok?'指挥官技能已发动。':'技能不能使用：检查能量或冷却。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:'commander',kind:'skill',faction:pFaction}));return;}
 }
 $('app').addEventListener('click',click);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeCardDetail!==null){activeCardDetail=null;render();}});
 $('app').addEventListener('change',e=>{
  if(e.target.id==='pl')pLeader=e.target.value;
  if(e.target.id==='el')eLeader=e.target.value;
