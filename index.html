@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>WARPFRONT 5.0.2 · 福格瑞姆应用配置按钮修复版</title>
+</head>
+<body>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#111;--line:#303030;--muted:#aaa;--text:#f5f5f5;--green:#28b46b;--red:#e24c4c;--blue:#4397ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:16px 12px 36px}
+.app{max-width:920px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:850;font-size:28px;letter-spacing:1px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.small{font-size:12px;line-height:1.55}.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stat,.panel,.card{border:1px solid var(--line);border-radius:13px;padding:11px;min-width:0;background:#0d0d0d}.stat{background:#181818}.statlabel{font-size:12px;color:var(--muted)}.statval{font-size:24px;font-weight:800;margin-top:2px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}.btn{border:1px solid #444;border-radius:10px;background:#1b1b1b;color:var(--text);padding:10px 11px;font-size:13px;cursor:pointer;min-width:0}.btn.primary{background:#eee;color:#111;border-color:#eee;font-weight:700}.btn:disabled{opacity:.36;cursor:not-allowed}.btn.danger{border-color:#a33;color:#ff7777;background:#170a0a}.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.panel h3{font-size:15px;margin:0 0 9px}.hp{font-size:24px;font-weight:800;margin:6px 0}.green{color:var(--green)}.red{color:var(--red)}.badge{display:inline-block;padding:3px 7px;border-radius:999px;background:#252525;color:#ddd;font-size:11px;margin:2px 0}.badge.good{background:#082415;color:#48d88b}.badge.warn{background:#342009;color:#ffad65}.badge.new{background:#092443;color:#69afff}.unit{border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:8px;overflow-wrap:anywhere}.unitname{font-weight:750;font-size:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:6px}.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.divider{border-top:1px solid var(--line);margin:10px 0}.logbox{height:126px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}.logline{padding:6px 2px;border-bottom:1px solid #292929;font-size:12px;line-height:1.5}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sectionhead{font-weight:800;margin:7px 0}.pill{border-radius:30px;padding:3px 8px;background:#262626;font-size:11px}.handcard{display:flex;flex-direction:column;gap:6px}.handcard .btn{margin-top:auto}.note{background:#151515;border-radius:10px;padding:10px;font-size:12px;color:#bbb;line-height:1.6}select{width:100%;background:#191919;color:#eee;border:1px solid #444;padding:11px;border-radius:10px;margin:6px 0 12px;font-size:14px}.status{font-size:12px;color:#bbb;line-height:1.5;margin:8px 0}.footer{color:#777;font-size:11px;margin-top:15px;line-height:1.5}
+@media(max-width:380px){body{padding-left:8px;padding-right:8px}.twocol{gap:6px}.panel{padding:8px}.btn{padding:9px 6px;font-size:12px}.unit{padding:7px}.brand{font-size:24px}}
+/* 4.5.2 UI-only change: distinguish the two battlefield sides. */
+.twocol>div:first-child .panel,.twocol>div:first-child .unit{border-color:#347fba;background:linear-gradient(145deg,rgba(24,83,129,.30),rgba(13,18,25,.96));}
+.twocol>div:last-child .panel,.twocol>div:last-child .unit{border-color:#a94b4b;background:linear-gradient(145deg,rgba(130,39,39,.28),rgba(27,15,16,.96));}
+.twocol>div:first-child .panel h3,.twocol>div:first-child>.sectionhead{color:#83c4ff;}
+.twocol>div:last-child .panel h3,.twocol>div:last-child>.sectionhead{color:#ff9a9a;}
+.twocol>div:first-child .unitname{color:#b9ddff;}
+.twocol>div:last-child .unitname{color:#ffc2c2;}
+.twocol>div:first-child .badge:not(.new):not(.good):not(.warn){background:#123957;color:#a8d6ff;}
+.twocol>div:last-child .badge:not(.new):not(.good):not(.warn){background:#512323;color:#ffc0c0;}
+.twocol>div:first-child .unit{box-shadow:inset 3px 0 0 #347fba;}
+.twocol>div:last-child .unit{box-shadow:inset 3px 0 0 #b64c4c;}
+
+</style>
+<main class="app" id="app">
+<header class="top"><div><div class="brand">WARPFRONT</div><div class="muted">ASTRA MILITARUM · 5.0 · 帝皇之子阵营扩展</div></div><button class="btn danger" id="resetBtn">重置战局</button></header>
+<div class="topstats" id="stats"></div>
+<nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
+<div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
+<div class="footer">WARPFRONT 5.0 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
+</main>
+<script>
+
+/* WARPFRONT 4.5.2 - vanguard protection + UI color build
+ * Core game logic. The UI is in ../index.html.
+ * New troops are appended after the original 15 cards; original card stats are retained.
+ */
+'use strict';
+
+const CARDS = [
+  {name:'卡迪亚震击部队',cost:2,hp:4,m:3,r:2,guard:true,inf:true,passive:'部署时获得1点护甲；先锋护卫。',skill:'战壕防御：自身获得2点护甲。',sc:1},
+  {name:'卡斯尔金',cost:3,hp:3,m:4,r:4,passive:'拥有突破能力。',skill:'精准突袭：本回合攻击+2，并激活突破。',sc:1},
+  {name:'重武器小队',cost:4,hp:6,m:1,r:5,inf:true,passive:'远程火力单位。',skill:'集中火力：本回合远程攻击+4。',sc:2},
+  {name:'黎曼鲁斯坦克',cost:5,hp:8,m:5,r:6,passive:'首次受到攻击时伤害减少2点。',skill:'主炮齐射：敌方指挥官受到3点技能伤害。',sc:2},
+  {name:'政委',cost:3,hp:5,m:2,r:1,guard:true,inf:true,passive:'部署时其他友军攻击+1；先锋护卫。',skill:'为了帝皇：所有友军获得1点护甲。',sc:2},
+  {name:'巴西利斯克',cost:5,hp:5,m:1,r:5,passive:'拥有突破能力。',skill:'地震炮火：敌方全体受到2点技能伤害，并激活突破。',sc:3},
+  {name:'连指挥部',cost:2,hp:4,m:2,r:2,guard:true,inf:true,passive:'其他友军部署时自身攻击+1；先锋护卫。',skill:'战术命令：抽取1张牌。',sc:1},
+  {name:'帝国卫队老兵',cost:1,hp:2,m:3,r:2,inf:true,passive:'部署时获得1点护甲。',skill:'刺刀冲锋：本回合近战攻击+1。',sc:1},
+  {name:'狙击手',cost:3,hp:2,m:1,r:6,inf:true,passive:'远程精确打击。',skill:'致命射击：指定敌方单位受到2点技能伤害。',sc:2},
+  {name:'征召兵',cost:2,hp:3,m:2,r:1,inf:true,passive:'普通步兵。',skill:'征召：召唤1名星界军。',sc:1},
+  {name:'星界军',cost:1,hp:2,m:2,r:2,guard:true,inf:true,passive:'先锋护卫。',skill:'无主动技能。',sc:0},
+  {name:'卡迪亚突击队',cost:2,hp:4,m:2,r:2,inf:true,passive:'突击步兵。',skill:'快速齐射：本回合远程攻击+1。',sc:1},
+  {name:'克里格死亡兵团',cost:3,hp:7,m:3,r:2,inf:true,passive:'阵亡时对随机敌方单位造成1点伤害。',skill:'死亡冲锋：自身受到2点伤害，本回合近战+3。',sc:1},
+  {name:'卡塔昌丛林战士',cost:3,hp:6,m:4,r:1,inf:true,passive:'每实际损失1点生命，永久获得1点近战攻击。',skill:'丛林伏击：指定敌方单位受到3点技能伤害。',sc:2},
+  {name:'欧格林巨兽',cost:5,hp:14,m:6,r:2,passive:'受到的伤害-1，最低为1。',skill:'粉碎打击：指定敌方单位受到4点技能伤害。',sc:2},
+  {name:'哨兵机甲',cost:4,hp:8,m:3,r:2,passive:'每存活一个己方回合，远程攻击永久+1。',skill:'火力标记：敌方单位本回合受到的远程伤害+1。',sc:1},
+  {name:'奇美拉装甲运兵车',cost:5,hp:12,m:2,r:4,passive:'己方步兵受到的伤害-1。',skill:'召唤1名星界军；每回合可以使用两次。',sc:1},
+  {name:'黎曼鲁斯主战坦克',cost:7,hp:14,m:3,r:7,passive:'每回合开始获得2点护甲。',skill:'主炮齐射：敌方全体受到2点技能伤害。',sc:3},
+  {name:'石化蜥蜴自行火炮',cost:6,hp:11,m:1,r:6,passive:'远程攻击无视先锋保护。',skill:'精准炮击：指定敌方单位受到4点技能伤害。',sc:2},
+  {name:'毒刃超重型坦克',cost:12,hp:30,m:6,r:12,passive:'每回合给予己方指挥官3点护甲。',skill:'超重型主炮：指定敌方目标受到5点技能伤害。',sc:4}
+];
+
+const LEADERS = {
+  steel:{name:'钢铁统帅',m:3,r:1,passive:'黎曼鲁斯坦克部署时额外获得1点护甲。',skill:'钢铁壁垒：所有友军获得2点护甲。',cost:2},
+  cadia:{name:'卡迪亚连长',m:2,r:2,passive:'指挥官每回合可攻击一次；受到攻击时以相同模式反击。',skill:'为了卡迪亚：所有友军攻击+1、护甲+1。',cost:2},
+  artillery:{name:'炮兵统帅',m:1,r:4,passive:'重武器小队与狙击手远程攻击+1。',skill:'覆盖炮击：敌方全体受到1点技能伤害。',cost:3}
+};
+
+const clone = x => JSON.parse(JSON.stringify(x));
+function initialGame(playerCommander='steel', enemyCommander='cadia') {
+  return {
+    turn:1,maxEnergy:1,energy:1,enemyEnergy:1,
+    playerHP:45,enemyHP:45,playerCmdArmor:0,enemyCmdArmor:0,
+    playerCommander,enemyCommander,playerUnits:[],enemyUnits:[],
+    playerHand:[0,1,2,3,4,5,6,7,8,9],enemyHand:[0,1,2,3,4,5,6,7,8,9],
+    playerDeck:[15,16,17,18,19,10,11,12,13,14],enemyDeck:[15,16,17,18,19,10,11,12,13,14],
+    playerDiscard:[],enemyDiscard:[],nextId:1,
+    cmdUsed:false,enemyCmdUsed:false,playerCmdSkillUsed:false,enemyCmdSkillUsed:false,
+    playerSteelLast:-10,enemySteelLast:-10,selectedActor:null,selectedTarget:null,
+    selectedMode:'近战',skillUser:null,turnBusy:false,rangedBonusSide:null,
+    logs:['第1回合开始。双方拥有20种卡牌，初始手牌各10张。']
+  };
+}
+
+class WarpfrontGame {
+  constructor(state=initialGame()) { this.s=clone(state); }
+  log(line) { this.s.logs.unshift(line); this.s.logs=this.s.logs.slice(0,100); }
+  units(side) { return side==='p'?this.s.playerUnits:this.s.enemyUnits; }
+  hand(side) { return side==='p'?this.s.playerHand:this.s.enemyHand; }
+  deck(side) { return side==='p'?this.s.playerDeck:this.s.enemyDeck; }
+  discard(side) { return side==='p'?this.s.playerDiscard:this.s.enemyDiscard; }
+  leader(side) { return LEADERS[side==='p'?this.s.playerCommander:this.s.enemyCommander]; }
+  energyKey(side) { return side==='p'?'energy':'enemyEnergy'; }
+  hpKey(side) { return side==='p'?'playerHP':'enemyHP'; }
+  armorKey(side) { return side==='p'?'playerCmdArmor':'enemyCmdArmor'; }
+  cmdUsedKey(side) { return side==='p'?'cmdUsed':'enemyCmdUsed'; }
+  cmdSkillKey(side) { return side==='p'?'playerCmdSkillUsed':'enemyCmdSkillUsed'; }
+  steelKey(side) { return side==='p'?'playerSteelLast':'enemySteelLast'; }
+  find(side,id) { return this.units(side).find(u=>u.uid===id); }
+  guards(side) { return this.units(side).filter(u=>CARDS[u.card].guard); }
+  hasGuard(side) { return this.guards(side).length>0; }
+  leaderPower(side,mode) { return mode==='近战'?this.leader(side).m:this.leader(side).r; }
+  unitPower(u,side,mode) {
+    const c=CARDS[u.card],base=mode==='近战'?c.m:c.r;
+    const temp=mode==='近战'?(u.tempM||0):(u.tempR||0);
+    const artillery=this.s[side==='p'?'playerCommander':'enemyCommander']==='artillery'&&mode==='远程'&&(u.card===2||u.card===8)?1:0;
+    const sentinel=mode==='远程'&&u.card===15?(u.sentinelGrowth||0):0;
+    return Math.max(0,base+(u.buff||0)+(u.meleeGrowth||0)+temp+(u.tempAll||0)+artillery+sentinel);
+  }
+  draw(side) {
+    const h=this.hand(side),d=this.deck(side),pool=this.discard(side);
+    if(h.length>=10)return false;
+    if(!d.length&&pool.length)d.push(...pool.splice(0,pool.length));
+    if(!d.length)return false;
+    h.push(d.shift());return true;
+  }
+  damageCommander(side,amount) {
+    let d=Math.max(0,Math.floor(amount));const ak=this.armorKey(side),hk=this.hpKey(side);
+    const absorbed=Math.min(this.s[ak],d);this.s[ak]-=absorbed;d-=absorbed;
+    this.s[hk]=Math.max(0,this.s[hk]-d);
+  }
+  damageUnit(side,uid,amount,mode='技能',sourceSide=null) {
+    const arr=this.units(side),i=arr.findIndex(u=>u.uid===uid);if(i<0)return 0;
+    const u=arr[i];let d=Math.max(0,Math.floor(amount));
+    if(mode==='远程'&&this.s.rangedBonusSide===sourceSide)d++;
+    if(CARDS[u.card].inf&&arr.some(v=>v.card===16)&&!u.damageReductionDisabled)d=Math.max(0,d-1);
+    if(u.card===3&&u.firstGuard&&!u.damageReductionDisabled){d=Math.max(0,d-2);u.firstGuard=false;}
+    if(u.card===14&&!u.damageReductionDisabled)d=Math.max(1,d-1);
+    const absorbed=Math.min(u.armor,d);u.armor-=absorbed;
+    const lost=Math.min(u.hp,Math.max(0,d-absorbed));u.hp-=lost;
+    if(u.card===13&&lost>0)u.meleeGrowth+=lost;
+    if(u.hp<=0){
+      arr.splice(i,1);this.log(CARDS[u.card].name+'阵亡。');
+      if(u.card===12){const enemy=side==='p'?'e':'p',victims=this.units(enemy);
+        if(victims.length){const v=[...victims].sort((a,b)=>a.hp+a.armor-b.hp-b.armor)[0];this.log('克里格死亡兵团触发亡语。');this.damageUnit(enemy,v.uid,1);}
+      }
+    }
+    return lost;
+  }
+  spawn(side,ci,token=false) {
+    const arr=this.units(side);if(arr.length>=6)return null;
+    const u={uid:this.s.nextId++,card:ci,hp:CARDS[ci].hp,armor:0,ready:false,token,
+      firstGuard:ci===3,meleeGrowth:0,sentinelGrowth:0,buff:0,tempM:0,tempR:0,tempAll:0,
+      skillUses:0,breakthroughActive:false};
+    if(ci===0||ci===7)u.armor=1;
+    if(this.s[side==='p'?'playerCommander':'enemyCommander']==='steel'&&ci===3)u.armor++;
+    if(this.s[side==='p'?'playerCommander':'enemyCommander']==='artillery'&&(ci===2||ci===8))u.tempR++;
+    arr.forEach(v=>{if(v.card===6&&ci!==6)v.meleeGrowth++;});
+    if(ci===4)arr.forEach(v=>v.buff++);
+    arr.push(u);if(!token)this.discard(side).push(ci);
+    this.log((side==='p'?'我方':'敌方')+'部署'+CARDS[ci].name+'。');return u;
+  }
+  deploy(side,index) {
+    const h=this.hand(side),slot=Number(index);
+    if(!Number.isInteger(slot)||slot<0||slot>=h.length){this.log('部署失败：没有找到这张手牌。');return false;}
+    const ci=h[slot],card=CARDS[ci];
+    if(!card){this.log('部署失败：卡牌数据无效。');return false;}
+    if(this.units(side).length>=6){this.log('部署失败：战场已满，最多部署6个单位。');return false;}
+    if(this.s[this.energyKey(side)]<card.cost){this.log('部署失败：能量不足，需要'+card.cost+'点能量。');return false;}
+    // 先确保单位成功进入战场，再移除手牌与扣除能量，避免出现“扣费/弃牌了但没有部署”的半完成状态。
+    const spawned=this.spawn(side,ci,false);
+    if(!spawned){this.log('部署失败：无法在战场创建该单位。');return false;}
+    h.splice(slot,1);
+    this.s[this.energyKey(side)]-=card.cost;
+    this.log((side==='p'?'我方':'敌方')+'完成部署：'+card.name+'，消耗'+card.cost+'点能量。');
+    return true;
+  }
+  deployCard(side,cardId,handIndex=null) {
+    const h=this.hand(side),ci=Number(cardId);
+    let index=-1;
+    if(handIndex!==null&&Number.isInteger(Number(handIndex))&&h[Number(handIndex)]===ci)index=Number(handIndex);
+    else index=h.indexOf(ci);
+    if(index<0){this.log('部署失败：这张卡已不在手牌中。');return false;}
+    return this.deploy(side,index);
+  }
+  canBypass(u,mode) { return !!u&&(u.breakthroughActive||(u.card===18&&mode==='远程')); }
+  skillLimit(u) { return u.card===16?2:1; }
+  canSkill(side,u) { return !!u&&CARDS[u.card].sc>0&&(u.skillUses||0)<this.skillLimit(u)&&this.s[this.energyKey(side)]>=CARDS[u.card].sc; }
+  commanderSkill(side) {
+    const l=this.leader(side),key=this.cmdSkillKey(side);
+    if(this.s[key]||this.s[this.energyKey(side)]<l.cost)return false;
+    const name=this.s[side==='p'?'playerCommander':'enemyCommander'],enemy=side==='p'?'e':'p';
+    this.s[this.energyKey(side)]-=l.cost;this.s[key]=true;
+    if(name==='steel'){this.units(side).forEach(u=>u.armor+=2);this.s[this.steelKey(side)]=this.s.turn;}
+    else if(name==='cadia')this.units(side).forEach(u=>{u.buff++;u.armor++;});
+    else this.units(enemy).slice().forEach(u=>this.damageUnit(enemy,u.uid,1));
+    this.log(l.name+'发动主动技能：'+l.skill);return true;
+  }
+  useSkill(side,uid,target=null) {
+    const u=this.find(side,uid);if(!this.canSkill(side,u))return false;
+    const ci=u.card,enemy=side==='p'?'e':'p';let ok=true;
+    switch(ci){
+      case 0:u.armor+=2;break;
+      case 1:u.tempAll+=2;u.breakthroughActive=true;break;
+      case 2:u.tempR+=4;break;
+      case 3:this.damageCommander(enemy,3);break;
+      case 4:this.units(side).forEach(v=>v.armor++);break;
+      case 5:this.units(enemy).slice().forEach(v=>this.damageUnit(enemy,v.uid,2));u.breakthroughActive=true;break;
+      case 6:ok=this.draw(side);break;
+      case 7:u.tempM++;break;
+      case 8:if(target!==null&&target!=='commander'&&this.find(enemy,target))this.damageUnit(enemy,target,2);else ok=false;break;
+      case 9:ok=!!this.spawn(side,10,true);break;
+      case 11:u.tempR++;break;
+      case 12:this.damageUnit(side,uid,2);if(this.find(side,uid))this.find(side,uid).tempM+=3;break;
+      case 13:if(target!==null&&target!=='commander'&&this.find(enemy,target))this.damageUnit(enemy,target,3);else ok=false;break;
+      case 14:if(target!==null&&target!=='commander'&&this.find(enemy,target))this.damageUnit(enemy,target,4);else ok=false;break;
+      case 15:this.s.rangedBonusSide=side;break;
+      case 16:ok=!!this.spawn(side,10,true);break;
+      case 17:if(this.units(enemy).length)this.units(enemy).slice().forEach(v=>this.damageUnit(enemy,v.uid,2));else ok=false;break;
+      case 18:if(target!==null&&target!=='commander'&&this.find(enemy,target))this.damageUnit(enemy,target,4);else ok=false;break;
+      case 19:if(target==='commander')this.damageCommander(enemy,5);else if(target!==null&&this.find(enemy,target))this.damageUnit(enemy,target,5);else ok=false;break;
+      default:ok=false;
+    }
+    if(ok){u.skillUses=(u.skillUses||0)+1;this.s[this.energyKey(side)]-=CARDS[ci].sc;this.log((side==='p'?'我方':'敌方')+CARDS[ci].name+'使用主动技能：'+CARDS[ci].skill+'（'+u.skillUses+'/'+this.skillLimit(u)+'）。');}
+    return ok;
+  }
+  attack(side,actorId,targetId,mode) {
+    const enemy=side==='p'?'e':'p',isCommander=actorId==='commander',a=isCommander?null:this.find(side,actorId);
+    if(!isCommander&&(!a||!a.ready))return '该部队本回合不能攻击。';
+    if(isCommander&&this.s[this.cmdUsedKey(side)])return '指挥官本回合已经攻击过。';
+    let defender=targetId==='commander'?null:this.find(enemy,targetId);
+    if(targetId!=='commander'&&!defender)return '目标不存在。';
+    const out=isCommander?this.leaderPower(side,mode):this.unitPower(a,side,mode);
+    // 先锋护卫拦截针对友军单位或指挥官的普通攻击；突破与石化蜥蜴远程攻击仍可越过护卫。
+    let interceptedBy=null;
+    if(this.guards(enemy).length&&!this.canBypass(a,mode)){
+      const attacksProtectedTarget=targetId==='commander'||!CARDS[defender.card].guard;
+      if(attacksProtectedTarget){
+        interceptedBy=this.pickTarget(enemy,out);
+        if(interceptedBy){targetId=interceptedBy.uid;defender=interceptedBy;}
+      }
+    }
+    if(targetId==='commander'){
+      const counter=this.leaderPower(enemy,mode);this.damageCommander(enemy,out);
+      if(isCommander)this.damageCommander(side,counter);else this.damageUnit(side,a.uid,counter,mode,enemy);
+    }else{
+      const counter=this.unitPower(defender,enemy,mode);this.damageUnit(enemy,defender.uid,out,mode,side);
+      if(isCommander)this.damageCommander(side,counter);else this.damageUnit(side,a.uid,counter,mode,enemy);
+    }
+    if(isCommander)this.s[this.cmdUsedKey(side)]=true;else{const live=this.find(side,actorId);if(live)live.ready=false;}
+    const actorName=isCommander?'指挥官':CARDS[a.card].name;
+    const interceptText=interceptedBy?'的攻击被先锋护卫'+CARDS[interceptedBy.card].name+'拦截':'';
+    const breakthroughText=this.canBypass(a,mode)?'并发动突破':'';
+    this.log((side==='p'?'我方':'敌方')+actorName+interceptText+breakthroughText+'，以'+mode+'完成攻击。');
+    return '';
+  }
+  pickTarget(side,damage=0) {
+    const pool=this.guards(side).length?this.guards(side):this.units(side);if(!pool.length)return null;
+    const score=u=>{let d=damage;if(u.card===14&&!u.damageReductionDisabled)d=Math.max(1,d-1);if(u.card===3&&u.firstGuard)d=Math.max(0,d-2);
+      const armor=Math.min(u.armor,d),hp=Math.min(u.hp,Math.max(0,d-armor)),lethal=hp>=u.hp;
+      return (CARDS[u.card].guard?60:0)+CARDS[u.card].cost*1.5+(CARDS[u.card].m+CARDS[u.card].r)*.45+(lethal?14:0)-(u.hp+u.armor)*.2;};
+    return [...pool].sort((a,b)=>score(b)-score(a))[0]||null;
+  }
+  aiDeployScore(ci) {
+    const c=CARDS[ci],n=this.s.enemyUnits.length,enemy=this.s.playerUnits.length;
+    let v=(c.hp*.55+(c.m+c.r)*.75+2)/Math.max(1,c.cost);
+    const guardCount=this.guards('e').length;
+    if(c.guard){if(!guardCount)v+=28;else if(guardCount===1)v+=5;}
+    if(ci===4&&n>=2)v+=5;
+    if(ci===5&&enemy>=2)v+=6;
+    if(ci===6&&n>=1)v+=3;
+    if(ci===12&&enemy>=2)v+=3;
+    if(ci===15)v+=4+(n>=2?3:0);
+    if(ci===16)v+=this.s.enemyUnits.some(u=>CARDS[u.card].inf)?9:4;
+    if(ci===17)v+=enemy>=2?8:3;
+    if(ci===18&&guardCount>0)v+=9;
+    if(ci===18&&enemy>0)v+=4;
+    if(ci===19&&this.s.maxEnergy>=12)v+=enemy===0?10:7;
+    return v;
+  }
+  aiSkillReserve() {
+    // 为本回合已经在场、确实有机会产生收益的技能预留少量能量，避免AI把能量全部花在部署上。
+    const options=[];
+    for(const u of this.s.enemyUnits){
+      if(!this.canSkill('e',u))continue;
+      const c=u.card,targets=this.s.playerUnits.length,slots=6-this.s.enemyUnits.length;
+      let value=0;
+      if(c===5&&targets>=2)value=9;
+      else if(c===17&&targets>=2)value=10;
+      else if(c===19&&(targets>0||this.s.playerHP>0))value=9;
+      else if(c===18&&targets>0)value=8;
+      else if(c===16&&slots>0)value=7;
+      else if(c===15&&targets>0)value=6;
+      else if(c===14&&targets>0)value=6;
+      else if(c===13&&targets>0)value=6;
+      else if(c===8&&targets>0)value=5;
+      else if(c===4&&this.s.enemyUnits.some(v=>v.armor===0))value=5;
+      else if(c===6&&this.s.enemyHand.length<8)value=4;
+      else if(c===2||c===1||c===7||c===11)value=3;
+      else if(c===0&&u.armor<2)value=2;
+      if(value>0)options.push({cost:CARDS[c].sc,value,ratio:value/Math.max(1,CARDS[c].sc)});
+    }
+    options.sort((a,b)=>b.ratio-a.ratio);
+    let reserve=0;
+    for(const item of options){
+      if(reserve+item.cost<=Math.min(4,this.s.enemyEnergy))reserve+=item.cost;
+      if(reserve>=4)break;
+    }
+    return reserve;
+  }
+  aiSafe(label,fn) { try{fn();return true;}catch(err){this.log('敌方AI '+label+'环节异常，已跳过该环节并继续行动。');return false;} }
+  aiDeployPhase() {
+    let count=0;
+    while(this.s.enemyUnits.length<6&&this.s.enemyEnergy>0&&count++<6){
+      const noGuard=!this.guards('e').length;
+      const reserve=noGuard?0:this.aiSkillReserve();
+      const spendable=Math.max(0,this.s.enemyEnergy-reserve);
+      let opts=this.s.enemyHand.map((ci,i)=>({ci,i})).filter(x=>CARDS[x.ci]&&CARDS[x.ci].cost<=spendable);
+      // 如果缺少先锋护卫，优先允许部署一张可负担的护卫，不因技能预留而让防线空缺。
+      if(noGuard){
+        const guards=this.s.enemyHand.map((ci,i)=>({ci,i})).filter(x=>CARDS[x.ci]?.guard&&CARDS[x.ci].cost<=this.s.enemyEnergy);
+        if(guards.length)opts=guards;
+      }
+      if(!opts.length)break;
+      opts.sort((a,b)=>this.aiDeployScore(b.ci)-this.aiDeployScore(a.ci)||CARDS[a.ci].cost-CARDS[b.ci].cost);
+      const before=this.s.enemyEnergy;
+      if(!this.deploy('e',opts[0].i)||this.s.enemyEnergy>=before)break;
+    }
+  }
+  aiCommanderSkillPhase() {
+    const name=this.s.enemyCommander,l=this.leader('e');if(this.s.enemyEnergy<l.cost||this.s.enemyCmdSkillUsed)return;
+    if(name==='steel'){
+      if(this.s.turn-this.s.enemySteelLast<2)return;
+      this.s.enemyEnergy-=l.cost;this.s.enemyCmdSkillUsed=true;this.s.enemySteelLast=this.s.turn;
+      this.s.enemyUnits.forEach(u=>u.armor+=2);this.log('敌方钢铁统帅发动钢铁壁垒。');
+    }else if(name==='cadia'&&this.s.enemyUnits.length>=2)this.commanderSkill('e');
+    else if(name==='artillery'&&this.s.playerUnits.length>=2)this.commanderSkill('e');
+  }
+  aiUnitSkillPhase() {
+    const priority=[17,5,3,19,18,14,13,8,15,4,16,6,9,12,2,1,0,7,11];
+    const ids=[...this.s.enemyUnits].sort((a,b)=>priority.indexOf(a.card)-priority.indexOf(b.card)).map(u=>u.uid);
+    for(const id of ids){this.aiSafe('单位技能',()=>{
+      let u=this.find('e',id);if(!u)return;let attempts=0;
+      while(this.canSkill('e',u)&&attempts++<this.skillLimit(u)){
+        const c=u.card,damage=c===8?2:c===13?3:c===14?4:c===18?4:c===19?5:0;
+        const target=this.pickTarget('p',damage);
+        const useful=(c===0&&u.armor<2)||c===1||c===2||c===3||(c===4&&this.s.enemyUnits.length>=2)||
+          (c===5&&this.s.playerUnits.length>=2)||(c===6&&this.s.enemyHand.length<8)||c===7||
+          (c===8&&!!target)||(c===9&&this.s.enemyUnits.length<6)||c===11||(c===12&&u.hp>2)||
+          (c===13&&!!target)||(c===14&&!!target)||(c===15&&this.s.playerUnits.length>0&&this.s.rangedBonusSide!=='e')||
+          (c===16&&this.s.enemyUnits.length<6)||(c===17&&this.s.playerUnits.length>0)||
+          (c===18&&!!target)||(c===19&&(!!target||this.s.playerUnits.length===0));
+        if(!useful)break;const targetId=[8,13,14,18,19].includes(c)?(c===19&&!target?'commander':target?.uid??null):null;
+        if(!this.useSkill('e',id,targetId))break;u=this.find('e',id);if(!u)break;
+      }
+    });}
+  }
+  aiDamageValue(u,d) {
+    let n=d;if(u.card===14)n=Math.max(1,n-1);if(u.card===3&&u.firstGuard)n=Math.max(0,n-2);
+    if(CARDS[u.card].inf&&this.s.playerUnits.some(v=>v.card===16))n=Math.max(0,n-1);
+    const armor=Math.min(u.armor,n),hp=Math.min(u.hp,Math.max(0,n-armor));return {total:armor+hp,lethal:hp>=u.hp};
+  }
+  aiMode(attacker,target) {
+    let best={mode:'远程',score:-Infinity};for(const mode of ['近战','远程']){
+      const out=this.unitPower(attacker,'e',mode),counter=this.unitPower(target,'p',mode);
+      const d=this.aiDamageValue(target,out),r=this.aiDamageValue(attacker,counter);
+      const score=d.total+(d.lethal?10:0)-r.total*.8;if(score>best.score)best={mode,score};
+    }return best.mode;
+  }
+  aiAttackPhase() {
+    const ids=this.s.enemyUnits.filter(u=>u.ready).map(u=>u.uid);
+    for(const id of ids){this.aiSafe('部队攻击',()=>{
+      const u=this.find('e',id);if(!u||!u.ready||this.s.playerHP<=0)return;
+      const mode=u.card===18?'远程':this.unitPower(u,'e','远程')>=this.unitPower(u,'e','近战')?'远程':'近战';
+      const bypass=this.canBypass(u,mode),gs=this.guards('p');
+      if(gs.length&&!bypass){let best=null;for(const target of gs){const m=this.aiMode(u,target),out=this.unitPower(u,'e',m),counter=this.unitPower(target,'p',m),d=this.aiDamageValue(target,out),r=this.aiDamageValue(u,counter),score=d.total+(d.lethal?10:0)-r.total*.8;if(!best||score>best.score)best={target,mode:m,score};}
+        if(best)this.attack('e',id,best.target.uid,best.mode);
+      }else this.attack('e',id,'commander',mode);
+    });}
+  }
+  aiCommanderAttackPhase() {
+    this.aiSafe('指挥官攻击',()=>{
+      if(this.s.enemyCmdUsed||this.s.enemyHP<=0||this.s.playerHP<=0)return;
+      // 先锋护卫仍在场时必须先攻击护卫；护卫清空后，指挥官会优先直接压制敌方指挥官。
+      const target=this.hasGuard('p')?this.pickTarget('p'):null;
+      const modes=['近战','远程'];
+      const mode=modes.map(m=>{
+        const attack=this.leaderPower('e',m);
+        const counter=this.leaderPower('p',m);
+        const score=attack+(this.s.playerHP<=attack?12:0)-counter*.65;
+        return {mode:m,score};
+      }).sort((a,b)=>b.score-a.score)[0].mode;
+      this.attack('e','commander',target?target.uid:'commander',mode);
+    });
+  }
+  beginSide(side) {
+    this.units(side).forEach(u=>{
+      u.ready=true;u.skillUses=0;u.breakthroughActive=false;u.tempM=0;u.tempR=0;u.tempAll=0;
+      if(u.card===15){u.sentinelGrowth++;this.log((side==='p'?'我方':'敌方')+'哨兵机甲成长：远程攻击永久+1。');}
+      if(u.card===17){u.armor+=2;this.log((side==='p'?'我方':'敌方')+'黎曼鲁斯主战坦克获得2点护甲。');}
+    });
+    if(this.units(side).some(u=>u.card===19)){this.s[side==='p'?'playerCmdArmor':'enemyCmdArmor']+=3;this.log((side==='p'?'我方':'敌方')+'毒刃超重型坦克为指挥官增加3点护甲。');}
+  }
+  enemyTurn() {
+    this.s.rangedBonusSide=null;this.s.enemyEnergy=this.s.maxEnergy;this.s.enemyCmdUsed=false;this.s.enemyCmdSkillUsed=false;
+    this.aiSafe('回合准备',()=>{this.beginSide('e');this.draw('e');});
+    this.aiSafe('部署',()=>this.aiDeployPhase());
+    this.aiSafe('指挥官技能',()=>this.aiCommanderSkillPhase());
+    this.aiUnitSkillPhase();this.aiAttackPhase();this.aiCommanderAttackPhase();
+    this.s.enemyUnits.forEach(u=>u.ready=false);this.s.rangedBonusSide=null;
+  }
+  playerNextRound() {
+    this.s.turn++;this.s.maxEnergy=Math.min(12,this.s.turn);this.s.energy=this.s.maxEnergy;
+    this.s.cmdUsed=false;this.s.playerCmdSkillUsed=false;this.beginSide('p');
+    this.s.rangedBonusSide=null;this.s.selectedActor=null;this.s.selectedTarget=null;this.s.skillUser=null;
+    this.draw('p');this.log('第'+this.s.turn+'回合开始，能量恢复至'+this.s.energy+'。');
+  }
+  endTurn() {
+    if(this.s.turnBusy||this.s.playerHP<=0||this.s.enemyHP<=0)return;
+    this.s.turnBusy=true;
+    try{this.enemyTurn();}catch(err){this.log('敌方回合发生未预期异常，已跳过剩余行动。');this.s.rangedBonusSide=null;}
+    if(this.s.playerHP>0&&this.s.enemyHP>0)this.playerNextRound();
+    this.s.enemyUnits.forEach(u=>u.ready=false);this.s.turnBusy=false;
+  }
+  reset() {const pc=this.s.playerCommander,ec=this.s.enemyCommander;this.s=initialGame(pc,ec);}
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports={CARDS,LEADERS,initialGame,WarpfrontGame};
+if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialGame,WarpfrontGame}; }
+
+/* WARPFRONT 5.0 additive faction module.
+ * This module is layered on top of the untouched 4.5.2 engine.
+ * The first 20 cards and the three original leaders are never replaced or edited.
+ */
+(function(root, factory) {
+  // Embedded browser runtimes may expose both `window` and a CommonJS `module`.
+  // Always install into the live game API when a browser root is present.
+  if (root && root.WARPFRONT_45) factory(root.WARPFRONT_45);
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory;
+})(typeof window !== 'undefined' ? window : null, function installEmperorFaction(api) {
+  'use strict';
+  if (!api || !api.CARDS || !api.LEADERS || !api.WarpfrontGame) {
+    throw new Error('WARPFRONT 4.5.2 engine must load before Emperor extension.');
+  }
+  if (api.__emperorFactionInstalled) return api;
+  api.__emperorFactionInstalled = true;
+
+  const CARDS = api.CARDS;
+  const LEADERS = api.LEADERS;
+  const Game = api.WarpfrontGame;
+  const proto = Game.prototype;
+  const emperorCards = [
+    {name:'声波教徒',cost:1,hp:2,m:1,r:1,inf:true,faction:'emperors',passive:'无。',skill:'干扰：使目标敌方单位下回合无法使用主动技能。',sc:0,
+      skills:[{name:'干扰',cost:0,target:'enemy',desc:'使目标敌方单位下回合无法使用主动技能。'}]},
+    {name:'噪音战士',cost:3,hp:6,m:2,r:4,inf:true,faction:'emperors',passive:'远程攻击无视护甲。',skill:'音爆：敌方先锋全体受到2点无视护甲伤害；献血：自身损失2点生命，本回合远程攻击+3。',sc:1,
+      skills:[{name:'音爆',cost:1,target:'none',desc:'对敌方所有先锋单位造成2点无视护甲伤害。'},{name:'献血',cost:1,target:'none',desc:'直接损失2点当前生命，本回合远程攻击+3。'}]},
+    {name:'极速猛禽',cost:3,hp:4,m:3,r:1,inf:true,faction:'emperors',passive:'攻击后若存活，下回合可支付1点能量并损失2点生命，获得+3近战攻击。',skill:'极速突袭：本回合攻击无视敌方先锋单位。',sc:1,
+      skills:[{name:'极速突袭',cost:1,target:'none',desc:'本回合攻击无视敌方先锋单位。'},{name:'献血强化',cost:1,target:'none',passive:true,desc:'触发攻击后存活的被动：损失2点当前生命，永久获得+3近战攻击。'}]},
+    {name:'决斗剑圣',cost:5,hp:7,m:4,r:1,inf:true,faction:'emperors',passive:'近战攻击必定暴击，造成1.5倍伤害。',skill:'剑圣之势：本回合近战攻击+4。',sc:1,
+      skills:[{name:'剑圣之势',cost:1,target:'none',desc:'本回合近战攻击+4。'}]},
+    {name:'凤凰卫队',cost:5,hp:10,m:5,r:2,inf:true,faction:'emperors',passive:'受到的近战伤害-1。',skill:'献血狂热：损失3点生命，本回合近战+4；凤凰极限：永久降低4点生命上限，本回合近战+8，每张卡限用一次。',sc:1,
+      skills:[{name:'献血狂热',cost:1,target:'none',desc:'直接损失3点当前生命，本回合近战攻击+4。'},{name:'凤凰极限',cost:5,target:'none',oncePerCard:true,reducesHpCap:true,desc:'永久降低4点生命上限，本回合近战攻击+8；每张凤凰卫队限用一次。'}]},
+    {name:'音爆无畏机甲',cost:6,hp:12,m:7,r:3,faction:'emperors',passive:'无。',skill:'震荡波：眩晕指定敌方目标一回合。',sc:2,
+      skills:[{name:'震荡波',cost:2,target:'enemy',desc:'眩晕指定敌方单位一回合，使其跳过下一个己方回合。'}]},
+    {name:'地狱掠夺者战机',cost:6,hp:11,m:0,r:7,faction:'emperors',passive:'有50%概率闪避敌方近战攻击。',skill:'俯冲轰炸：对敌方全体造成3点伤害。',sc:2,
+      skills:[{name:'俯冲轰炸',cost:2,target:'none',desc:'对敌方所有战场单位造成3点伤害。'}]},
+    {name:'音爆掠夺者坦克',cost:8,hp:16,m:3,r:8,faction:'emperors',passive:'远程攻击对其他敌方单位造成1点溅射伤害。',skill:'高频共振：敌方全体本回合攻击力-2。',sc:2,
+      skills:[{name:'高频共振',cost:2,target:'none',desc:'敌方所有战场单位本回合攻击力-2。'}]},
+    {name:'声波骑士泰坦',cost:12,hp:24,m:8,r:10,faction:'emperors',passive:'部署后，下一个己方回合不获得能量。',skill:'毁灭音浪：摧毁敌方所有护盾及减伤效果，并造成5点伤害；终极过载：损失8点生命，远程+20，近战变为0。',sc:3,
+      skills:[{name:'毁灭音浪',cost:3,target:'none',desc:'摧毁敌方所有单位的护甲及减伤效果，并对敌方所有单位和指挥官各造成5点伤害。'},{name:'终极过载',cost:5,target:'none',desc:'直接损失8点当前生命，本回合远程攻击+20、近战攻击变为0。'}]},
+    {name:'传奇·法比乌斯·拜尔',cost:7,hp:11,m:3,r:3,inf:true,faction:'emperors',passive:'友方步兵阵亡时，有50%概率将一张该单位复制体洗入牌库。',skill:'基因改造：指定友方步兵永久获得+3近战/+3远程；法比乌斯下回合损失2点生命。',sc:2,
+      skills:[{name:'基因改造',cost:2,target:'allyInf',desc:'指定一名友方步兵永久获得+3近战和+3远程；法比乌斯在下一个己方回合开始时直接损失2点生命。'}]},
+    {name:'药剂师',cost:4,hp:5,m:1,r:2,inf:true,faction:'emperors',passive:'无。',skill:'治疗：指定友方单位恢复3点生命；血液转移（每两回合可用一次）：抽干指定友方单位全部当前生命，等量治疗指挥官，费用为生命值的80%向上取整。',sc:1,
+      skills:[{name:'治疗',cost:1,target:'ally',desc:'指定友方单位恢复3点生命。'},{name:'血液转移',cost:0,dynamicCost:true,target:'ally',desc:'抽干指定友方单位全部当前生命，等量治疗指挥官；每两回合可使用一次；能量费用为抽取生命值的80%，向上取整。'}]}
+  ];
+  if (CARDS.length === 20) CARDS.push(...emperorCards);
+  else if (CARDS.length !== 31) throw new Error('Unexpected WARPFRONT card catalogue length: '+CARDS.length);
+
+  // Fulgrim is the Emperor's Children faction commander. The three original
+  // Astra Militarum commanders above remain unchanged.
+  LEADERS.emperors = {
+    name:'福格瑞姆',m:4,r:1,hp:35,
+    passive:'每回合首次有友方单位通过技能自损生命时，为其恢复1点生命值。',
+    skill:'完美剑术！随机1名友方单位扣3点生命；福格瑞姆本回合获得+4近战攻击。',
+    cost:2
+  };
+
+  const EMPEROR_CARD_IDS = [20,21,22,23,24,25,26,27,28,29,30];
+  const CADIA_CARD_IDS = Array.from({length:20},(_,i)=>i);
+  const originalInitialGame = api.initialGame;
+  function initialGameForFaction(playerCommander='steel',enemyCommander='cadia',playerFaction='cadia',enemyFaction='cadia') {
+    const s = originalInitialGame(playerCommander,enemyCommander);
+    const pDeck = playerFaction==='emperors' ? EMPEROR_CARD_IDS.slice() : CADIA_CARD_IDS.slice();
+    const eDeck = enemyFaction==='emperors' ? EMPEROR_CARD_IDS.slice() : CADIA_CARD_IDS.slice();
+    s.playerFaction = playerFaction;
+    s.enemyFaction = enemyFaction;
+    s.playerCommander = playerFaction==='emperors' ? 'emperors' : playerCommander;
+    s.enemyCommander = enemyFaction==='emperors' ? 'emperors' : enemyCommander;
+    s.playerMaxHP = playerFaction==='emperors' ? LEADERS.emperors.hp : 45;
+    s.enemyMaxHP = enemyFaction==='emperors' ? LEADERS.emperors.hp : 45;
+    s.playerHP = s.playerMaxHP;
+    s.enemyHP = s.enemyMaxHP;
+    s.playerFulgrimPassiveUsed = false;
+    s.enemyFulgrimPassiveUsed = false;
+    s.playerFulgrimMeleeBonus = 0;
+    s.enemyFulgrimMeleeBonus = 0;
+    if (playerFaction==='emperors') { s.playerHand=pDeck.slice(0,10); s.playerDeck=pDeck.slice(10); }
+    if (enemyFaction==='emperors') { s.enemyHand=eDeck.slice(0,10); s.enemyDeck=eDeck.slice(10); }
+    s.playerSkipEnergy = false;
+    s.enemySkipEnergy = false;
+    s.playerCommanderAttackDown = 0;s.enemyCommanderAttackDown = 0;
+    s.playerCommanderAttackDownTurns = 0;s.enemyCommanderAttackDownTurns = 0;
+    s.skillTargetMode = null;
+    s.skillIndex = 0;
+    s.logs = [`第1回合开始。我方${playerFaction==='emperors'?'帝皇之子':'星界军'}，敌方${enemyFaction==='emperors'?'帝皇之子':'星界军'}；双方初始手牌各10张。`];
+    return s;
+  }
+  api.initialGameForFaction = initialGameForFaction;
+  api.EMPEROR_CARD_IDS = EMPEROR_CARD_IDS;
+  api.CADIA_CARD_IDS = CADIA_CARD_IDS;
+
+  const baseReset = proto.reset;
+  proto.reset = function() {
+    const s=this.s;
+    this.s=initialGameForFaction(s.playerCommander,s.enemyCommander,s.playerFaction||'cadia',s.enemyFaction||'cadia');
+  };
+
+  const baseSpawn = proto.spawn;
+  proto.spawn = function(side,cardId,token=false) {
+    const u=baseSpawn.call(this,side,cardId,token);
+    if (u && cardId>=20) Object.assign(u,{
+      hpMax:CARDS[cardId].hp,skillUsesByIndex:{},stunTurns:0,stunnedThisTurn:false,
+      silenceTurns:0,silencedThisTurn:false,attackDown:0,attackDownTurns:0,
+      forceMeleeZero:false,raptorBoostPending:false,permanentMelee:0,
+      phoenixLimitUsed:false,hpCapSkillUsed:false,pendingSelfDamage:0,
+      damageReductionDisabled:false,fabiusBuffApplied:false
+    });
+    return u;
+  };
+
+  const baseDeploy = proto.deploy;
+  proto.deploy = function(side,index) {
+    const cardId=this.hand(side)[Number(index)];
+    const ok=baseDeploy.call(this,side,index);
+    if(ok && cardId===28) {
+      this.s[side==='p'?'playerSkipEnergy':'enemySkipEnergy']=true;
+      this.log((side==='p'?'我方':'敌方')+'声波骑士泰坦部署效果触发：下一个己方回合不获得能量。');
+    }
+    return ok;
+  };
+
+  const baseUnitPower = proto.unitPower;
+  proto.unitPower = function(u,side,mode) {
+    let value=baseUnitPower.call(this,u,side,mode);
+    if (!u) return value;
+    if (mode==='近战') value += (u.permanentMelee||0);
+    value = Math.max(0,value-(u.attackDown||0));
+    if (mode==='近战' && u.forceMeleeZero) return 0;
+    if (u.card===23 && mode==='近战') value=Math.floor(value*1.5);
+    return value;
+  };
+
+  // The base engine's normal counterattack calls remain intact. This context only grants
+  // Noise Marines their armour-piercing ranged strike in both the attack and counterattack.
+  const baseLeaderPower = proto.leaderPower;
+  proto.leaderPower = function(side,mode) {
+    const value=baseLeaderPower.call(this,side,mode);
+    const key=side==='p'?'playerCommanderAttackDown':'enemyCommanderAttackDown';
+    const fulgrimBonusKey=side==='p'?'playerFulgrimMeleeBonus':'enemyFulgrimMeleeBonus';
+    const fulgrimBonus=this.s[side==='p'?'playerCommander':'enemyCommander']==='emperors' && mode==='近战' ? (this.s[fulgrimBonusKey]||0) : 0;
+    return Math.max(0,value-(this.s[key]||0)+fulgrimBonus);
+  };
+
+  const baseDamageUnit = proto.damageUnit;
+  proto.damageUnit = function(side,uid,amount,mode='技能',sourceSide=null,options={}) {
+    const target=this.find(side,uid);
+    if (!target) return 0;
+    const source=this._wfActiveSources && sourceSide ? this._wfActiveSources[sourceSide] : null;
+    if (source && source.stunnedThisTurn) return 0; // A stunned defender cannot counterattack.
+    let damage=amount;
+    if (mode==='近战' && target.card===26 && !target.damageReductionDisabled && Math.random()<0.5) {
+      this.log('地狱掠夺者战机闪避了近战攻击。');
+      return 0;
+    }
+    if (mode==='近战' && target.card===24 && !target.damageReductionDisabled) damage=Math.max(0,damage-1);
+    const pierce=!!options.ignoreArmor || !!(source && source.card===21 && mode==='远程');
+    const savedArmor=target.armor;
+    if (pierce) target.armor=0;
+    const beforeHp=target.hp;
+    const result=baseDamageUnit.call(this,side,uid,damage,mode,sourceSide);
+    if (pierce && this.find(side,uid)) target.armor=savedArmor;
+    const survived=this.find(side,uid);
+    if (beforeHp>0 && !survived && CARDS[target.card]?.inf && this.units(side).some(u=>u.card===29) && Math.random()<0.5) {
+      const deck=this.deck(side),at=Math.floor(Math.random()*(deck.length+1));
+      deck.splice(at,0,target.card);
+      this.log('法比乌斯·拜尔被动触发：'+CARDS[target.card].name+'复制体洗入牌库。');
+    }
+    return result;
+  };
+
+  const baseDamageCommander = proto.damageCommander;
+  proto.damageCommander = function(side,amount) {
+    const sourceSide=side==='p'?'e':'p';
+    const source=this._wfActiveSources && this._wfActiveSources[sourceSide];
+    if (source && source.stunnedThisTurn) return;
+    if (source && source.card===21 && this._wfActiveMode==='远程') {
+      const armorKey=this.armorKey(side),saved=this.s[armorKey];
+      this.s[armorKey]=0;
+      baseDamageCommander.call(this,side,amount);
+      this.s[armorKey]=saved;
+      return;
+    }
+    baseDamageCommander.call(this,side,amount);
+  };
+
+  const baseAttack = proto.attack;
+  proto.attack = function(side,actorId,targetId,mode) {
+    if (actorId==='commander' && this.leader(side)?.pending) return '该阵营指挥官数据尚未提供。';
+    const enemy=side==='p'?'e':'p';
+    const actor=actorId==='commander'?null:this.find(side,actorId);
+    let target=targetId==='commander'?null:this.find(enemy,targetId);
+    // Predict the same Vanguard interception choice as the 4.5.2 base attack, solely to set counter sources and splash exclusion.
+    let resolvedTarget=targetId;
+    if (target && targetId!=='commander' && this.guards(enemy).length && !(actor && this.canBypass(actor,mode)) && !CARDS[target.card].guard) {
+      const out=actor?this.unitPower(actor,side,mode):this.leaderPower(side,mode),guard=this.pickTarget(enemy,out);
+      if (guard) { target=guard; resolvedTarget=guard.uid; }
+    } else if (targetId==='commander' && this.guards(enemy).length && !(actor && this.canBypass(actor,mode))) {
+      const out=actor?this.unitPower(actor,side,mode):this.leaderPower(side,mode),guard=this.pickTarget(enemy,out);
+      if (guard) { target=guard; resolvedTarget=guard.uid; }
+    }
+    const previous=this._wfActiveSources,previousMode=this._wfActiveMode;
+    this._wfActiveSources={...(previous||{}),[side]:actor,[enemy]:target};
+    this._wfActiveMode=mode;
+    let result;
+    try { result=baseAttack.call(this,side,actorId,targetId,mode); }
+    finally { this._wfActiveSources=previous; this._wfActiveMode=previousMode; }
+    if (result!=='') return result;
+    if (actor && actor.card===22 && this.find(side,actor.uid)) {
+      this.find(side,actor.uid).raptorBoostPending=true;
+      this.log('极速猛禽攻击后存活：下回合可选择献血强化。');
+    }
+    if (actor && actor.card===27 && mode==='远程') {
+      const splashTargets=this.units(enemy).filter(u=>u.uid!==resolvedTarget).map(u=>u.uid);
+      for (const uid of splashTargets) this.damageUnit(enemy,uid,1,'技能',side);
+      if (splashTargets.length) this.log('音爆掠夺者坦克触发溅射：其他敌方单位各受到1点伤害。');
+      if(targetId!=='commander')this.damageCommander(enemy,1);
+    }
+    return result;
+  };
+
+  // Additive status lifecycle. Base 4.5.2 readiness and temporary bonuses still run first.
+  const baseBeginSide = proto.beginSide;
+  proto.beginSide = function(side) {
+    const passiveUsedKey=side==='p'?'playerFulgrimPassiveUsed':'enemyFulgrimPassiveUsed';
+    const meleeBonusKey=side==='p'?'playerFulgrimMeleeBonus':'enemyFulgrimMeleeBonus';
+    this.s[passiveUsedKey]=false;
+    this.s[meleeBonusKey]=0;
+    baseBeginSide.call(this,side);
+    const commanderDownKey=side==='p'?'playerCommanderAttackDown':'enemyCommanderAttackDown';
+    const commanderDownTurnsKey=side==='p'?'playerCommanderAttackDownTurns':'enemyCommanderAttackDownTurns';
+    this.s[commanderDownKey]=this.s[commanderDownTurnsKey]>0?2:0;
+    if(this.s[commanderDownTurnsKey]>0)this.s[commanderDownTurnsKey]--;
+    for (const u of this.units(side)) {
+      u.stunnedThisTurn=(u.stunTurns||0)>0;
+      if (u.stunTurns>0) u.stunTurns--;
+      u.silencedThisTurn=(u.silenceTurns||0)>0;
+      if (u.silenceTurns>0) u.silenceTurns--;
+      if (u.stunnedThisTurn) u.ready=false;
+      u.attackDown=u.attackDownTurns>0?2:0;
+      if (u.attackDownTurns>0) u.attackDownTurns--;
+      if (u.card>=20) {
+        u.skillUsesByIndex={};
+        u.forceMeleeZero=false;
+        if (u.card===29 && (u.pendingSelfDamage||0)>0) {
+          const amount=u.pendingSelfDamage;u.pendingSelfDamage=0;
+          this.loseUnitHealth(side,u.uid,amount,'法比乌斯·拜尔基因改造的延迟代价');
+        }
+      }
+    }
+  };
+
+  const baseEndTurn=proto.endTurn;
+  proto.endTurn=function(){
+    for(const u of this.units('p')){u.stunnedThisTurn=false;u.silencedThisTurn=false;if((u.attackDownTurns||0)===0)u.attackDown=0;}if((this.s.playerCommanderAttackDownTurns||0)===0)this.s.playerCommanderAttackDown=0;
+    return baseEndTurn.call(this);
+  };
+
+  const baseEnemyTurn=proto.enemyTurn;
+  proto.enemyTurn = function() {
+    const skip=!!this.s.enemySkipEnergy,oldMax=this.s.maxEnergy;
+    if (skip) this.s.maxEnergy=0;
+    try { baseEnemyTurn.call(this); }
+    finally { if (skip) { this.s.maxEnergy=oldMax; this.s.enemySkipEnergy=false; this.log('敌方声波骑士泰坦部署惩罚结算：本回合未获得能量。'); } }
+    for (const u of this.units('e')) { u.stunnedThisTurn=false;u.silencedThisTurn=false;if((u.attackDownTurns||0)===0)u.attackDown=0; }if((this.s.enemyCommanderAttackDownTurns||0)===0)this.s.enemyCommanderAttackDown=0;
+  };
+
+  const basePlayerNextRound=proto.playerNextRound;
+  proto.playerNextRound = function() {
+    const skip=!!this.s.playerSkipEnergy;
+    basePlayerNextRound.call(this);
+    if (skip) { this.s.energy=0;this.s.playerSkipEnergy=false;this.log('我方声波骑士泰坦部署惩罚结算：本回合未获得能量。'); }
+  };
+
+  const baseCommanderSkill=proto.commanderSkill;
+  proto.commanderSkill = function(side) {
+    const commanderKey=side==='p'?'playerCommander':'enemyCommander';
+    if (this.s[commanderKey]==='emperors') {
+      const usedKey=this.cmdSkillKey(side),energyKey=this.energyKey(side);
+      const cost=LEADERS.emperors.cost,allies=this.units(side);
+      if (this.s[usedKey] || this.s[energyKey]<cost || !allies.length) return false;
+      const target=allies[Math.floor(Math.random()*allies.length)];
+      this.s[energyKey]-=cost;
+      this.s[usedKey]=true;
+      this.loseUnitHealth(side,target.uid,3,'福格瑞姆完美剑术自损');
+      const bonusKey=side==='p'?'playerFulgrimMeleeBonus':'enemyFulgrimMeleeBonus';
+      this.s[bonusKey]=4;
+      this.log('福格瑞姆发动完美剑术！随机友方单位'+CARDS[target.card].name+'扣除3点生命；本回合近战攻击+4。');
+      return true;
+    }
+    if (this.leader(side)?.pending) return false;
+    return baseCommanderSkill.call(this,side);
+  };
+
+  proto.skillList = function(unit) {
+    if (!unit) return [];
+    const c=CARDS[unit.card];
+    if (c.skills) return c.skills;
+    if (!(c.sc>0)) return [];
+    return [{name:c.skill,cost:c.sc,target:[8,13,14,18,19].includes(unit.card)?'enemy':'none',desc:c.skill}];
+  };
+  proto.skillCost = function(side,unit,index=0,target=null) {
+    const skill=this.skillList(unit)[index];
+    if (!skill) return Infinity;
+    if (skill.dynamicCost) {
+      const ally=target===null?null:this.find(side,target);
+      return ally?Math.ceil(Math.max(0,ally.hp)*0.8):1;
+    }
+    return skill.cost;
+  };
+  const apiBaseCanSkill = proto.canSkill;
+  const apiBaseUseSkill = proto.useSkill;
+  proto.canSkill = function(side,unit,index=0,target=null) {
+    if (!unit || unit.stunnedThisTurn || unit.silencedThisTurn) return false;
+    if (unit.card<20) return apiBaseCanSkill.call(this,side,unit);
+    const skill=this.skillList(unit)[index];
+    if (!skill || unit.stunnedThisTurn || unit.silencedThisTurn) return false;
+    const counts=unit.skillUsesByIndex||(unit.skillUsesByIndex={});
+    if ((counts[index]||0)>=1) return false;
+    if (skill.passive && !unit.raptorBoostPending) return false;
+    if (skill.oncePerCard && unit.hpCapSkillUsed) return false;
+    if (unit.card===30 && index===1 && this.s.turn < (unit.bloodTransferReadyTurn||0)) return false;
+    // Both blood skills spend exactly 2 current HP. At exactly 2 HP,
+    // allow the cast only when Fulgrim's once-per-turn passive is still
+    // available to restore 1 HP after the full 2-HP self-cost. At 1 HP,
+    // or after that passive has already triggered, the skill stays blocked.
+    const isTwoHpBloodSkill = (unit.card===21 && index===1) || (unit.card===22 && index===1);
+    if (isTwoHpBloodSkill) {
+      if (unit.card===22 && !unit.raptorBoostPending) return false;
+      const commanderKey=side==='p'?'playerCommander':'enemyCommander';
+      const passiveUsedKey=side==='p'?'playerFulgrimPassiveUsed':'enemyFulgrimPassiveUsed';
+      const fulgrimCanRescue= this.s[commanderKey]==='emperors' && !this.s[passiveUsedKey];
+      if (unit.hp<2 || (unit.hp===2 && !fulgrimCanRescue)) return false;
+    }
+    if (unit.card===24 && index===0 && unit.hp<=3) return false;
+    if (unit.card===28 && index===1 && unit.hp<=8) return false;
+    return this.s[this.energyKey(side)]>=this.skillCost(side,unit,index,target);
+  };
+
+  proto.loseUnitHealth = function(side,uid,amount,reason='生命代价') {
+    const u=this.find(side,uid);if(!u)return 0;
+    const loss=Math.min(u.hp,Math.max(0,Math.floor(amount)));u.hp-=loss;
+    const commanderKey=side==='p'?'playerCommander':'enemyCommander';
+    const passiveUsedKey=side==='p'?'playerFulgrimPassiveUsed':'enemyFulgrimPassiveUsed';
+    if (loss>0 && this.s[commanderKey]==='emperors' && !this.s[passiveUsedKey]) {
+      this.s[passiveUsedKey]=true;
+      const maxHp=u.hpMax||CARDS[u.card].hp;
+      const healed=Math.min(1,Math.max(0,maxHp-u.hp));
+      u.hp+=healed;
+      if (healed>0) this.log('福格瑞姆被动触发：'+CARDS[u.card].name+'恢复1点生命值。');
+      else this.log('福格瑞姆被动触发：本次自损单位已达到生命上限，未获得额外治疗。');
+    }
+    if (u.hp<=0) {
+      const arr=this.units(side),index=arr.findIndex(x=>x.uid===uid);
+      if(index>=0){arr.splice(index,1);this.log(CARDS[u.card].name+'因'+reason+'而阵亡。');}
+      if(CARDS[u.card]?.inf&&this.units(side).some(x=>x.card===29)&&Math.random()<0.5){const deck=this.deck(side),at=Math.floor(Math.random()*(deck.length+1));deck.splice(at,0,u.card);this.log('法比乌斯·拜尔被动触发：'+CARDS[u.card].name+'复制体洗入牌库。');}
+    }
+    return loss;
+  };
+
+  proto.useSkill = function(side,uid,target=null,skillIndex=0) {
+    const u=this.find(side,uid);
+    if (!u || u.card<20) return apiBaseUseSkill.call(this,side,uid,target);
+    if (!this.canSkill(side,u,skillIndex,target)) return false;
+    const enemy=side==='p'?'e':'p',skill=this.skillList(u)[skillIndex];
+    let cost=this.skillCost(side,u,skillIndex,target),ok=true;
+    switch(u.card) {
+      case 20: {
+        const v=target===null?null:this.find(enemy,target);
+        if(!v) ok=false; else {v.silenceTurns=1;this.log(CARDS[v.card].name+'下回合无法使用主动技能。');}
+        break;
+      }
+      case 21:
+        if(skillIndex===0) {
+          const guards=this.guards(enemy);
+          if(!guards.length) ok=false;
+          else guards.slice().forEach(v=>this.damageUnit(enemy,v.uid,2,'技能',side,{ignoreArmor:true}));
+        } else {
+          this.loseUnitHealth(side,uid,2,'噪音战士献血');
+          const live=this.find(side,uid);if(live)live.tempR=(live.tempR||0)+3;else ok=false;
+        }
+        break;
+      case 22:
+        if(skillIndex===0) u.breakthroughActive=true;
+        else {
+          this.loseUnitHealth(side,uid,2,'极速猛禽献血强化');
+          const live=this.find(side,uid);if(live){live.permanentMelee=(live.permanentMelee||0)+3;live.raptorBoostPending=false;}else ok=false;
+        }
+        break;
+      case 23: u.tempM=(u.tempM||0)+4;break;
+      case 24:
+        if(skillIndex===0) {
+          this.loseUnitHealth(side,uid,3,'凤凰卫队献血狂热');
+          const live=this.find(side,uid);if(live)live.tempM=(live.tempM||0)+4;else ok=false;
+        } else {
+          u.hpMax=Math.max(1,(u.hpMax||CARDS[u.card].hp)-4);
+          u.hp=Math.min(u.hp,u.hpMax);
+          u.tempM=(u.tempM||0)+8;
+          u.phoenixLimitUsed=true;u.hpCapSkillUsed=true;
+        }
+        break;
+      case 25: {
+        const v=target===null?null:this.find(enemy,target);
+        if(!v)ok=false;else{v.stunTurns=1;v.stunnedThisTurn=true;v.ready=false;this.log(CARDS[v.card].name+'被音爆无畏机甲眩晕，将跳过下一个己方回合。');}
+        break;
+      }
+      case 26:
+        this.units(enemy).slice().forEach(v=>this.damageUnit(enemy,v.uid,3,'技能',side));
+        break;
+      case 27: {
+        this.units(enemy).forEach(v=>{v.attackDown=2;v.attackDownTurns=1;});
+        const leaderDownKey=enemy==='p'?'playerCommanderAttackDown':'enemyCommanderAttackDown';
+        const leaderTurnsKey=enemy==='p'?'playerCommanderAttackDownTurns':'enemyCommanderAttackDownTurns';
+        this.s[leaderDownKey]=2;this.s[leaderTurnsKey]=1;
+        break;
+      }
+      case 28:
+        if(skillIndex===0) {
+          this.s[this.armorKey(enemy)]=0;
+          this.units(enemy).slice().forEach(v=>{v.armor=0;v.damageReductionDisabled=true;v.firstGuard=false;});
+          this.units(enemy).slice().forEach(v=>this.damageUnit(enemy,v.uid,5,'技能',side));
+          this.damageCommander(enemy,5);
+          this.log('毁灭音浪清除了敌方护甲与减伤，并对敌方全体造成5点伤害。');
+        } else {
+          this.loseUnitHealth(side,uid,8,'声波骑士泰坦终极过载');
+          const live=this.find(side,uid);if(live){live.tempR=(live.tempR||0)+20;live.forceMeleeZero=true;}else ok=false;
+        }
+        break;
+      case 29: {
+        const v=target===null?null:this.find(side,target);
+        if(!v||!CARDS[v.card].inf)ok=false;
+        else {v.buff=(v.buff||0)+3;u.pendingSelfDamage=(u.pendingSelfDamage||0)+2;u.fabiusBuffApplied=true;}
+        break;
+      }
+      case 30:
+        if(skillIndex===0) {
+          const v=target===null?null:this.find(side,target);
+          if(!v)ok=false;else v.hp=Math.min(v.hpMax||CARDS[v.card].hp,v.hp+3);
+        } else {
+          const v=target===null?null:this.find(side,target);
+          if(!v)ok=false;
+          else {
+            const amount=v.hp;cost=Math.ceil(amount*0.8);
+            if(this.s[this.energyKey(side)]<cost)ok=false;
+            else {
+              this.loseUnitHealth(side,v.uid,amount,'药剂师血液转移');
+              const hpKey=this.hpKey(side),maxHpKey=side==='p'?'playerMaxHP':'enemyMaxHP';
+              this.s[hpKey]=Math.min(this.s[maxHpKey]||45,this.s[hpKey]+amount);
+            }
+          }
+        }
+        break;
+      default:ok=false;
+    }
+    if(ok) {
+      if (u.card===30 && skillIndex===1) {
+        u.bloodTransferReadyTurn=this.s.turn+2;
+        this.log('药剂师血液转移进入冷却：第'+u.bloodTransferReadyTurn+'回合可再次使用。');
+      }
+      u.skillUsesByIndex=u.skillUsesByIndex||{};u.skillUsesByIndex[skillIndex]=(u.skillUsesByIndex[skillIndex]||0)+1;
+      u.skillUses=(u.skillUses||0)+1;
+      this.s[this.energyKey(side)]-=cost;
+      this.log((side==='p'?'我方':'敌方')+CARDS[u.card].name+'使用主动技能：'+skill.name+'（消耗'+cost+'能量）。');
+    }
+    return ok;
+  };
+
+  // Add the attack/skill AI for the new faction after the unchanged Cadia AI.
+  proto.aiEmperorSkillPhase = function() {
+    const enemyUnits=this.units('p'),allyUnits=this.units('e');
+    const ids=allyUnits.filter(u=>u.card>=20).map(u=>u.uid);
+    for(const id of ids) {
+      try {
+        let u=this.find('e',id);if(!u||u.stunnedThisTurn||u.silencedThisTurn)continue;
+        let index=0,target=null,should=false;
+        const guards=this.guards('p');
+        if(u.card===20) {
+          const t=enemyUnits.filter(v=>this.skillList(v).length>0).sort((a,b)=>(CARDS[b.card].m+CARDS[b.card].r)-(CARDS[a.card].m+CARDS[a.card].r))[0];target=t?.uid??null;should=!!t;
+        } else if(u.card===21) {
+          if(guards.length){index=0;should=true;}else if(u.hp>=2){index=1;should=true;}
+        } else if(u.card===22) {
+          if(guards.length&&!u.breakthroughActive){index=0;should=true;}else if(u.raptorBoostPending&&u.hp>=2){index=1;should=true;}
+        } else if(u.card===23) { should=enemyUnits.some(v=>v.hp>0); }
+        else if(u.card===24) {
+          if(!u.phoenixLimitUsed&&this.s.enemyEnergy>=5&&u.hp>4){index=1;should=true;}else if(u.hp>3){index=0;should=true;}
+        } else if(u.card===25) {
+          const t=this.pickTarget('p');target=t?.uid??null;should=!!t;
+        } else if(u.card===26) should=enemyUnits.length>0;
+        else if(u.card===27) should=true;
+        else if(u.card===28) {if(this.s.playerHP>0){index=0;should=true;}else if(u.hp>8&&this.s.enemyEnergy>=5){index=1;should=true;}}
+        else if(u.card===29) {
+          const t=allyUnits.filter(v=>v.uid!==u.uid&&CARDS[v.card].inf&&!(v.fabiusBuffApplied)).sort((a,b)=>(CARDS[b.card].m+CARDS[b.card].r)-(CARDS[a.card].m+CARDS[a.card].r))[0];target=t?.uid??null;should=!!t;
+        } else if(u.card===30) {
+          const injured=allyUnits.filter(v=>v.hp<(v.hpMax||CARDS[v.card].hp)).sort((a,b)=>((b.hpMax||CARDS[b.card].hp)-b.hp)-((a.hpMax||CARDS[a.card].hp)-a.hp))[0];
+          if(injured){index=0;target=injured.uid;should=true;}
+          else if(this.s.enemyHP<38){const donor=allyUnits.filter(v=>v.uid!==u.uid&&v.hp>3).sort((a,b)=>b.hp-a.hp)[0];if(donor){index=1;target=donor.uid;should=this.s.enemyEnergy>=Math.ceil(donor.hp*.8);}}
+        }
+        if(should&&this.canSkill('e',u,index,target))this.useSkill('e',id,target,index);
+      } catch(err) { this.log('敌方帝皇之子技能处理异常，已跳过该单位。'); }
+    }
+  };
+  const baseAIUnitSkillPhase=proto.aiUnitSkillPhase;
+  proto.aiUnitSkillPhase=function() { baseAIUnitSkillPhase.call(this);this.aiEmperorSkillPhase(); };
+  const baseAICommanderSkillPhase=proto.aiCommanderSkillPhase;
+  proto.aiCommanderSkillPhase=function() {
+    if (this.s.enemyCommander==='emperors') {
+      if (!this.s.enemyCmdSkillUsed && this.s.enemyEnergy>=LEADERS.emperors.cost && this.s.enemyUnits.length) this.commanderSkill('e');
+      return;
+    }
+    if(this.leader('e')?.pending)return;
+    return baseAICommanderSkillPhase.call(this);
+  };
+  const baseAICommanderAttackPhase=proto.aiCommanderAttackPhase;
+  proto.aiCommanderAttackPhase=function() { if(this.leader('e')?.pending)return;return baseAICommanderAttackPhase.call(this); };
+
+  return api;
+});
+(()=>{
+const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
+const {initialGameForFaction,EMPEROR_CARD_IDS}=window.WARPFRONT_45;
+const $=id=>document.getElementById(id);
+let engine=new WarpfrontGame(),page='battle',notice='选择我方单位，再选择攻击模式和敌方目标。';
+let pLeader='steel',eLeader='cadia',pFaction='cadia',eFaction='cadia';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state=()=>engine.s;
+function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">回合</div><div class="statval">${s.turn}</div></div><div class="stat"><div class="statlabel">我方能量</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">手牌</div><div class="statval">${s.playerHand.length}/10</div></div>`;}
+function setPage(p){page=p;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));render();}
+function leaderPanel(side){
+const s=state(),l=engine.leader(side),p=side==='p',hp=s[engine.hpKey(side)],armor=s[engine.armorKey(side)],maxHp=s[p?'playerMaxHP':'enemyMaxHP']||45;
+let html=`<section class="panel ${p?'player-side':'enemy-side'}"><h3>${p?'我方':'敌方'}指挥官</h3><span class="badge ${p?'good':''}">${esc(l.name)}</span><div class="hp ${p?'green':'red'}">${hp}/${maxHp} HP</div><div class="small">护甲 ${armor} · 近战 ${l.m} · 远程 ${l.r}</div><div class="small muted" style="margin-top:6px">被动：${esc(l.passive)}</div><div class="small" style="margin-top:5px">主动：${esc(l.skill)} · ${l.cost}能量</div>`;
+if(p){
+const canUse=s.energy>=l.cost&&!s.playerCmdSkillUsed&&(s.playerUnits.length>0||s.playerCommander!=='emperors');
+html+=`<button class="btn" style="width:100%;margin-top:8px" data-act="cmdskill" ${!canUse?'disabled':''}>指挥官技能</button><div class="twobtn"><button class="btn" data-act="cmdattack" data-mode="近战" ${s.cmdUsed?'disabled':''}>近战攻击</button><button class="btn" data-act="cmdattack" data-mode="远程" ${s.cmdUsed?'disabled':''}>远程攻击</button></div>`;
+}else{
+const skillUnit=s.skillUser===null?null:engine.find('p',s.skillUser),allow=s.skillUser===null||skillUnit?.card===19;
+html+=`<button class="btn" style="width:100%;margin-top:8px" data-act="target" data-id="commander" ${!allow?'disabled':''}>选择敌方指挥官</button>`;
+}
+return html+'</section>';
+}
+function unitPanel(u,side){const s=state(),c=CARDS[u.card],p=side==='p',used=u.skillUses||0,limit=u.card===16?2:1;
+const newFactionUnit=u.card>=20,skills=newFactionUnit?engine.skillList(u):[];
+const skillText=newFactionUnit?skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）：'+esc(sk.desc)).join('；'):esc(c.skill)+' · 消耗 '+c.sc+' 能量';
+let html=`<section class="unit ${p?'player-side':'enemy-side'}"><div class="row"><div class="unitname">${esc(c.name)}</div>${u.card>=20?'<span class="badge new">帝皇之子</span>':u.card>=15?'<span class="badge new">新兵种</span>':c.guard?'<span class="badge warn">先锋护卫</span>':''}</div><div class="row" style="margin-top:5px"><span class="badge ${p?(u.ready?'good':''):'warn'}">${p?(u.ready?'可行动':'待命/已行动'):(c.guard?'先锋护卫':'敌方部队')}</span><b>${u.hp}/${u.hpMax||c.hp} HP</b></div><div class="small">护甲 ${u.armor} · 近战 ${engine.unitPower(u,side,'近战')} · 远程 ${engine.unitPower(u,side,'远程')}</div><div class="small muted" style="margin-top:6px">被动：${esc(c.passive)}</div><div class="small" style="margin-top:5px">主动：${skillText}</div>`;
+if(c.sc>0&&u.card<20)html+=`<div class="muted">本回合技能使用 ${used}/${limit} 次</div>`;
+if(u.breakthroughActive)html+='<span class="badge good">突破已激活</span>';
+if(u.card===15)html+=`<span class="badge good">哨兵远程成长 +${u.sentinelGrowth||0}</span>`;
+if(u.stunnedThisTurn||(u.stunTurns||0)>0)html+='<span class="badge warn">眩晕：跳过下一个己方回合</span>';
+if(u.silencedThisTurn||(u.silenceTurns||0)>0)html+='<span class="badge warn">主动技能封锁</span>';
+if(u.card===22&&u.raptorBoostPending&&p)html+='<span class="badge good">攻击后献血强化可用</span>';
+if(u.card===24&&u.phoenixLimitUsed)html+='<span class="badge">凤凰极限已使用</span>';
+if(p){
+ html+=`<div class="twobtn"><button class="btn" data-act="attack" data-id="${u.uid}" data-mode="近战" ${!u.ready?'disabled':''}>近战攻击</button><button class="btn" data-act="attack" data-id="${u.uid}" data-mode="远程" ${!u.ready?'disabled':''}>远程攻击</button></div>`;
+ if(newFactionUnit){skills.forEach((sk,i)=>{const visible=!(u.card===22&&i===1&&!u.raptorBoostPending);const enabled=engine.canSkill('p',u,i);if(visible)html+=`<button class="btn" style="width:100%;margin-top:6px" data-act="skill" data-id="${u.uid}" data-skill="${i}" ${!enabled?'disabled':''}>${esc(sk.name)} · ${u.card===30&&i===1&&(u.bloodTransferReadyTurn||0)>s.turn?'冷却中 · 第'+u.bloodTransferReadyTurn+'回合可用':(sk.dynamicCost?'动态费用':sk.cost+'费')}</button>`;});}
+ else if(c.sc>0)html+=`<button class="btn" style="width:100%;margin-top:6px" data-act="skill" data-id="${u.uid}" ${!engine.canSkill('p',u)?'disabled':''}>使用主动技能 · ${c.sc}费</button>`;
+ if(s.skillUser!==null&&(s.skillTargetMode==='ally'||(s.skillTargetMode==='allyInf'&&c.inf)))html+=`<button class="btn primary" style="width:100%;margin-top:6px" data-act="skilltarget" data-id="${u.uid}">选择为主动技能目标</button>`;
+}else if(s.skillUser!==null&&s.skillTargetMode==='enemy')html+=`<button class="btn primary" style="width:100%;margin-top:7px" data-act="skilltarget" data-id="${u.uid}">选择技能目标</button>`;
+else if(s.skillUser!==null)html+=`<div class="muted">当前技能需要选择我方目标。</div>`;
+else html+=`<button class="btn" style="width:100%;margin-top:7px" data-act="target" data-id="${u.uid}">${s.skillUser!==null?'选择技能目标':'选择攻击目标'}</button>`;
+return html+'</section>';}
+function battleView(){const s=state();let left=leaderPanel('p')+`<div class="sectionhead">我方部队 ${s.playerUnits.length}/6</div>`+(s.playerUnits.length?s.playerUnits.map(u=>unitPanel(u,'p')).join(''):'<div class="muted">尚未部署部队。</div>');let right=leaderPanel('e')+`<div class="sectionhead">敌方部队 ${s.enemyUnits.length}/6</div>`+(s.enemyUnits.length?s.enemyUnits.map(u=>unitPanel(u,'e')).join(''):'<div class="muted">敌方部队已清空。</div>');
+let actor=s.selectedActor===null?'尚未选择':s.selectedActor==='commander'?'我方指挥官':CARDS[engine.find('p',s.selectedActor)?.card??0].name+' · '+s.selectedMode;
+let target=s.selectedTarget===null?'尚未选择':s.selectedTarget==='commander'?'敌方指挥官':CARDS[engine.find('e',s.selectedTarget)?.card??0].name;
+return `<div class="twocol"><div>${left}</div><div>${right}</div></div><section class="panel" style="margin-top:10px"><div class="row"><b>攻击控制台</b><span class="pill">${s.energy}/${s.maxEnergy}能量</span></div><div class="small" style="margin-top:8px">攻击者：${esc(actor)}</div><div class="small">目标：${esc(target)}</div><div class="status">${s.skillUser!==null?'已选择主动技能，请选择'+(s.skillTargetMode==='enemy'?'右侧敌方目标。':'左侧友方目标。'):notice}</div><div class="twobtn"><button class="btn" data-act="clear">清除选择</button><button class="btn primary" data-act="end" ${s.turnBusy||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.turnBusy?'敌方行动中…':'结束回合 · 敌方行动'}</button></div></section><section class="panel" style="margin-top:10px"><div class="row"><b>战斗记录</b><span class="muted">${s.logs.length}条 · 滚动查看</span></div><div class="logbox">${s.logs.map((x,i)=>`<div class="logline">${s.logs.length-i}. ${esc(x)}</div>`).join('')}</div></section>${s.playerHP<=0||s.enemyHP<=0?`<section class="panel" style="margin-top:10px"><b>${s.playerHP<=0?'战役失败':'战役胜利'}</b><button class="btn primary" style="width:100%;margin-top:8px" data-act="reset">重新开始战役</button></section>`:''}`;}
+function cardsView(){const s=state();if(s.playerFaction==='emperors'){
+ const ids=EMPEROR_CARD_IDS;let html=`<div class="row"><b>帝皇之子 · 我的手牌</b><span class="badge">${s.playerHand.length}/10张</span></div><div class="muted" style="margin:6px 0">帝皇之子独立卡组，共11张。技能费用沿用原版能量系统。</div><div class="cards">`;
+ for(let i=0;i<s.playerHand.length;i++){const ci=s.playerHand[i],c=CARDS[ci],skills=engine.skillList({card:ci});html+=`<div class="card handcard"><b>${esc(c.name)}</b><span class="badge">${c.cost}费</span><div class="small">HP ${c.hp} · 近战 ${c.m} · 远程 ${c.r}</div><div class="small muted">被动：${esc(c.passive)}</div><div class="small">主动：${skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）'+esc(sk.desc)).join('；')}</div><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${s.playerUnits.length>=6||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=c.cost?'部署':`需要${c.cost}能量（当前${s.energy}）`}</button></div>`;}
+ html+='</div><div class="divider"></div><b>帝皇之子完整卡组 · 11张</b>';
+ for(const ci of ids){const c=CARDS[ci],skills=engine.skillList({card:ci});html+=`<div class="unit"><div class="row"><b>${esc(c.name)}</b><span class="badge new">${c.cost}费</span></div><div class="small">HP ${c.hp} · 近战${c.m} · 远程${c.r}</div><div class="small muted">被动：${esc(c.passive)}</div><div class="small">主动：${skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）：'+esc(sk.desc)).join('；')}</div></div>`;}
+ html+=`<div class="muted" style="margin-top:8px">牌库 ${s.playerDeck.length}张 · 弃牌堆 ${s.playerDiscard.length}张。</div>`;return html;
+ }
+let html=`<div class="row"><b>我的手牌</b><span class="badge">${s.playerHand.length}/10张</span></div><div class="muted" style="margin:6px 0">沿用4.4初始手牌。五张新兵种已加入双方牌库，后续抽牌出现。</div><div class="cards">`;
+for(let i=0;i<s.playerHand.length;i++){const ci=s.playerHand[i],c=CARDS[ci];html+=`<div class="card handcard"><b>${esc(c.name)}</b><span class="badge">${c.cost}费</span><div class="small">HP ${c.hp} · 近战 ${c.m} · 远程 ${c.r}</div><div class="small muted">被动：${esc(c.passive)}</div><div class="small">主动：${esc(c.skill)} · ${c.sc}能量</div><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${s.playerUnits.length>=6||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=c.cost?'部署':`需要${c.cost}能量（当前${s.energy}）`}</button></div>`;}
+html+='</div><div class="divider"></div><b>新增五张卡牌</b>';
+for(let i=15;i<20;i++){const c=CARDS[i];html+=`<div class="unit"><div class="row"><b>${esc(c.name)}</b><span class="badge new">新卡</span></div><div class="small">${c.cost}费 · HP ${c.hp} · 近战${c.m} · 远程${c.r}</div><div class="small muted">被动：${esc(c.passive)}</div><div class="small">主动：${esc(c.skill)} · ${c.sc}能量</div></div>`;}
+html+=`<div class="muted" style="margin-top:8px">牌库 ${s.playerDeck.length}张 · 弃牌堆 ${s.playerDiscard.length}张。</div>`;return html;} function configView(){
+const pLeaderKey=pFaction==='emperors'?'emperors':(pLeader==='emperors'?'steel':pLeader);
+const eLeaderKey=eFaction==='emperors'?'emperors':(eLeader==='emperors'?'cadia':eLeader);
+const playerLeaderText=`<div class="small muted">${esc(LEADERS[pLeaderKey].passive)} ${esc(LEADERS[pLeaderKey].skill)}</div>`;
+const enemyLeaderText=`<div class="small muted">${esc(LEADERS[eLeaderKey].passive)} ${esc(LEADERS[eLeaderKey].skill)}</div>`;
+const leaderOptions=(faction,current)=>Object.entries(LEADERS).filter(([k])=>faction==='emperors'?k==='emperors':k!=='emperors').map(([k,v])=>`<option value="${k}" ${current===k?'selected':''}>${v.name}</option>`).join('');
+return `<section class="panel"><b>我方配置</b><label class="small" for="pf">我方派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="pl">我方指挥官</label><select id="pl">${leaderOptions(pFaction,pLeaderKey)}</select>${playerLeaderText}<div class="divider"></div><b>敌方配置</b><label class="small" for="ef">敌方派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="el">敌方指挥官</label><select id="el">${leaderOptions(eFaction,eLeaderKey)}</select>${enemyLeaderText}<div class="note" style="margin-top:8px">帝皇之子为独立第二套卡组，共11张单位卡，由福格瑞姆担任指挥官（35 HP，近战4，远程1）。星界军原有三名指挥官保持不变。</div><button type="button" class="btn primary" style="width:100%;margin-top:12px" data-act="apply">应用配置并开始新战役</button></section>`;
+}
+let applyLastAt=0;
+function applyConfiguration(){
+ try{
+  const pf=$('pf'),ef=$('ef'),pl=$('pl'),el=$('el');
+  const nextPlayerFaction=pf?pf.value:pFaction;
+  const nextEnemyFaction=ef?ef.value:eFaction;
+  if(!['cadia','emperors'].includes(nextPlayerFaction)||!['cadia','emperors'].includes(nextEnemyFaction)) throw new Error('派系选择值无效');
+  const nextPlayerLeader=nextPlayerFaction==='emperors'?'emperors':(pl&&LEADERS[pl.value]&&pl.value!=='emperors'?pl.value:(pLeader!=='emperors'&&LEADERS[pLeader]?pLeader:'steel'));
+  const nextEnemyLeader=nextEnemyFaction==='emperors'?'emperors':(el&&LEADERS[el.value]&&el.value!=='emperors'?el.value:(eLeader!=='emperors'&&LEADERS[eLeader]?eLeader:'cadia'));
+  if(typeof initialGameForFaction!=='function'||typeof WarpfrontGame!=='function') throw new Error('游戏初始化模块尚未就绪');
+  const nextState=initialGameForFaction(nextPlayerLeader,nextEnemyLeader,nextPlayerFaction,nextEnemyFaction);
+  const nextEngine=new WarpfrontGame(nextState);
+  if(nextEngine.s.playerFaction!==nextPlayerFaction||nextEngine.s.enemyFaction!==nextEnemyFaction) throw new Error('新战局派系校验失败');
+  if(nextPlayerFaction==='emperors'&&(nextEngine.s.playerHP!==35||nextEngine.s.playerHand.length!==10||nextEngine.s.playerDeck.length!==1)) throw new Error('我方帝皇之子卡组初始化校验失败');
+  if(nextEnemyFaction==='emperors'&&(nextEngine.s.enemyHP!==35||nextEngine.s.enemyHand.length!==10||nextEngine.s.enemyDeck.length!==1)) throw new Error('敌方帝皇之子卡组初始化校验失败');
+  if(nextPlayerFaction==='cadia'&&(nextEngine.s.playerHP!==45||nextEngine.s.playerHand.length!==10||nextEngine.s.playerDeck.length!==10)) throw new Error('我方星界军卡组初始化校验失败');
+  if(nextEnemyFaction==='cadia'&&(nextEngine.s.enemyHP!==45||nextEngine.s.enemyHand.length!==10||nextEngine.s.enemyDeck.length!==10)) throw new Error('敌方星界军卡组初始化校验失败');
+  engine=nextEngine;pFaction=nextPlayerFaction;eFaction=nextEnemyFaction;pLeader=nextPlayerLeader;eLeader=nextEnemyLeader;
+  page='battle';notice='配置已应用：我方'+(pFaction==='emperors'?'帝皇之子':'星界军')+'，敌方'+(eFaction==='emperors'?'帝皇之子':'星界军')+'。新战役开始！';
+  render();return true;
+ }catch(err){
+  notice='应用配置失败：'+(err&&err.message?err.message:'未知错误')+'。请检查选择后重试。';
+  render();return false;
+ }
+}
+function onApplyButtonEvent(ev){
+ if(ev){ev.preventDefault();ev.stopPropagation();}
+ const now=Date.now();
+ if(now-applyLastAt<450)return;
+ applyLastAt=now;
+ applyConfiguration();
+}
+function bindApplyButton(){
+ const button=$('view')&&$('view').querySelector('[data-act="apply"]');
+ if(!button)return;
+ button.type='button';
+ button.addEventListener('click',onApplyButtonEvent);
+ // iOS clients may deliver touchend more reliably than a delegated click
+ // inside an embedded component. Prevent the synthesized click from applying twice.
+ button.addEventListener('touchend',onApplyButtonEvent,{passive:false});
+}
+function render(){renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():configView();$('notice').textContent=notice;bindApplyButton();}
+function reset(){engine.reset();page='battle';notice='战局已重置。';render();}
+function endTurn(){if(state().turnBusy)return;engine.endTurn();notice='敌方行动阶段已完成。';render();}
+function click(e){const tab=e.target.closest('[data-tab]');if(tab){page=tab.dataset.tab;render();return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,s=state();
+ if(a==='reset'){reset();return;}
+ if(a==='end'){endTurn();return;}
+ if(a==='clear'){s.selectedActor=null;s.selectedTarget=null;s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice='已清除选择。';render();return;}
+ if(a==='apply'){applyConfiguration();return;}
+ if(a==='deploy'){const ci=Number(b.dataset.card),index=Number(b.dataset.index);const ok=engine.deployCard('p',ci,index);const card=CARDS[ci];notice=ok?'部署成功：'+card.name+'已进入我方战场，本回合待命。':(s.energy<(card?.cost??Infinity)?'部署失败：能量不足，需要'+card.cost+'点能量。':s.playerUnits.length>=6?'部署失败：战场已满，最多部署6个单位。':'部署失败：手牌状态已变化，请重新选择。');render();return;}
+ if(a==='attack'){s.selectedActor=Number(b.dataset.id);s.selectedMode=b.dataset.mode;s.selectedTarget=null;notice='已选择攻击者，请选择右侧敌方目标。';render();return;}
+ if(a==='cmdattack'){s.selectedActor='commander';s.selectedMode=b.dataset.mode;s.selectedTarget=null;notice='已选择我方指挥官，请选择右侧敌方目标。';render();return;}
+ if(a==='skilltarget'){const target=Number(b.dataset.id),id=s.skillUser,idx=s.skillIndex||0;const ok=engine.useSkill('p',id,target,idx);s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice=ok?'技能结算完成。':'技能没有生效：请检查目标、能量或技能次数。';render();return;}
+ if(a==='target'){
+  const target=b.dataset.id==='commander'?'commander':Number(b.dataset.id);
+  if(s.skillUser!==null){const id=s.skillUser,idx=s.skillIndex||0;const ok=engine.useSkill('p',id,target,idx);s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice=ok?'技能结算完成。':'技能没有生效：请检查目标、能量或技能次数。';render();return;}
+  if(s.selectedActor===null){notice='请先选择我方攻击者。';render();return;}
+  notice=engine.attack('p',s.selectedActor,target,s.selectedMode)||'攻击结算完成。';s.selectedActor=null;s.selectedTarget=null;render();return;
+ }
+ if(a==='skill'){const id=Number(b.dataset.id),u=engine.find('p',id);if(!u)return;if(u.card>=20){const idx=Number(b.dataset.skill||0),sk=engine.skillList(u)[idx];if(!sk)return;if(sk.target==='enemy'||sk.target==='ally'||sk.target==='allyInf'){s.skillUser=id;s.skillIndex=idx;s.skillTargetMode=sk.target;s.selectedActor=null;s.selectedTarget=null;notice='已选择'+sk.name+'，请'+(sk.target==='enemy'?'选择右侧敌方目标。':'选择左侧友方目标。');}else notice=engine.useSkill('p',id,null,idx)?'主动技能已发动。':'主动技能发动失败。';}else if([8,13,14,18,19].includes(u.card)){s.skillUser=id;s.selectedActor=null;s.selectedTarget=null;notice='已选择主动技能，请选择右侧敌方目标。';}else notice=engine.useSkill('p',id)?'主动技能已发动。':'主动技能发动失败。';render();return;}
+ if(a==='cmdskill'){notice=engine.commanderSkill('p')?'指挥官技能已发动。':'技能不能使用：检查能量或冷却。';render();return;}
+}
+$('app').addEventListener('click',click);
+$('app').addEventListener('change',e=>{
+ if(e.target.id==='pl')pLeader=e.target.value;
+ if(e.target.id==='el')eLeader=e.target.value;
+ // Do not re-render while a native <select> is being changed. On iOS this
+ // can detach the active picker control before the user confirms the choice.
+ if(e.target.id==='pf')pFaction=e.target.value;
+ if(e.target.id==='ef')eFaction=e.target.value;
+});
+$('resetBtn').addEventListener('click',reset);
+render();
+})();
+
+
+</script>
+</body>
+</html>
