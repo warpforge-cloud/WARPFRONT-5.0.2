@@ -391,7 +391,7 @@ const FACTION_REGISTRY = {
       {
         id:'straken',name:'“铁手”斯特拉肯上校',doctrine:'丛林莽夫流',status:'active',
         hp:40,m:3,r:2,skillCost:2,
-        passive:'友方单位在部署回合近战+1；该单位在部署回合首次受到敌方直接攻击时，伤害减半并向上取整。',
+        passive:'友方单位在部署回合近战+1；该单位在部署回合首次受到敌方直接攻击时，受到伤害减少1点，最低为0。',
         skill:'刺刀冲锋：消耗2点能量，使发动时已在场的所有友方单位本回合近战+1并获得无视前排。之后部署的单位不受本次技能强化。'
       }
     ],
@@ -1384,7 +1384,7 @@ const newCards=[
 if(CARDS.length===31)CARDS.push(...newCards);else if(CARDS.length!==44)throw new Error('Unexpected card catalogue size: '+CARDS.length);
 for(const id of [3,5,16,17,18,19,27])CARDS[id].vehicle=true;
 LEADERS.marbo={name:'斯莱·马博',m:4,r:2,hp:36,cost:2,passive:'己方回合结束时，若己方场上单位不超过1个，马博恢复2点生命；下一个己方回合首次友方攻击额外造成1点伤害。',skill:'致命伏击：消耗2点能量，本回合获得隐身与无视前排；若己方单位不超过2个，额外近战+2。隐身持续至马博首次攻击或敌方行动阶段结束。'};
-LEADERS.straken={name:'“铁手”斯特拉肯上校',m:3,r:2,hp:40,cost:2,passive:'友方单位在部署回合近战+1；该单位在部署回合首次受到敌方直接攻击时，伤害减半并向上取整。',skill:'刺刀冲锋：消耗2点能量，使发动时已在场的所有友军本回合近战+1并获得无视前排。'};
+LEADERS.straken={name:'“铁手”斯特拉肯上校',m:3,r:2,hp:40,cost:2,passive:'友方单位在部署回合近战+1；该单位在部署回合首次受到敌方直接攻击时，受到伤害减少1点，最低为0。',skill:'刺刀冲锋：消耗2点能量，使发动时已在场的所有友军本回合近战+1并获得无视前排。'};
 const IDS=Array.from({length:13},(_,i)=>31+i);api.CATACHAN_CARD_IDS=IDS;
 const baseInit=api.initialGameForFaction;
 api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
@@ -1419,7 +1419,7 @@ const oldBypass=proto.canBypass;proto.canBypass=function(u,mode){return oldBypas
 proto.pickTarget=function(side,damage=0){const guards=this.guards(side),pool=guards.length?guards:this.units(side).filter(u=>!u.hidden&&u.card!==36);if(!pool.length)return null;const score=u=>{let d=damage;if(u.card===14&&!u.damageReductionDisabled)d=Math.max(1,d-1);if(u.card===3&&u.firstGuard&&!u.damageReductionDisabled)d=Math.max(0,d-2);const armor=Math.min(u.armor,d),hp=Math.min(u.hp,Math.max(0,d-armor)),lethal=hp>=u.hp;return(CARDS[u.card].guard?60:0)+CARDS[u.card].cost*1.5+(CARDS[u.card].m+CARDS[u.card].r)*.45+(lethal?14:0)-(u.hp+u.armor)*.2;};return [...pool].sort((a,b)=>score(b)-score(a))[0]||null;};
 const oldLP=proto.leaderPower;proto.leaderPower=function(side,mode){let n=oldLP.call(this,side,mode);if(this.s[side==='p'?'playerCommander':'enemyCommander']==='marbo'&&mode==='近战')n+=(this.s[key(side,'MarboMeleeBonus')]||0);return n;};
 const oldDC=proto.damageCommander;proto.damageCommander=function(side,amount){if(this.s[key(side==='p'?'p':'e','MarboHidden')]&&(this._wfActiveMode==='近战'||this._wfActiveMode==='远程'))return;return oldDC.call(this,side,amount);};
-const oldDamage=proto.damageUnit;proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options={}){const t=this.find(side,uid);if(!t)return 0;let n=Math.max(0,Math.floor(amount));const src=sourceSide&&this._wfActiveSources?this._wfActiveSources[sourceSide]:null,direct=mode==='近战'||mode==='远程';if(t.strakenFirstHit&&direct&&sourceSide&&sourceSide!==side&&n>0){n=Math.ceil(n/2);t.strakenFirstHit=false;this.log(CARDS[t.card].name+'触发斯特拉肯训练：首次直接受击伤害减半。');}if(t.card===40&&mode==='近战')n=Math.max(0,n-1);const was=!!this.find(side,uid),out=oldDamage.call(this,side,uid,n,mode,sourceSide,options),still=this.find(side,uid);if(was&&!still&&t.card===33){const foes=this.units(side==='p'?'e':'p');if(foes.length){const x=foes[Math.floor(Math.random()*foes.length)];this.log('爆破工兵阵亡触发亡语。');this.damageUnit(side==='p'?'e':'p',x.uid,1,'技能',side);}}if(mode==='近战'&&sourceSide&&sourceSide!==side&&(t.card===38||t.card===40)){if(src&&src.uid&&this.find(sourceSide,src.uid))this.damageUnit(sourceSide,src.uid,1,'技能',side);else this.damageCommander(sourceSide,1);}return out;};
+const oldDamage=proto.damageUnit;proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options={}){const t=this.find(side,uid);if(!t)return 0;let n=Math.max(0,Math.floor(amount));const src=sourceSide&&this._wfActiveSources?this._wfActiveSources[sourceSide]:null,direct=mode==='近战'||mode==='远程';if(t.strakenFirstHit&&direct&&sourceSide&&sourceSide!==side&&n>0){n=Math.max(0,n-1);t.strakenFirstHit=false;this.log(CARDS[t.card].name+'触发斯特拉肯训练：首次直接受击伤害减少1点。');}if(t.card===40&&mode==='近战')n=Math.max(0,n-1);const was=!!this.find(side,uid),out=oldDamage.call(this,side,uid,n,mode,sourceSide,options),still=this.find(side,uid);if(was&&!still&&t.card===33){const foes=this.units(side==='p'?'e':'p');if(foes.length){const x=foes[Math.floor(Math.random()*foes.length)];this.log('爆破工兵阵亡触发亡语。');this.damageUnit(side==='p'?'e':'p',x.uid,1,'技能',side);}}if(mode==='近战'&&sourceSide&&sourceSide!==side&&(t.card===38||t.card===40)){if(src&&src.uid&&this.find(sourceSide,src.uid))this.damageUnit(sourceSide,src.uid,1,'技能',side);else this.damageCommander(sourceSide,1);}return out;};
 const oldBegin=proto.beginSide;proto.beginSide=function(side){for(const u of this.units(side).slice())if(u.poisonPending>0&&(u.poisonDueTurn||0)<=this.s.turn){u.poisonPending=0;u.poisonDueTurn=0;this.log(CARDS[u.card].name+'受到毒藤陷阱影响：损失1点生命。');this.damageUnit(side,u.uid,1,'技能',side==='p'?'e':'p');}this.s[key(side,'CatachanStealthAuraUsed')]=false;this.s[key(side,'CatachanCaptainPassiveUsed')]=false;this.s[key(side,'MarboMeleeBonus')]=0;oldBegin.call(this,side);for(const u of this.units(side))if(u.card>=31)u.harkerBonusUsed=false;};
 const oldNext=proto.playerNextRound;proto.playerNextRound=function(){for(const u of this.units('p')){u.hidden=false;u.strakenFirstHit=false;}this.s.playerMarboHidden=false;oldNext.call(this);};
 const oldEnd=proto.endTurn;proto.endTurn=function(){for(const u of this.units('e')){u.hidden=false;u.strakenFirstHit=false;}this.s.enemyMarboHidden=false;if(this.s.playerCommander==='marbo'&&this.units('p').length<=1){this.s.playerHP=Math.min(this.s.playerMaxHP||36,this.s.playerHP+2);this.s.playerMarboNextAttackBonus=true;this.log('斯莱·马博孤狼被动触发：恢复2点生命；下回合首次友方攻击额外造成1点伤害。');}return oldEnd.call(this);};
@@ -1467,7 +1467,7 @@ proto.aiThreatValue=function(u){
 const baseDamageValue=proto.aiDamageValue;
 proto.aiDamageValue=function(u,d,side='p',mode='技能'){
  let n=Math.max(0,Math.floor(d));
- if(u&&u.strakenFirstHit&&(mode==='近战'||mode==='远程'))n=Math.ceil(n/2);
+ if(u&&u.strakenFirstHit&&(mode==='近战'||mode==='远程'))n=Math.max(0,n-1);
  if(u&&u.card===40&&mode==='近战')n=Math.max(0,n-1);
  return baseDamageValue.call(this,u,n,side,mode);
 };
@@ -1908,7 +1908,7 @@ return `
     <div class="rules-faction" style="margin-top:9px">
       <h4>卡塔昌丛林突击军 · CATACHAN JUNGLE FIGHTERS</h4>
       <p><strong>斯莱·马博：</strong>36点生命，基础近战4、远程2。主动「致命伏击」消耗2点能量，获得隐身与无视前排；己方单位不超过2个时额外近战+2。隐身持续至首次攻击或敌方行动阶段结束。被动：己方场上单位不超过1个时，己方回合结束恢复2点生命，并为下回合首次友方攻击储存1点额外伤害。</p>
-      <p><strong>“铁手”斯特拉肯：</strong>40点生命，基础近战3、远程2。主动「刺刀冲锋」消耗2点能量，使发动时已在场的所有友军本回合近战+1并获得无视前排。被动：友方单位部署回合近战+1，并在部署回合首次受到敌方直接攻击时将伤害减半，向上取整。</p>
+      <p><strong>“铁手”斯特拉肯：</strong>40点生命，基础近战3、远程2。主动「刺刀冲锋」消耗2点能量，使发动时已在场的所有友军本回合近战+1并获得无视前排。被动：友方单位部署回合近战+1，并在部署回合首次受到敌方直接攻击时受到的伤害减少1点，最低为0。</p>
       <p><strong>丛林战术：</strong>隐身单位不能被普通攻击指定，首次攻击时解除隐身；卡塔昌狙击手不能被普通攻击直接指定，但仍会受到技能与范围伤害。先锋护卫仍按原规则拦截攻击，突破单位可以越过护卫。每方战场仍最多6个单位。</p>
       <p><strong>13张单位卡：</strong>丛林斥候识破隐身或嘲讽；新兵与喷火型哨兵机甲可部署回合攻击；爆破工兵自爆并有阵亡伤害；喷火兵攻击主目标及随机副目标；伏击者隐身与突破；狙击手对半血目标造成5点技能伤害；恶魔猎手老兵单挑击杀后最多成长两次；猛毒陷阱手眩晕并施加毒伤；哨兵机甲针对载具；地狱犬范围攻击并具有近战减伤和反伤；死亡世界奇美拉召唤新兵并提供隐身协同；枪手哈克每回合首次远程攻击额外造成1点伤害；卡塔昌上尉提供隐身命令和破隐增伤。</p>
     </div>
