@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.2 · 福格瑞姆应用配置按钮修复版</title>
+<title>WARPFRONT 5.3 · AI与生命代价规则优化版</title>
 </head>
 <body>
 <style>
@@ -19,7 +19,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.2 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.3 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -155,15 +155,15 @@ body{padding-bottom:112px}
 
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.2</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.3</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.0 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
+<div class="footer">WARPFRONT 5.3 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.2</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.3</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -405,14 +405,28 @@ class WarpfrontGame {
     if(ci===18&&guardCount>0)v+=9;
     if(ci===18&&enemy>0)v+=4;
     if(ci===19&&this.s.maxEnergy>=12)v+=enemy===0?10:7;
+    if(ci===20&&this.s.playerUnits.some(v=>this.skillList(v).length))v+=5;
+    if(ci===21)v+=3+(this.s.playerUnits.some(v=>CARDS[v.card].guard)?2:0);
+    if(ci===22&&this.hasGuard('p'))v+=8;
+    if(ci===23&&enemy>0)v+=4;
+    if(ci===24)v+=enemy>=2?5:2;
+    if(ci===25&&enemy>0)v+=6;
+    if(ci===26&&enemy>=2)v+=9;
+    if(ci===27&&enemy>=2)v+=8;
+    if(ci===28&&this.s.maxEnergy>=8)v+=enemy>=2?10:5;
+    if(ci===29&&this.s.enemyUnits.some(v=>v.card>=20&&v.card!==29&&CARDS[v.card].inf))v+=7;
+    if(ci===30&&(this.s.enemyHP<(this.s.enemyMaxHP||40)-2||this.s.enemyUnits.some(v=>v.hp<(v.hpMax||CARDS[v.card].hp))))v+=8;
     return v;
   }
   aiSkillReserve() {
-    // 为本回合已经在场、确实有机会产生收益的技能预留少量能量，避免AI把能量全部花在部署上。
     const options=[];
-    for(const u of this.s.enemyUnits){
-      if(!this.canSkill('e',u))continue;
+    for(const u of this.s.enemyUnits) {
       const c=u.card,targets=this.s.playerUnits.length,slots=6-this.s.enemyUnits.length;
+      let skillIndex=0;
+      if(c===21&&!this.hasGuard('p')&&u.hp>2)skillIndex=1;
+      else if(c===22&&u.raptorBoostPending&&u.hp>2&&!this.hasGuard('p'))skillIndex=1;
+      else if(c===24&&!u.phoenixLimitUsed&&u.hp>4&&this.s.enemyEnergy>=5)skillIndex=1;
+      if(!this.canSkill('e',u,skillIndex))continue;
       let value=0;
       if(c===5&&targets>=2)value=9;
       else if(c===17&&targets>=2)value=10;
@@ -425,13 +439,25 @@ class WarpfrontGame {
       else if(c===8&&targets>0)value=5;
       else if(c===4&&this.s.enemyUnits.some(v=>v.armor===0))value=5;
       else if(c===6&&this.s.enemyHand.length<8)value=4;
+      else if(c===25&&targets>0)value=9;
+      else if(c===26&&targets>=2)value=10;
+      else if(c===27&&targets>=2)value=8;
+      else if(c===28&&targets>0)value=11;
+      else if(c===23&&targets>0)value=4;
+      else if(c===21&&u.hp>2&&!this.hasGuard('p'))value=4;
+      else if(c===22&&u.raptorBoostPending&&u.hp>2)value=5;
+      else if(c===24&&u.hp>3)value=5;
+      else if(c===30&&this.s.enemyUnits.some(v=>v.hp<(v.hpMax||CARDS[v.card].hp)))value=4;
       else if(c===2||c===1||c===7||c===11)value=3;
       else if(c===0&&u.armor<2)value=2;
-      if(value>0)options.push({cost:CARDS[c].sc,value,ratio:value/Math.max(1,CARDS[c].sc)});
+      if(value>0) {
+        const cost=this.skillCost('e',u,skillIndex);
+        options.push({cost,value,ratio:value/Math.max(1,cost)});
+      }
     }
     options.sort((a,b)=>b.ratio-a.ratio);
     let reserve=0;
-    for(const item of options){
+    for(const item of options) {
       if(reserve+item.cost<=Math.min(4,this.s.enemyEnergy))reserve+=item.cost;
       if(reserve>=4)break;
     }
@@ -484,28 +510,72 @@ class WarpfrontGame {
       }
     });}
   }
-  aiDamageValue(u,d) {
-    let n=d;if(u.card===14)n=Math.max(1,n-1);if(u.card===3&&u.firstGuard)n=Math.max(0,n-2);
-    if(CARDS[u.card].inf&&this.s.playerUnits.some(v=>v.card===16))n=Math.max(0,n-1);
-    const armor=Math.min(u.armor,n),hp=Math.min(u.hp,Math.max(0,n-armor));return {total:armor+hp,lethal:hp>=u.hp};
+  aiDamageValue(u,d,side='p',mode='技能') {
+    if(!u)return {total:0,armorLoss:0,hpLoss:0,lethal:false};
+    let n=Math.max(0,Math.floor(d));
+    if(mode==='近战'&&u.card===26&&!u.damageReductionDisabled)n=Math.floor(n*0.5);
+    if(u.card===14&&!u.damageReductionDisabled)n=Math.max(1,n-1);
+    if(u.card===3&&u.firstGuard&&!u.damageReductionDisabled)n=Math.max(0,n-2);
+    if(CARDS[u.card].inf&&this.units(side).some(v=>v.card===16)&&!u.damageReductionDisabled)n=Math.max(0,n-1);
+    const armorLoss=Math.min(u.armor,n),hpLoss=Math.min(u.hp,Math.max(0,n-armorLoss));
+    return {total:armorLoss+hpLoss,armorLoss,hpLoss,lethal:hpLoss>=u.hp&&u.hp>0};
   }
-  aiMode(attacker,target) {
-    let best={mode:'远程',score:-Infinity};for(const mode of ['近战','远程']){
-      const out=this.unitPower(attacker,'e',mode),counter=this.unitPower(target,'p',mode);
-      const d=this.aiDamageValue(target,out),r=this.aiDamageValue(attacker,counter);
-      const score=d.total+(d.lethal?10:0)-r.total*.8;if(score>best.score)best={mode,score};
-    }return best.mode;
+  aiCommanderDamageValue(side,d) {
+    const armor=Math.max(0,this.s[this.armorKey(side)]||0),hp=Math.max(0,this.s[this.hpKey(side)]||0);
+    const armorLoss=Math.min(armor,Math.max(0,Math.floor(d)));
+    const hpLoss=Math.min(hp,Math.max(0,Math.floor(d)-armorLoss));
+    return {total:armorLoss+hpLoss,armorLoss,hpLoss,lethal:hpLoss>=hp&&hp>0};
+  }
+  aiThreatValue(u) {
+    if(!u||!CARDS[u.card])return 0;
+    const x=CARDS[u.card];
+    let value=x.cost*1.25+(x.m+x.r)*.72+x.hp*.18+(x.guard?4:0);
+    value+=(u.buff||0)*1.1+(u.meleeGrowth||0)*.9+(u.sentinelGrowth||0)*1.1;
+    if(u.card===16&&this.s.playerUnits.some(v=>CARDS[v.card].inf))value+=5;
+    if(u.card===17||u.card===19||u.card===28)value+=3;
+    if(u.card===22&&u.raptorBoostPending)value+=4;
+    if(u.card===29)value+=3;
+    return Math.min(26,value);
+  }
+  aiChooseAttack(attacker,isCommander=false) {
+    let best=null;
+    const guards=this.guards('p');
+    for(const mode of ['近战','远程']) {
+      const bypass=!isCommander&&this.canBypass(attacker,mode);
+      const targets=guards.length&&!bypass?guards.slice():[...this.s.playerUnits,{uid:'commander',isCommander:true}];
+      const attackPower=isCommander?this.leaderPower('e',mode):this.unitPower(attacker,'e',mode);
+      for(const target of targets) {
+        let dealt,counterPower,retaliation,score,threat=0;
+        if(target.isCommander) {
+          dealt=this.aiCommanderDamageValue('p',attackPower);
+          counterPower=this.leaderPower('p',mode);
+          retaliation=isCommander?this.aiCommanderDamageValue('e',counterPower):this.aiDamageValue(attacker,counterPower,'e',mode);
+          score=dealt.hpLoss*1.7+dealt.armorLoss*.48+(dealt.lethal?55:0);
+          if(this.s.playerHP<=8)score+=dealt.hpLoss*.4;
+        } else {
+          dealt=this.aiDamageValue(target,attackPower,'p',mode);
+          counterPower=target.stunnedThisTurn?0:this.unitPower(target,'p',mode);
+          retaliation=isCommander?this.aiCommanderDamageValue('e',counterPower):this.aiDamageValue(attacker,counterPower,'e',mode);
+          threat=this.aiThreatValue(target);
+          score=dealt.hpLoss*1.25+dealt.armorLoss*.38+threat*.18;
+          if(dealt.lethal)score+=16+threat*.48;
+          if(target.card===16||target.card===29)score+=2.5;
+        }
+        score-=retaliation.hpLoss*(isCommander ? .48 : .88)+retaliation.armorLoss*(isCommander ? .12 : .22);
+        if(retaliation.lethal)score-=isCommander?9:18+this.aiThreatValue(attacker)*.3;
+        if(!dealt.hpLoss&&!dealt.armorLoss)score-=3;
+        if(!best||score>best.score)best={targetId:target.isCommander?'commander':target.uid,mode,score};
+      }
+    }
+    return best;
   }
   aiAttackPhase() {
     const ids=this.s.enemyUnits.filter(u=>u.ready).map(u=>u.uid);
-    for(const id of ids){this.aiSafe('部队攻击',()=>{
+    for(const id of ids)this.aiSafe('部队战术攻击',()=>{
       const u=this.find('e',id);if(!u||!u.ready||this.s.playerHP<=0)return;
-      const mode=u.card===18?'远程':this.unitPower(u,'e','远程')>=this.unitPower(u,'e','近战')?'远程':'近战';
-      const bypass=this.canBypass(u,mode),gs=this.guards('p');
-      if(gs.length&&!bypass){let best=null;for(const target of gs){const m=this.aiMode(u,target),out=this.unitPower(u,'e',m),counter=this.unitPower(target,'p',m),d=this.aiDamageValue(target,out),r=this.aiDamageValue(u,counter),score=d.total+(d.lethal?10:0)-r.total*.8;if(!best||score>best.score)best={target,mode:m,score};}
-        if(best)this.attack('e',id,best.target.uid,best.mode);
-      }else this.attack('e',id,'commander',mode);
-    });}
+      const choice=this.aiChooseAttack(u,false);
+      if(choice)this.attack('e',id,choice.targetId,choice.mode);
+    });
   }
   aiCommanderAttackPhase() {
     this.aiSafe('指挥官攻击',()=>{
@@ -609,7 +679,7 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
   // Astra Militarum commanders above remain unchanged.
   LEADERS.emperors = {
     name:'福格瑞姆',m:4,r:1,hp:40,
-    passive:'每回合首次有友方单位通过技能自损生命时，为其恢复1点生命值。',
+    passive:'每回合首次有友方单位通过技能自损生命且支付后仍存活时，为其恢复1点生命值；若生命代价使其降至0，则直接阵亡，不触发该被动。',
     skill:'完美剑术！随机1名友方单位扣3点生命；福格瑞姆本回合获得+4近战攻击。',
     cost:2
   };
@@ -789,7 +859,8 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     const commanderDownTurnsKey=side==='p'?'playerCommanderAttackDownTurns':'enemyCommanderAttackDownTurns';
     this.s[commanderDownKey]=this.s[commanderDownTurnsKey]>0?2:0;
     if(this.s[commanderDownTurnsKey]>0)this.s[commanderDownTurnsKey]--;
-    for (const u of this.units(side)) {
+    for (const u of [...this.units(side)]) {
+      if(!this.find(side,u.uid))continue;
       u.stunnedThisTurn=(u.stunTurns||0)>0;
       if (u.stunTurns>0) u.stunTurns--;
       u.silencedThisTurn=(u.silenceTurns||0)>0;
@@ -878,26 +949,25 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     if (skill.passive && !unit.raptorBoostPending) return false;
     if (skill.oncePerCard && unit.hpCapSkillUsed) return false;
     if (unit.card===30 && index===1 && this.s.turn < (unit.bloodTransferReadyTurn||0)) return false;
-    // Both blood skills spend exactly 2 current HP. At exactly 2 HP,
-    // allow the cast only when Fulgrim's once-per-turn passive is still
-    // available to restore 1 HP after the full 2-HP self-cost. At 1 HP,
-    // or after that passive has already triggered, the skill stays blocked.
-    const isTwoHpBloodSkill = (unit.card===21 && index===1) || (unit.card===22 && index===1);
-    if (isTwoHpBloodSkill) {
-      if (unit.card===22 && !unit.raptorBoostPending) return false;
-      const commanderKey=side==='p'?'playerCommander':'enemyCommander';
-      const passiveUsedKey=side==='p'?'playerFulgrimPassiveUsed':'enemyFulgrimPassiveUsed';
-      const fulgrimCanRescue= this.s[commanderKey]==='emperors' && !this.s[passiveUsedKey];
-      if (unit.hp<2 || (unit.hp===2 && !fulgrimCanRescue)) return false;
-    }
-    if (unit.card===24 && index===0 && unit.hp<=3) return false;
-    if (unit.card===28 && index===1 && unit.hp<=8) return false;
+    // Lethal life-cost skills can still be cast; loseUnitHealth removes the unit at 0 HP.
+    if (unit.card===22 && index===1 && !unit.raptorBoostPending) return false;
     return this.s[this.energyKey(side)]>=this.skillCost(side,unit,index,target);
   };
 
   proto.loseUnitHealth = function(side,uid,amount,reason='生命代价') {
     const u=this.find(side,uid);if(!u)return 0;
     const loss=Math.min(u.hp,Math.max(0,Math.floor(amount)));u.hp-=loss;
+    // A lethal life payment resolves as death before Fulgrim's passive is checked.
+    if (u.hp<=0) {
+      const arr=this.units(side),index=arr.findIndex(x=>x.uid===uid);
+      if(index>=0){arr.splice(index,1);this.log(CARDS[u.card].name+'因'+reason+'而阵亡。');}
+      if(CARDS[u.card]?.inf&&this.units(side).some(x=>x.card===29)&&Math.random()<0.5){
+        const deck=this.deck(side),at=Math.floor(Math.random()*(deck.length+1));
+        deck.splice(at,0,u.card);
+        this.log('法比乌斯·拜尔被动触发：'+CARDS[u.card].name+'复制体洗入牌库。');
+      }
+      return loss;
+    }
     const commanderKey=side==='p'?'playerCommander':'enemyCommander';
     const passiveUsedKey=side==='p'?'playerFulgrimPassiveUsed':'enemyFulgrimPassiveUsed';
     if (loss>0 && this.s[commanderKey]==='emperors' && !this.s[passiveUsedKey]) {
@@ -908,14 +978,8 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
       if (healed>0) this.log('福格瑞姆被动触发：'+CARDS[u.card].name+'恢复1点生命值。');
       else this.log('福格瑞姆被动触发：本次自损单位已达到生命上限，未获得额外治疗。');
     }
-    if (u.hp<=0) {
-      const arr=this.units(side),index=arr.findIndex(x=>x.uid===uid);
-      if(index>=0){arr.splice(index,1);this.log(CARDS[u.card].name+'因'+reason+'而阵亡。');}
-      if(CARDS[u.card]?.inf&&this.units(side).some(x=>x.card===29)&&Math.random()<0.5){const deck=this.deck(side),at=Math.floor(Math.random()*(deck.length+1));deck.splice(at,0,u.card);this.log('法比乌斯·拜尔被动触发：'+CARDS[u.card].name+'复制体洗入牌库。');}
-    }
     return loss;
   };
-
   proto.useSkill = function(side,uid,target=null,skillIndex=0) {
     const u=this.find(side,uid);
     if (!u || u.card<20) return apiBaseUseSkill.call(this,side,uid,target);
@@ -935,21 +999,21 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
           else guards.slice().forEach(v=>this.damageUnit(enemy,v.uid,2,'技能',side,{ignoreArmor:true}));
         } else {
           this.loseUnitHealth(side,uid,2,'噪音战士献血');
-          const live=this.find(side,uid);if(live)live.tempR=(live.tempR||0)+3;else ok=false;
+          const live=this.find(side,uid);if(live)live.tempR=(live.tempR||0)+3;
         }
         break;
       case 22:
         if(skillIndex===0) u.breakthroughActive=true;
         else {
           this.loseUnitHealth(side,uid,2,'极速猛禽献血强化');
-          const live=this.find(side,uid);if(live){live.permanentMelee=(live.permanentMelee||0)+3;live.raptorBoostPending=false;}else ok=false;
+          const live=this.find(side,uid);if(live){live.permanentMelee=(live.permanentMelee||0)+3;live.raptorBoostPending=false;}
         }
         break;
       case 23: u.tempM=(u.tempM||0)+4;break;
       case 24:
         if(skillIndex===0) {
           this.loseUnitHealth(side,uid,3,'凤凰卫队献血狂热');
-          const live=this.find(side,uid);if(live)live.tempM=(live.tempM||0)+4;else ok=false;
+          const live=this.find(side,uid);if(live)live.tempM=(live.tempM||0)+4;
         } else {
           u.hpMax=Math.max(1,(u.hpMax||CARDS[u.card].hp)-4);
           u.hp=Math.min(u.hp,u.hpMax);
@@ -981,7 +1045,7 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
           this.log('毁灭音浪清除了敌方护甲与减伤，并对敌方全体造成5点伤害。');
         } else {
           this.loseUnitHealth(side,uid,8,'声波骑士泰坦终极过载');
-          const live=this.find(side,uid);if(live){live.tempR=(live.tempR||0)+20;live.forceMeleeZero=true;}else ok=false;
+          const live=this.find(side,uid);if(live){live.tempR=(live.tempR||0)+20;live.forceMeleeZero=true;}
         }
         break;
       case 29: {
@@ -1032,9 +1096,9 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
         if(u.card===20) {
           const t=enemyUnits.filter(v=>this.skillList(v).length>0).sort((a,b)=>(CARDS[b.card].m+CARDS[b.card].r)-(CARDS[a.card].m+CARDS[a.card].r))[0];target=t?.uid??null;should=!!t;
         } else if(u.card===21) {
-          if(guards.length){index=0;should=true;}else if(u.hp>=2){index=1;should=true;}
+          if(guards.length){index=0;should=true;}else if(u.hp>2){index=1;should=true;}
         } else if(u.card===22) {
-          if(guards.length&&!u.breakthroughActive){index=0;should=true;}else if(u.raptorBoostPending&&u.hp>=2){index=1;should=true;}
+          if(guards.length&&!u.breakthroughActive){index=0;should=true;}else if(u.raptorBoostPending&&u.hp>2){index=1;should=true;}
         } else if(u.card===23) { should=enemyUnits.some(v=>v.hp>0); }
         else if(u.card===24) {
           if(!u.phoenixLimitUsed&&this.s.enemyEnergy>=5&&u.hp>4){index=1;should=true;}else if(u.hp>3){index=0;should=true;}
@@ -1048,7 +1112,12 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
         } else if(u.card===30) {
           const injured=allyUnits.filter(v=>v.hp<(v.hpMax||CARDS[v.card].hp)).sort((a,b)=>((b.hpMax||CARDS[b.card].hp)-b.hp)-((a.hpMax||CARDS[a.card].hp)-a.hp))[0];
           if(injured){index=0;target=injured.uid;should=true;}
-          else if(this.s.enemyHP<38){const donor=allyUnits.filter(v=>v.uid!==u.uid&&v.hp>3).sort((a,b)=>b.hp-a.hp)[0];if(donor){index=1;target=donor.uid;should=this.s.enemyEnergy>=Math.ceil(donor.hp*.8);}}
+          else {
+            const missing=(this.s.enemyMaxHP||40)-this.s.enemyHP;
+            const donor=allyUnits.filter(v=>v.uid!==u.uid&&v.hp>=2&&v.hp<=missing)
+              .sort((a,b)=>this.aiThreatValue(a)-this.aiThreatValue(b)||b.hp-a.hp)[0];
+            if(donor&&missing>=3){index=1;target=donor.uid;should=true;}
+          }
         }
         if(should&&this.canSkill('e',u,index,target))this.useSkill('e',id,target,index);
       } catch(err) { this.log('敌方帝皇之子技能处理异常，已跳过该单位。'); }
@@ -1065,8 +1134,14 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     if(this.leader('e')?.pending)return;
     return baseAICommanderSkillPhase.call(this);
   };
-  const baseAICommanderAttackPhase=proto.aiCommanderAttackPhase;
-  proto.aiCommanderAttackPhase=function() { if(this.leader('e')?.pending)return;return baseAICommanderAttackPhase.call(this); };
+  proto.aiCommanderAttackPhase=function() {
+    if(this.leader('e')?.pending)return;
+    this.aiSafe('指挥官战术攻击',()=>{
+      if(this.s.enemyCmdUsed||this.s.enemyHP<=0||this.s.playerHP<=0)return;
+      const choice=this.aiChooseAttack(null,true);
+      if(choice)this.attack('e','commander',choice.targetId,choice.mode);
+    });
+  };
 
   return api;
 });
@@ -1088,7 +1163,7 @@ const rank=theme==='emperors'?'PRIMARCH / COMMANDER':'HIGH COMMAND / REGIMENTAL'
 let html=`<section class="leader-card ${p?'player-side':'enemy-side'} faction-${theme}" data-entity="commander" data-side="${side}" data-faction="${theme}" data-commander="${esc(commander)}">
 <div class="leader-head"><div><div class="leader-kicker">${title}</div><div class="leader-name">${esc(l.name)}</div><div class="leader-rank">${rank} · ${p?'FRIENDLY':'HOSTILE'} COMMAND</div></div><div class="leader-crest" aria-hidden="true"></div></div>
 <div class="leader-body"><div class="leader-vitals"><span class="leader-hp ${p?'green':'red'}">${hp}<small style="font-size:11px;color:#8fa0ab;font-weight:700"> / ${maxHp} HP</small></span><span class="badge ${p?'good':'warn'}">${armor} 护甲</span></div><div class="hp-track"><div class="hp-fill" style="width:${ratio}%;${p?'':'background:linear-gradient(90deg,#a94f50,#e28f80)'}"></div></div>
-<div class="leader-metrics"><div class="leader-metric"><span>ARMOR</span><b>${armor}</b></div><div class="leader-metric"><span>MELEE</span><b>${l.m}</b></div><div class="leader-metric"><span>RANGED</span><b>${l.r}</b></div></div>
+<div class="leader-metrics"><div class="leader-metric"><span>ARMOR</span><b>${armor}</b></div><div class="leader-metric"><span>MELEE</span><b>${engine.leaderPower(side,'近战')}</b></div><div class="leader-metric"><span>RANGED</span><b>${l.r}</b></div></div>
 <div class="leader-lore"><b>Passive doctrine / 被动</b>${esc(l.passive)}</div><div class="leader-lore"><b>Signature command / 主动技能</b>${esc(l.skill)} · ${l.cost} 能量</div></div>`;
 if(p){
 const canUse=s.energy>=l.cost&&!s.playerCmdSkillUsed&&(s.playerUnits.length>0||s.playerCommander!=='emperors');
@@ -1139,7 +1214,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.2</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.3</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">双阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -1217,13 +1292,15 @@ return `
       <li>奇美拉装甲运兵车的主动技能每个己方回合可以使用 <strong>两次</strong>。</li>
       <li>帝皇之子部分单位有多个独立技能；每项技能分别记录使用次数，并可能要求选择敌方单位或友方单位。</li>
       <li>指挥官主动技能通常每个己方回合可使用一次，需支付对应指挥官的能量费用；具体效果见阵营说明。</li>
+      <li>献血或其他生命代价技能会先扣除完整生命代价：支付后生命值降至 <strong>0</strong> 的单位立即阵亡并移出战场，不会被福格瑞姆被动救回，也不会消耗该回合的被动触发次数。技能本身仍会结算并支付对应能量与使用次数；只有存活者才能获得依赖存活的强化。</li>
+      <li>药剂师「血液转移」抽干目标全部当前生命；目标因此归零时会阵亡，福格瑞姆被动不会介入，但指挥官仍按抽取前的生命数值获得治疗。</li>
       <li>眩晕、沉默、攻击力降低、冷却、自损和永久成长等状态，按对应卡牌说明持续或结算。</li>
     </ul>
   </section>
 
   <section class="rules-section" data-index="08">
     <h3><span>08</span>敌方行动 · ENEMY AI</h3>
-    <p>你结束回合后，敌方会自动执行完整行动阶段，顺序为：</p>
+    <p>你结束回合后，敌方会自动执行完整行动阶段。AI会根据部署性价比、阵营协同、技能收益、敌方单位威胁和反击风险动态选择行动，并会主动争取击杀关键单位，而不再只盯着指挥官。执行顺序为：</p>
     <ol>
       <li>恢复敌方本回合能量、刷新单位行动状态并抽牌。</li>
       <li>根据当前战场与能量部署单位。</li>
@@ -1243,7 +1320,7 @@ return `
     </div>
     <div class="rules-faction emperors" style="margin-top:9px">
       <h4>帝皇之子 · EMPEROR'S CHILDREN</h4>
-      <p><strong>福格瑞姆：</strong>40 点生命，近战 4、远程 1。每回合首次有友方单位通过技能自损生命时，该单位恢复 1 点生命。主动技能「完美剑术」消耗 2 点能量，随机选择一名友方单位损失 3 点生命，并使福格瑞姆本回合近战攻击 +4。</p>
+      <p><strong>福格瑞姆：</strong>40 点生命，基础近战 4、远程 1。主动技能「完美剑术」消耗 2 点能量，随机选择一名友方单位损失 3 点生命，并使福格瑞姆本回合近战攻击 +4；指挥官面板会实时显示加成后的近战数值。每回合首次有友方单位通过技能自损生命且支付后仍存活时，该单位恢复 1 点生命；若支付生命代价后归零，则直接阵亡，不触发该被动。</p>
       <p><strong>军团机制：</strong>部分音波武器可以无视护甲；部分单位具有突破、眩晕、溅射、近战减伤或闪避能力；献血类技能会以当前生命为代价换取强化。声波骑士泰坦部署后会使其所属方下一个己方回合无法获得能量。</p>
       <p>帝皇之子的 11 张单位卡各自具有独立技能和特殊限制。目标选择、费用、冷却与生命代价以卡牌区显示的技能文本为准。</p>
     </div>
@@ -1255,7 +1332,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。特殊状态也会显示在单位卡上。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.2 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.3 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -1276,7 +1353,7 @@ const eLeaderKey=eFaction==='emperors'?'emperors':(eLeader==='emperors'?'cadia':
 const playerLeaderText=`<div class="small muted">${esc(LEADERS[pLeaderKey].passive)} ${esc(LEADERS[pLeaderKey].skill)}</div>`;
 const enemyLeaderText=`<div class="small muted">${esc(LEADERS[eLeaderKey].passive)} ${esc(LEADERS[eLeaderKey].skill)}</div>`;
 const leaderOptions=(faction,current)=>Object.entries(LEADERS).filter(([k])=>faction==='emperors'?k==='emperors':k!=='emperors').map(([k,v])=>`<option value="${k}" ${current===k?'selected':''}>${v.name}</option>`).join('');
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.2</span></div><div class="config-grid" style="margin-top:12px"><div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${pFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="pl">指挥官</label><select id="pl">${leaderOptions(pFaction,pLeaderKey)}</select>${playerLeaderText}</div><div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${eFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="el">指挥官</label><select id="el">${leaderOptions(eFaction,eLeaderKey)}</select>${enemyLeaderText}</div></div><div class="note" style="margin-top:12px">帝皇之子为独立第二套卡组，共 11 张单位卡，由福格瑞姆担任指挥官（40 HP，近战 4，远程 1）。星界军原有三名指挥官保持不变。此处仅选择战役双方阵营与指挥官，不改变任何卡牌、伤害或回合规则。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.3</span></div><div class="config-grid" style="margin-top:12px"><div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${pFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="pl">指挥官</label><select id="pl">${leaderOptions(pFaction,pLeaderKey)}</select>${playerLeaderText}</div><div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${eFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="el">指挥官</label><select id="el">${leaderOptions(eFaction,eLeaderKey)}</select>${enemyLeaderText}</div></div><div class="note" style="margin-top:12px">帝皇之子为独立第二套卡组，共 11 张单位卡，由福格瑞姆担任指挥官（40 HP，近战 4，远程 1）。星界军原有三名指挥官保持不变。此处仅选择战役双方阵营与指挥官，不改变任何卡牌、伤害或回合规则。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
 }
 let applyLastAt=0;
 function applyConfiguration(){
