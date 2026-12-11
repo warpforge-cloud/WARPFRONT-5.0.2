@@ -426,13 +426,13 @@ function initialGame(playerCommander='steel', enemyCommander='cadia') {
     turn:1,maxEnergy:1,energy:1,enemyEnergy:1,
     playerHP:45,enemyHP:45,playerCmdArmor:0,enemyCmdArmor:0,
     playerCommander,enemyCommander,playerUnits:[],enemyUnits:[],
-    playerHand:[0,1,2,3,4,5],enemyHand:[0,1,2,3,4,5],
-    playerDeck:[6,7,8,9,15,16,17,18,19,10,11,12,13,14],enemyDeck:[6,7,8,9,15,16,17,18,19,10,11,12,13,14],
+    playerHand:[0,1,2],enemyHand:[0,1,2,3],
+    playerDeck:[3,4,5,6,7,8,9,15,16,17,18,19,10,11,12,13,14],enemyDeck:[4,5,6,7,8,9,15,16,17,18,19,10,11,12,13,14],
     playerDiscard:[],enemyDiscard:[],nextId:1,
     cmdUsed:false,enemyCmdUsed:false,playerCmdSkillUsed:false,enemyCmdSkillUsed:false,
     playerSteelLast:-10,enemySteelLast:-10,selectedActor:null,selectedTarget:null,
     selectedMode:'近战',skillUser:null,turnBusy:false,rangedBonusSide:null,
-    logs:['第1回合开始。双方拥有20种卡牌，初始手牌各6张。']
+    logs:['第1回合开始。双方拥有20种卡牌；先手初始3张，后手初始4张。']
   };
 }
 
@@ -463,10 +463,11 @@ class WarpfrontGame {
   }
   draw(side) {
     const h=this.hand(side),d=this.deck(side),pool=this.discard(side);
-    if(h.length>=6)return false;
     if(!d.length&&pool.length)d.push(...pool.splice(0,pool.length));
     if(!d.length)return false;
-    h.push(d.shift());return true;
+    const drawn=d.shift();
+    if(h.length>=9){this.log((side==='p'?'我方':'敌方')+'抽到'+(CARDS[drawn]?.name||'未知卡牌')+'，但手牌已满（9张），该卡被销毁。');return true;}
+    h.push(drawn);return true;
   }
   damageCommander(side,amount) {
     let d=Math.max(0,Math.floor(amount));const ak=this.armorKey(side),hk=this.hpKey(side);
@@ -653,7 +654,7 @@ class WarpfrontGame {
       else if(c===13&&targets>0)value=6;
       else if(c===8&&targets>0)value=5;
       else if(c===4&&this.s.enemyUnits.some(v=>v.armor===0))value=5;
-      else if(c===6&&this.s.enemyHand.length<6)value=4;
+      else if(c===6&&this.s.enemyHand.length<8)value=4;
       else if(c===25&&targets>0)value=9;
       else if(c===26&&targets>=2)value=10;
       else if(c===27&&targets>=2)value=8;
@@ -716,7 +717,7 @@ class WarpfrontGame {
         const c=u.card,damage=c===8?2:c===13?3:c===14?4:c===18?4:c===19?5:0;
         const target=this.aiBestSkillTarget('p',damage);
         const useful=(c===0&&u.armor<2)||c===1||c===2||c===3||(c===4&&this.s.enemyUnits.length>=2)||
-          (c===5&&this.s.playerUnits.length>=2)||(c===6&&this.s.enemyHand.length<6)||c===7||
+          (c===5&&this.s.playerUnits.length>=2)||(c===6&&this.s.enemyHand.length<8)||c===7||
           (c===8&&!!target)||(c===9&&this.s.enemyUnits.length<6)||c===11||(c===12&&u.hp>2)||
           (c===13&&!!target)||(c===14&&!!target)||(c===15&&this.s.playerUnits.length>0&&this.s.rangedBonusSide!=='e')||
           (c===16&&this.s.enemyUnits.length<6)||(c===17&&this.s.playerUnits.length>0)||
@@ -926,15 +927,15 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     s.enemyFulgrimPassiveUsed = false;
     s.playerFulgrimMeleeBonus = 0;
     s.enemyFulgrimMeleeBonus = 0;
-    if (playerFaction==='emperors') { s.playerHand=pDeck.slice(0,6); s.playerDeck=pDeck.slice(6); }
-    if (enemyFaction==='emperors') { s.enemyHand=eDeck.slice(0,6); s.enemyDeck=eDeck.slice(6); }
+    if (playerFaction==='emperors') { s.playerHand=pDeck.slice(0,3); s.playerDeck=pDeck.slice(3); }
+    if (enemyFaction==='emperors') { s.enemyHand=eDeck.slice(0,4); s.enemyDeck=eDeck.slice(4); }
     s.playerSkipEnergy = false;
     s.enemySkipEnergy = false;
     s.playerCommanderAttackDown = 0;s.enemyCommanderAttackDown = 0;
     s.playerCommanderAttackDownTurns = 0;s.enemyCommanderAttackDownTurns = 0;
     s.skillTargetMode = null;
     s.skillIndex = 0;
-    s.logs = [`第1回合开始。我方${playerFaction==='emperors'?'帝皇之子':'星界军'}，敌方${enemyFaction==='emperors'?'帝皇之子':'星界军'}；双方初始手牌各6张。`];
+    s.logs = [`第1回合开始。我方${playerFaction==='emperors'?'帝皇之子':'星界军'}，敌方${enemyFaction==='emperors'?'帝皇之子':'星界军'}；先手初始3张、后手初始4张。`];
     return s;
   }
   api.initialGameForFaction = initialGameForFaction;
@@ -1398,11 +1399,11 @@ const baseInit=api.initialGameForFaction;
 api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
  pc=pf==='catachan'?(['marbo','straken'].includes(pc)?pc:'marbo'):pc;ec=ef==='catachan'?(['marbo','straken'].includes(ec)?ec:'straken'):ec;
  const st=baseInit(pc,ec,pf,ef);
- if(pf==='catachan'){st.playerCommander=pc;st.playerMaxHP=LEADERS[pc].hp;st.playerHP=st.playerMaxHP;st.playerHand=IDS.slice(0,6);st.playerDeck=IDS.slice(6);st.playerDiscard=[];}
- if(ef==='catachan'){st.enemyCommander=ec;st.enemyMaxHP=LEADERS[ec].hp;st.enemyHP=st.enemyMaxHP;st.enemyHand=IDS.slice(0,6);st.enemyDeck=IDS.slice(6);st.enemyDiscard=[];}
+ if(pf==='catachan'){st.playerCommander=pc;st.playerMaxHP=LEADERS[pc].hp;st.playerHP=st.playerMaxHP;st.playerHand=IDS.slice(0,3);st.playerDeck=IDS.slice(3);st.playerDiscard=[];}
+ if(ef==='catachan'){st.enemyCommander=ec;st.enemyMaxHP=LEADERS[ec].hp;st.enemyHP=st.enemyMaxHP;st.enemyHand=IDS.slice(0,4);st.enemyDeck=IDS.slice(4);st.enemyDiscard=[];}
  st.playerMarboHidden=false;st.enemyMarboHidden=false;st.playerMarboMeleeBonus=0;st.enemyMarboMeleeBonus=0;st.playerMarboNextAttackBonus=false;st.enemyMarboNextAttackBonus=false;
  st.playerCatachanStealthAuraUsed=false;st.enemyCatachanStealthAuraUsed=false;st.playerCatachanCaptainPassiveUsed=false;st.enemyCatachanCaptainPassiveUsed=false;
- const label=f=>f==='catachan'?'卡塔昌丛林突击军':f==='emperors'?'帝皇之子':'星界军';st.logs=['第1回合开始。我方'+label(pf)+'，敌方'+label(ef)+'；双方初始手牌各6张。'];return st;
+ const label=f=>f==='catachan'?'卡塔昌丛林突击军':f==='emperors'?'帝皇之子':'星界军';st.logs=['第1回合开始。我方'+label(pf)+'，敌方'+label(ef)+'；先手初始3张、后手初始4张。'];return st;
 };
 proto.reset=function(){const st=this.s;this.s=api.initialGameForFaction(st.playerCommander,st.enemyCommander,st.playerFaction||'cadia',st.enemyFaction||'cadia');};
 const key=(side,n)=>(side==='p'?'player':'enemy')+n;
@@ -1878,7 +1879,7 @@ function cardDetailModal(ci){
  return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork'+(DETAIL_PHOTO_MAP[ci]?' photo-art':'')+'">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>PASSIVE · 被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>ACTIVE · 主动技能与费用</h3>'+skillMarkup+'</section><div class="card-detail-note">'+(DETAIL_PHOTO_MAP[ci]?'根据提供素材裁切的角色肖像 · 卡牌效果读取当前游戏数据':'原创阵营 / 兵种矢量插画 · 卡牌效果读取当前游戏数据')+'</div></div></section></div>';
 }
 
-function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/6</div></div>`;}
+function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/9</div></div>`;}
 function setPage(p){page=p;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));render();}
 function leaderPanel(side){
 const s=state(),l=engine.leader(side),p=side==='p',faction=p?s.playerFaction:s.enemyFaction,hp=s[engine.hpKey(side)],armor=s[engine.armorKey(side)],maxHp=s[p?'playerMaxHP':'enemyMaxHP']||45,commander=p?s.playerCommander:s.enemyCommander,theme=faction==='emperors'?'emperors':faction==='catachan'?'catachan':'cadia';
@@ -1971,12 +1972,12 @@ return `
     <h3><span>02</span>战役准备 · SETUP</h3>
     <ul>
       <li>双方各有一名指挥官、一个牌库、一个弃牌堆、一个手牌区和一条战场单位序列。</li>
-      <li>每方战场最多同时存在 <strong>6 个单位</strong>；手牌上限为 <strong>6 张</strong>。</li>
-      <li>星界军使用 20 张卡牌：初始手牌 6 张，剩余 14 张在牌库。</li>
-      <li>帝皇之子使用 11 张卡牌：初始手牌 6 张，剩余 5 张在牌库。</li>
-      <li>卡塔昌丛林突击军使用 13 张卡牌：初始手牌 6 张，剩余 7 张在牌库。</li>
+      <li>每方战场最多同时存在 <strong>6 个单位</strong>；手牌上限为 <strong>9 张</strong>。</li>
+      <li>星界军使用 20 张卡牌：先手初始3张、后手初始4张；对应剩余17张或16张在牌库。</li>
+      <li>帝皇之子使用 11 张卡牌：先手初始3张、后手初始4张；对应剩余8张或7张在牌库。</li>
+      <li>卡塔昌丛林突击军使用 13 张卡牌：先手初始3张、后手初始4张；对应剩余10张或9张在牌库。</li>
       <li>双方第 1 回合开始时拥有 <strong>1 点能量</strong>。</li>
-      <li>己方回合开始时抽 1 张牌；手牌已达 6 张时不会继续抽牌。牌库耗尽后，弃牌堆会回到抽牌堆，再继续抽取。</li>
+      <li>己方回合开始时抽 1 张牌；每回合开始固定抽1张。手牌达到9张后，后续抽到的牌直接销毁，不进入弃牌堆；牌库耗尽后，弃牌堆洗回牌库继续抽取。</li>
     </ul>
   </section>
 
@@ -2088,7 +2089,7 @@ const factionTitle=theme==='emperors'?'帝皇之子 · 黑曜石军械库':theme
 const factionSub=theme==='emperors'?'SONIC LEGION / 效忠福格瑞姆的远征军。紫金纹章、音波武装与近战精英。':theme==='catachan'?'CATACHAN ARMORY / 隐身、伏击、爆破与丛林突击。':'CADIAN ARMORY / 卡迪亚防线标准战术装备。装甲、火力与纪律构成战线。';
 const banner=`<section class="faction-banner" data-faction="${theme}"><div class="eyebrow">ARSENAL ACCESS · 战备数据库</div><h2>${factionTitle}</h2><p>${factionSub}</p></section>`;
 const deckIds=theme==='emperors'?EMPEROR_CARD_IDS:theme==='catachan'?CATACHAN_CARD_IDS:Array.from({length:20},(_,i)=>i);
-let html=banner+`<div class="classification-legend"><b>兵种分类</b><span class="badge class-chip">步兵</span><span class="badge class-chip">载具</span><span class="badge class-chip">步行机甲</span><span class="badge class-chip">飞行器</span><span class="badge class-chip">泰坦</span><span class="legend-note">每张卡同时标注战术定位</span></div><div class="hand-topline"><b>当前手牌 / FIELD HAND</b><span class="badge">${s.playerHand.length}/6 张</span></div><div class="cards">`;
+let html=banner+`<div class="classification-legend"><b>兵种分类</b><span class="badge class-chip">步兵</span><span class="badge class-chip">载具</span><span class="badge class-chip">步行机甲</span><span class="badge class-chip">飞行器</span><span class="badge class-chip">泰坦</span><span class="legend-note">每张卡同时标注战术定位</span></div><div class="hand-topline"><b>当前手牌 / FIELD HAND</b><span class="badge">${s.playerHand.length}/9 张</span></div><div class="cards">`;
 for(let i=0;i<s.playerHand.length;i++){
  const ci=s.playerHand[i],c=CARDS[ci],f=c.faction||'cadia';
  const skills=f!=='cadia'?engine.skillList({card:ci}):null;
@@ -2121,7 +2122,7 @@ const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS
 return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.9</span></div><div class="config-grid" style="margin-top:12px">
 <div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
 <div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
-<section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>13张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">每方最多6个单位，手牌上限6张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
+<section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>13张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">每方最多6个单位，手牌上限9张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
 <div class="note" style="margin-top:12px">三个阵营现在都可以作为我方或敌方选择。选择派系后，指挥官选项会同步切换；应用配置会开始一场全新战役。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
 }
 let applyLastAt=0;
@@ -2133,7 +2134,7 @@ function applyConfiguration(){
   const def=(f,side)=>f==='emperors'?'emperors':f==='catachan'?(side==='p'?'marbo':'straken'):(side==='p'?'steel':'cadia');
   const pc=valid(pfv,pl?.value)?pl.value:valid(pfv,pLeader)?pLeader:def(pfv,'p'),ec=valid(efv,el?.value)?el.value:valid(efv,eLeader)?eLeader:def(efv,'e');
   const st=initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st),expected=f=>f==='cadia'?20:f==='emperors'?11:13;
-  for(const [side,f] of [['p',pfv],['e',efv]]){const hand=side==='p'?next.s.playerHand:next.s.enemyHand,deck=side==='p'?next.s.playerDeck:next.s.enemyDeck,hp=side==='p'?next.s.playerHP:next.s.enemyHP,max=side==='p'?next.s.playerMaxHP:next.s.enemyMaxHP,eh=f==='cadia'?45:f==='emperors'?40:LEADERS[side==='p'?pc:ec].hp;if(hand.length!==6||deck.length!==expected(f)-6||hp!==eh||max!==eh)throw new Error('派系卡组初始化校验失败');}
+  for(const [side,f] of [['p',pfv],['e',efv]]){const hand=side==='p'?next.s.playerHand:next.s.enemyHand,deck=side==='p'?next.s.playerDeck:next.s.enemyDeck,hp=side==='p'?next.s.playerHP:next.s.enemyHP,max=side==='p'?next.s.playerMaxHP:next.s.enemyMaxHP,eh=f==='cadia'?45:f==='emperors'?40:LEADERS[side==='p'?pc:ec].hp;const opening=side==='p'?3:4;if(hand.length!==opening||deck.length!==expected(f)-opening||hp!==eh||max!==eh)throw new Error('派系卡组初始化校验失败');}
   engine=next;pFaction=pfv;eFaction=efv;pLeader=pc;eLeader=ec;page='battle';const label=f=>f==='emperors'?'帝皇之子':f==='catachan'?'卡塔昌丛林突击军':'星界军';notice='配置已应用：我方'+label(pFaction)+'，敌方'+label(eFaction)+'。新战役开始！';render();return true;
  }catch(err){notice='应用配置失败：'+(err&&err.message?err.message:'未知错误')+'。请检查选择后重试。';render();return false;}
 }
