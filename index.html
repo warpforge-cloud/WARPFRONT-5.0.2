@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.3 · AI与生命代价规则优化版</title>
+<title>WARPFRONT 5.4 · 完美剑术生命支付修复版</title>
 </head>
 <body>
 <style>
@@ -19,7 +19,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.3 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.4 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -155,15 +155,15 @@ body{padding-bottom:112px}
 
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.3</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.4</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.3 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
+<div class="footer">WARPFRONT 5.4 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.3</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.4</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -680,7 +680,7 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
   LEADERS.emperors = {
     name:'福格瑞姆',m:4,r:1,hp:40,
     passive:'每回合首次有友方单位通过技能自损生命且支付后仍存活时，为其恢复1点生命值；若生命代价使其降至0，则直接阵亡，不触发该被动。',
-    skill:'完美剑术！随机1名友方单位扣3点生命；福格瑞姆本回合获得+4近战攻击。',
+    skill:'完美剑术！随机选择一名当前生命至少3点的友方单位，支付3点生命；若没有符合条件的友方单位，技能无法发动。发动后福格瑞姆本回合近战攻击+4。',
     cost:2
   };
 
@@ -907,8 +907,10 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     if (this.s[commanderKey]==='emperors') {
       const usedKey=this.cmdSkillKey(side),energyKey=this.energyKey(side);
       const cost=LEADERS.emperors.cost,allies=this.units(side);
-      if (this.s[usedKey] || this.s[energyKey]<cost || !allies.length) return false;
-      const target=allies[Math.floor(Math.random()*allies.length)];
+      // Only a unit able to pay the complete 3-HP cost can be selected.
+      const eligible=allies.filter(u=>u.hp>=3);
+      if (this.s[usedKey] || this.s[energyKey]<cost || !eligible.length) return false;
+      const target=eligible[Math.floor(Math.random()*eligible.length)];
       this.s[energyKey]-=cost;
       this.s[usedKey]=true;
       this.loseUnitHealth(side,target.uid,3,'福格瑞姆完美剑术自损');
@@ -1166,7 +1168,7 @@ let html=`<section class="leader-card ${p?'player-side':'enemy-side'} faction-${
 <div class="leader-metrics"><div class="leader-metric"><span>ARMOR</span><b>${armor}</b></div><div class="leader-metric"><span>MELEE</span><b>${engine.leaderPower(side,'近战')}</b></div><div class="leader-metric"><span>RANGED</span><b>${l.r}</b></div></div>
 <div class="leader-lore"><b>Passive doctrine / 被动</b>${esc(l.passive)}</div><div class="leader-lore"><b>Signature command / 主动技能</b>${esc(l.skill)} · ${l.cost} 能量</div></div>`;
 if(p){
-const canUse=s.energy>=l.cost&&!s.playerCmdSkillUsed&&(s.playerUnits.length>0||s.playerCommander!=='emperors');
+const hasFulgrimPaymentTarget=s.playerUnits.some(u=>u.hp>=3);const canUse=s.energy>=l.cost&&!s.playerCmdSkillUsed&&(s.playerCommander!=='emperors'||hasFulgrimPaymentTarget);
 html+=`<div class="leader-actions"><button class="btn" data-act="cmdskill" ${!canUse?'disabled':''}>发动指挥官技能 · ${l.cost} 能量</button><div class="twobtn"><button class="btn" data-act="cmdattack" data-mode="近战" ${s.cmdUsed?'disabled':''}>近战攻击</button><button class="btn" data-act="cmdattack" data-mode="远程" ${s.cmdUsed?'disabled':''}>远程攻击</button></div></div>`;
 }else{
 const skillUnit=s.skillUser===null?null:engine.find('p',s.skillUser),allow=s.skillUser===null||skillUnit?.card===19;
@@ -1214,7 +1216,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.3</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.4</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">双阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -1320,7 +1322,7 @@ return `
     </div>
     <div class="rules-faction emperors" style="margin-top:9px">
       <h4>帝皇之子 · EMPEROR'S CHILDREN</h4>
-      <p><strong>福格瑞姆：</strong>40 点生命，基础近战 4、远程 1。主动技能「完美剑术」消耗 2 点能量，随机选择一名友方单位损失 3 点生命，并使福格瑞姆本回合近战攻击 +4；指挥官面板会实时显示加成后的近战数值。每回合首次有友方单位通过技能自损生命且支付后仍存活时，该单位恢复 1 点生命；若支付生命代价后归零，则直接阵亡，不触发该被动。</p>
+      <p><strong>福格瑞姆：</strong>40 点生命，基础近战 4、远程 1。主动技能「完美剑术」消耗 2 点能量，从当前生命至少 3 点的友方单位中随机选择一名，支付完整 3 点生命，并使福格瑞姆本回合近战攻击 +4；生命恰好 3 点的目标支付后会阵亡。若所有友方单位当前生命都少于 3 点，技能不可发动，不扣能量、不消耗技能次数、不增加近战攻击。指挥官面板实时显示加成后的近战数值。每回合首次有友方单位通过技能自损生命且支付后仍存活时，该单位恢复 1 点生命；若支付生命代价后归零，则直接阵亡，不触发该被动。</p>
       <p><strong>军团机制：</strong>部分音波武器可以无视护甲；部分单位具有突破、眩晕、溅射、近战减伤或闪避能力；献血类技能会以当前生命为代价换取强化。声波骑士泰坦部署后会使其所属方下一个己方回合无法获得能量。</p>
       <p>帝皇之子的 11 张单位卡各自具有独立技能和特殊限制。目标选择、费用、冷却与生命代价以卡牌区显示的技能文本为准。</p>
     </div>
@@ -1332,7 +1334,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。特殊状态也会显示在单位卡上。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.3 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.4 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -1353,7 +1355,7 @@ const eLeaderKey=eFaction==='emperors'?'emperors':(eLeader==='emperors'?'cadia':
 const playerLeaderText=`<div class="small muted">${esc(LEADERS[pLeaderKey].passive)} ${esc(LEADERS[pLeaderKey].skill)}</div>`;
 const enemyLeaderText=`<div class="small muted">${esc(LEADERS[eLeaderKey].passive)} ${esc(LEADERS[eLeaderKey].skill)}</div>`;
 const leaderOptions=(faction,current)=>Object.entries(LEADERS).filter(([k])=>faction==='emperors'?k==='emperors':k!=='emperors').map(([k,v])=>`<option value="${k}" ${current===k?'selected':''}>${v.name}</option>`).join('');
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.3</span></div><div class="config-grid" style="margin-top:12px"><div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${pFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="pl">指挥官</label><select id="pl">${leaderOptions(pFaction,pLeaderKey)}</select>${playerLeaderText}</div><div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${eFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="el">指挥官</label><select id="el">${leaderOptions(eFaction,eLeaderKey)}</select>${enemyLeaderText}</div></div><div class="note" style="margin-top:12px">帝皇之子为独立第二套卡组，共 11 张单位卡，由福格瑞姆担任指挥官（40 HP，近战 4，远程 1）。星界军原有三名指挥官保持不变。此处仅选择战役双方阵营与指挥官，不改变任何卡牌、伤害或回合规则。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.4</span></div><div class="config-grid" style="margin-top:12px"><div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${pFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="pl">指挥官</label><select id="pl">${leaderOptions(pFaction,pLeaderKey)}</select>${playerLeaderText}</div><div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${eFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option></select><label class="small" for="el">指挥官</label><select id="el">${leaderOptions(eFaction,eLeaderKey)}</select>${enemyLeaderText}</div></div><div class="note" style="margin-top:12px">帝皇之子为独立第二套卡组，共 11 张单位卡，由福格瑞姆担任指挥官（40 HP，近战 4，远程 1）。星界军原有三名指挥官保持不变。此处仅选择战役双方阵营与指挥官，不改变任何卡牌、伤害或回合规则。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
 }
 let applyLastAt=0;
 function applyConfiguration(){
