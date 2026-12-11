@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.16 · 完美剑术生命支付修复版</title>
+<title>WARPFRONT 5.17 · 完美剑术生命支付修复版</title>
 <style id="card-detail-styles">
 body.card-detail-open{overflow:hidden}
 .detail-btn{width:100%;margin-top:8px;border-color:#566a78;background:linear-gradient(135deg,#243440,#17232c);color:#dbe6eb}
@@ -77,7 +77,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.16 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.17 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -257,7 +257,7 @@ body{padding-bottom:112px}
 .unit.faction-catachan:before{background:linear-gradient(#b9d48a,#63864d)}
 
 
-/* WARPFRONT 5.16 faction-themed battlefield ornaments. Decorative only. */
+/* WARPFRONT 5.17 faction-themed battlefield ornaments. Decorative only. */
 .battlefield{isolation:isolate;background:radial-gradient(ellipse at 12% 0%,rgba(91,138,160,.14),transparent 40%),radial-gradient(ellipse at 88% 0%,rgba(157,84,99,.12),transparent 40%),linear-gradient(160deg,#111b24,#0c131a 76%)}
 .battlefield[data-player-faction="catachan"],.battlefield[data-enemy-faction="catachan"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(94,135,67,.23),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(65,105,57,.13),transparent 37%),linear-gradient(160deg,#111b20,#0b1517 76%)}
 .battlefield[data-player-faction="emperors"],.battlefield[data-enemy-faction="emperors"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(139,70,153,.2),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(180,139,78,.11),transparent 36%),linear-gradient(160deg,#181321,#0d1119 76%)}
@@ -293,15 +293,15 @@ body{padding-bottom:112px}
 
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.16</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="sound-toggle music-toggle" id="musicToggle" type="button" aria-pressed="false"><span class="sound-dot music-dot"></span><span id="musicLabel">音乐 · 播放</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.17</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="sound-toggle music-toggle" id="musicToggle" type="button" aria-pressed="false"><span class="sound-dot music-dot"></span><span id="musicLabel">音乐 · 播放</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.16 · 六张低费新兵扩编；三派系原有卡牌编号与战斗规则保留。</div>
+<div class="footer">WARPFRONT 5.17 · 六张低费新兵扩编；三派系原有卡牌编号与战斗规则保留。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.16</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.17</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -482,7 +482,7 @@ class WarpfrontGame {
       const card=CARDS[d[i]];
       if(!card||card.cost>maxCost)continue;
       const baseWeight=weights[card.cost]||1;
-      const tacticMultiplier=card.kind==='tactic'?1.5:1;
+      const tacticMultiplier=card.kind==='tactic'?2:1;
       const vanguardMultiplier=enemyNeedsVanguard&&card.guard?2.5:1;
       const weight=baseWeight*tacticMultiplier*vanguardMultiplier;
       eligible.push({index:i,weight});
@@ -2437,11 +2437,21 @@ if(u.card===24&&u.phoenixLimitUsed)html+='<span class="badge">凤凰极限已使
 if(p){
  html+=`<div class="twobtn"><button class="btn" data-act="attack" data-id="${u.uid}" data-mode="近战" ${!u.ready?'disabled':''}>近战攻击</button><button class="btn" data-act="attack" data-id="${u.uid}" data-mode="远程" ${!u.ready?'disabled':''}>远程攻击</button></div>`;
  if(newFactionUnit){skills.forEach((sk,i)=>{const visible=!(u.card===22&&i===1&&!u.raptorBoostPending);const enabled=engine.canSkill('p',u,i);if(visible)html+=`<button class="btn" style="width:100%;margin-top:6px" data-act="skill" data-id="${u.uid}" data-skill="${i}" ${!enabled?'disabled':''}>${esc(sk.name)} · ${u.card===30&&i===1&&(u.bloodTransferReadyTurn||0)>s.turn?'冷却中 · 第'+u.bloodTransferReadyTurn+'回合可用':(sk.dynamicCost?'动态费用':sk.cost+'费')}</button>`;});}
- else if(c.sc>0)html+=`<button class="btn" style="width:100%;margin-top:6px" data-act="skill" data-id="${u.uid}" ${!engine.canSkill('p',u)?'disabled':''}>使用主动技能 · ${c.sc}费</button>`;
+ else if(c.sc>0){
+  const skillReady=engine.canSkill('p',u);
+  const disabledReason=s.energy<c.sc?('能量不足 · 需要'+c.sc+'（当前'+s.energy+'）'):'本回合技能已使用';
+  const skillLabel=u.card===13?'丛林伏击 · 指定敌军':'使用主动技能';
+  html+=`<button class="btn" style="width:100%;margin-top:6px" data-act="skill" data-id="${u.uid}" ${!skillReady?'disabled':''}>${skillReady?skillLabel+' · '+c.sc+'费':disabledReason}</button>`;
+  if(u.card===13)html+='<div class="small muted" style="margin-top:5px">点击后，再选择右侧敌方单位；丛林伏击造成3点技能伤害。</div>';
+ }
  if(s.pendingTacticIndex!==null)html+=`<button class="btn primary" style="width:100%;margin-top:6px" data-act="target" data-id="${u.uid}">选择计谋目标</button>`;
  const skillActorIndex=s.playerUnits.findIndex(x=>x.uid===s.skillUser),thisUnitIndex=s.playerUnits.findIndex(x=>x.uid===u.uid),adjacentSkillTarget=s.skillTargetMode==='allyAdjacent'&&s.skillUser!==null&&u.uid!==s.skillUser&&skillActorIndex>=0&&thisUnitIndex>=0&&Math.abs(skillActorIndex-thisUnitIndex)===1;
  if(s.skillUser!==null&&(s.skillTargetMode==='ally'||(s.skillTargetMode==='allyInf'&&c.inf)||adjacentSkillTarget))html+=`<button class="btn primary" style="width:100%;margin-top:6px" data-act="skilltarget" data-id="${u.uid}">选择为主动技能目标</button>`;
-}else if(s.skillUser!==null&&s.skillTargetMode==='enemy')html+=`<button class="btn primary" style="width:100%;margin-top:7px" data-act="skilltarget" data-id="${u.uid}">选择技能目标</button>`;
+}else if(s.skillUser!==null&&s.skillTargetMode==='enemy'){
+ const skillSource=engine.find('p',s.skillUser);
+ const targetLabel=skillSource?.card===13?'执行丛林伏击 · 对此目标造成3点技能伤害':'选择技能目标';
+ html+=`<button class="btn primary" style="width:100%;margin-top:7px" data-act="skilltarget" data-id="${u.uid}">${targetLabel}</button>`;
+ }
 else if(s.skillUser!==null)html+=`<div class="muted">当前技能需要选择我方目标。</div>`;
 else if(u.hidden||u.card===36)html+=`<div class="muted" style="margin-top:7px">${u.hidden?'隐身中，无法普通攻击指定。':'受到丛林掩护，无法普通攻击指定。'}</div>`;
 else html+=`<button class="btn" style="width:100%;margin-top:7px" data-act="target" data-id="${u.uid}">选择攻击目标</button>`;
@@ -2468,7 +2478,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.16</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.17</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">三阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -2595,7 +2605,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。长篇技能说明收纳在详情面板中，战场保持简洁。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.16 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.17 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -2630,7 +2640,7 @@ for(const type of groupOrder){
   html+=`<div class="unit faction-${f}" data-faction="${f}"><div class="row"><b class="unitname">${esc(c.name)}</b><span class="badge">${c.cost} 费</span></div><div class="class-tags">${cardClassificationBadges(ci)}</div><div class="card-stats" style="margin-top:8px">${c.kind==='tactic'?'计谋 · '+esc(c.effectName):'HP '+c.hp+' · 近战 '+c.m+' · 远程 '+c.r}</div>${c.kind==='tactic'?'<div class="small muted">'+esc(c.effectText)+'</div>':''}<button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · ${c.kind==='tactic'?'TACTIC':'UNIT'} DOSSIER</button></div>`;
  }
 }
-html+=`<div class="muted" style="margin-top:10px">牌库 ${s.playerDeck.length} 张 · 弃牌堆 ${s.playerDiscard.length} 张 · 计谋牌 ${tacticCount}/6（手牌 ${tacticHandCount} / 抽牌堆 ${tacticDeckCount} / 弃牌堆 ${tacticDiscardCount}）；计谋抽取权重×1.5，费用上限仍按回合执行。计谋与单位共用同一抽牌堆。</div>`;
+html+=`<div class="muted" style="margin-top:10px">牌库 ${s.playerDeck.length} 张 · 弃牌堆 ${s.playerDiscard.length} 张 · 计谋牌 ${tacticCount}/6（手牌 ${tacticHandCount} / 抽牌堆 ${tacticDeckCount} / 弃牌堆 ${tacticDiscardCount}）；计谋抽取权重×2.0，费用上限仍按回合执行。计谋与单位共用同一抽牌堆。</div>`;
 return html;
 }
 function configView(){
@@ -2640,7 +2650,7 @@ const eKey=allowed(eFaction,eLeader)?eLeader:(eFaction==='emperors'?'emperors':e
 const opts=(f,current)=>Object.entries(LEADERS).filter(([k])=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v.name}</option>`).join('');
 const label=f=>f==='emperors'?'帝皇之子远征军':f==='catachan'?'卡塔昌丛林突击军':'星界军 · 卡迪亚防线';
 const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS[k].skill)}</div>`;
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.16</span></div><div class="config-grid" style="margin-top:12px">
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.17</span></div><div class="config-grid" style="margin-top:12px">
 <div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
 <div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
 <section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>13张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">每方最多6个单位，手牌上限9张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
@@ -2894,7 +2904,7 @@ if(meta.kind==='skill'&&meta.actorId!==undefined&&meta.actorId!==null){const cas
 for(const ev of events){const selector=ev.commander?`[data-entity="commander"][data-side="${ev.side==='player'?'p':'e'}"]`:`[data-entity="unit"][data-unit-id="${ev.id}"]`;const el=root.querySelector(selector);if(el){el.classList.remove('fx-hit','fx-hit-melee','fx-hit-ranged','fx-hit-skill');void el.offsetWidth;const hitMode=meta.kind==='skill'?'skill':(meta.mode==='远程'?'ranged':'melee');el.classList.add('fx-hit','fx-hit-'+hitMode);makeDamageFloat(el,ev.total,ev.hpLoss,ev.armorLoss);}}
 if(meta.actorId!==undefined&&meta.actorId!==null&&meta.actorId!=='commander'){const actor=root.querySelector(`[data-entity="unit"][data-unit-id="${meta.actorId}"]`);if(actor)actor.classList.add('fx-attacking-'+(meta.mode==='远程'?'ranged':'melee'));}
 const actorCard=(meta.actorSide==='e'?after.enemyUnits:after.playerUnits).find(u=>u.uid===meta.actorId)?.card;const faction=meta.faction||(actorCard>=20?'emperors':'cadia');playCombatSound(meta.kind|| (meta.mode==='远程'?'ranged':'melee'),faction,heaviest.total);
-const toast=root.querySelector('#combatToast');if(toast){const newLogCount=Math.max(0,(after.logs||[]).length-(before.logs||[]).length);const detailedLogs=(after.logs||[]).slice(0,newLogCount).filter(line=>line.startsWith('战斗详情：'));toast.textContent=detailedLogs.length?detailedLogs.slice(0,5).join('\n'):events.map(ev=>(ev.side==='player'?'我方':'敌方')+(ev.commander?'指挥官':CARDS[ev.card]?.name||'部队')+'实际承受 '+ev.total+' 点伤害（护甲 '+ev.armorLoss+'，生命 '+ev.hpLoss+'）'+(ev.dead?' · 已击破':'')).join('  /  ');toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');}}
+const toast=root.querySelector('#combatToast');if(toast){const newLogCount=Math.max(0,(after.logs||[]).length-(before.logs||[]).length);const detailedLogs=(after.logs||[]).slice(0,newLogCount).filter(line=>line.startsWith('战斗详情：')||line.startsWith('技能详情：'));toast.textContent=detailedLogs.length?detailedLogs.slice(0,5).join('\n'):events.map(ev=>(ev.side==='player'?'我方':'敌方')+(ev.commander?'指挥官':CARDS[ev.card]?.name||'部队')+'实际承受 '+ev.total+' 点伤害（护甲 '+ev.armorLoss+'，生命 '+ev.hpLoss+'）'+(ev.dead?' · 已击破':'')).join('  /  ');toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');}}
 function animateDeploy(uid,faction){const el=$('view').querySelector(`[data-entity="unit"][data-unit-id="${uid}"]`);if(el){el.animate([{opacity:0,transform:'translateY(18px) scale(.96)',filter:'brightness(1.8)'},{opacity:1,transform:'translateY(0) scale(1)',filter:'brightness(1)'}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)'});}playCombatSound('deploy',faction);}
 function soundToggle(){const b=$('soundToggle'),label=$('soundLabel');if(soundState.enabled&&(!soundState.ctx||soundState.ctx.state!=='running')){primeAudio();if(label)label.textContent='音效 · 已解锁';return;}soundState.enabled=!soundState.enabled;if(b)b.setAttribute('aria-pressed',String(soundState.enabled));if(label)label.textContent='音效 · '+(soundState.enabled?'开启':'静音');if(soundState.enabled){primeAudio();toneFx(520,760,.12,'sine',.045);}else stopBattleAmbience();}
 
@@ -2924,14 +2934,26 @@ function click(e){if(activeCardDetail!==null&&e.target.classList&&e.target.class
  if(a==='deploy'){const ci=Number(b.dataset.card),index=Number(b.dataset.index),beforeIds=new Set(s.playerUnits.map(u=>u.uid));const ok=engine.deployCard('p',ci,index);const card=CARDS[ci];notice=ok?'部署成功：'+card.name+'已进入我方战场，本回合待命。':(s.energy<(card?.cost??Infinity)?'部署失败：能量不足，需要'+card.cost+'点能量。':s.playerUnits.length>=6?'部署失败：战场已满，最多部署6个单位。':'部署失败：手牌状态已变化，请重新选择。');const born=s.playerUnits.find(u=>!beforeIds.has(u.uid));render();if(ok&&born)requestAnimationFrame(()=>animateDeploy(born.uid,card.faction||'cadia'));return;}
  if(a==='attack'){s.selectedActor=Number(b.dataset.id);s.selectedMode=b.dataset.mode;s.selectedTarget=null;notice='已选择攻击者，请选择右侧敌方目标。';render();return;}
  if(a==='cmdattack'){s.selectedActor='commander';s.selectedMode=b.dataset.mode;s.selectedTarget=null;notice='已选择我方指挥官，请选择右侧敌方目标。';render();return;}
- if(a==='skilltarget'){const before=combatSnapshot(),target=Number(b.dataset.id),id=s.skillUser,idx=s.skillIndex||0,actor=engine.find('p',id);const ok=engine.useSkill('p',id,target,idx);s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice=ok?'技能结算完成。':'技能没有生效：请检查目标、能量或技能次数。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actor?.card>=20?'emperors':'cadia'}));return;}
+ if(a==='skilltarget'){
+  const before=combatSnapshot(),target=Number(b.dataset.id),id=s.skillUser,idx=s.skillIndex||0,actor=engine.find('p',id);
+  let ok=false,reason='';
+  if(!actor)reason='技能来源已不存在，请重新选择单位。';
+  else if(s.skillTargetMode==='enemy'&&!engine.find('e',target))reason='目标已不存在，请重新选择敌方单位。';
+  else if(s.skillTargetMode==='ally'&&!engine.find('p',target))reason='友方目标已不存在，请重新选择。';
+  else if(s.energy<CARDS[actor.card].sc)reason='能量不足：需要'+CARDS[actor.card].sc+'点，当前只有'+s.energy+'点。';
+  else if((actor.skillUses||0)>=(actor.card===16?2:1))reason='该单位本回合已用完主动技能次数。';
+  else ok=engine.useSkill('p',id,target,idx);
+  if(ok){s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice='技能结算完成：'+CARDS[actor.card].skill;render();requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actor?.card>=20?'emperors':'cadia'}));}
+  else {notice=reason||'技能未生效，请确认目标和费用后重试。';render();}
+  return;
+ }
  if(a==='target'){
   const target=b.dataset.id==='commander'?'commander':Number(b.dataset.id);
   if(s.skillUser!==null){const before=combatSnapshot(),id=s.skillUser,idx=s.skillIndex||0,actor=engine.find('p',id);const ok=engine.useSkill('p',id,target,idx);s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice=ok?'技能结算完成。':'技能没有生效：请检查目标、能量或技能次数。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actor?.card>=20?'emperors':'cadia'}));return;}
   if(s.selectedActor===null){notice='请先选择我方攻击者。';render();return;}
   const before=combatSnapshot(),actorId=s.selectedActor,mode=s.selectedMode,actorSide='p',actorCard=actorId==='commander'?null:engine.find('p',actorId)?.card;notice=engine.attack('p',actorId,target,mode)||'攻击结算完成。';s.selectedActor=null;s.selectedTarget=null;render();requestAnimationFrame(()=>animateCombat(before,{actorSide,actorId,mode,faction:actorId==='commander'?pFaction:(CARDS[actorCard]?.faction||'cadia')}));return;
  }
- if(a==='skill'){const id=Number(b.dataset.id),u=engine.find('p',id);if(!u)return;const before=combatSnapshot(),actorFaction=CARDS[u.card].faction||'cadia';if(u.card>=20){const idx=Number(b.dataset.skill||0),sk=engine.skillList(u)[idx];if(!sk)return;if(sk.target==='enemy'||sk.target==='ally'||sk.target==='allyInf'||sk.target==='allyAdjacent'){s.skillUser=id;s.skillIndex=idx;s.skillTargetMode=sk.target;s.selectedActor=null;s.selectedTarget=null;notice='已选择'+sk.name+'，请'+(sk.target==='enemy'?'选择右侧敌方目标。':'选择左侧友方目标。');}else {const ok=engine.useSkill('p',id,null,idx);notice=ok?'主动技能已发动。':'主动技能发动失败。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actorFaction}));return;}}else if([8,13,14,18,19].includes(u.card)){s.skillUser=id;s.skillIndex=0;s.skillTargetMode='enemy';s.selectedActor=null;s.selectedTarget=null;notice='已选择'+(CARDS[u.card].skill.split('：')[0]||'主动技能')+'，请点击右侧敌方部队完成指定攻击。';}else {const ok=engine.useSkill('p',id);notice=ok?'主动技能已发动。':'主动技能发动失败。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actorFaction}));return;}render();return;}
+ if(a==='skill'){const id=Number(b.dataset.id),u=engine.find('p',id);if(!u)return;const before=combatSnapshot(),actorFaction=CARDS[u.card].faction||'cadia';if(u.card>=20){const idx=Number(b.dataset.skill||0),sk=engine.skillList(u)[idx];if(!sk)return;if(sk.target==='enemy'||sk.target==='ally'||sk.target==='allyInf'||sk.target==='allyAdjacent'){s.skillUser=id;s.skillIndex=idx;s.skillTargetMode=sk.target;s.selectedActor=null;s.selectedTarget=null;notice='已选择'+sk.name+'，请'+(sk.target==='enemy'?'选择右侧敌方目标。':'选择左侧友方目标。');}else {const ok=engine.useSkill('p',id,null,idx);notice=ok?'主动技能已发动。':'主动技能发动失败。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actorFaction}));return;}}else if([8,13,14,18,19].includes(u.card)){s.skillUser=id;s.skillIndex=0;s.skillTargetMode='enemy';s.selectedActor=null;s.selectedTarget=null;notice='已选择'+(CARDS[u.card].skill.split('：')[0]||'主动技能')+'：点击右侧敌方单位卡上的绿色目标按钮执行技能，造成3点技能伤害。';}else {const ok=engine.useSkill('p',id);notice=ok?'主动技能已发动。':'主动技能发动失败。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actorFaction}));return;}render();return;}
  if(a==='cmdskill'){const before=combatSnapshot(),ok=engine.commanderSkill('p');notice=ok?'指挥官技能已发动。':'技能不能使用：检查能量或冷却。';render();if(ok)requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:'commander',kind:'skill',faction:pFaction}));return;}
 }
 $('app').addEventListener('click',click);
