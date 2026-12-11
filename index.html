@@ -683,7 +683,8 @@ class WarpfrontGame {
     let count=0;
     while(this.s.enemyUnits.length<6&&this.s.enemyEnergy>0&&count++<6){
       const noGuard=!this.guards('e').length;
-      const reserve=noGuard?0:this.aiSkillReserve();
+      const guardAvailable=this.s.enemyHand.some(ci=>CARDS[ci]?.guard&&CARDS[ci].cost<=this.s.enemyEnergy);
+      const reserve=noGuard&&guardAvailable?0:this.aiSkillReserve();
       const spendable=Math.max(0,this.s.enemyEnergy-reserve);
       let opts=this.s.enemyHand.map((ci,i)=>({ci,i})).filter(x=>CARDS[x.ci]&&CARDS[x.ci].cost<=spendable);
       // 如果缺少先锋护卫，优先允许部署一张可负担的护卫，不因技能预留而让防线空缺。
@@ -713,7 +714,7 @@ class WarpfrontGame {
       let u=this.find('e',id);if(!u)return;let attempts=0;
       while(this.canSkill('e',u)&&attempts++<this.skillLimit(u)){
         const c=u.card,damage=c===8?2:c===13?3:c===14?4:c===18?4:c===19?5:0;
-        const target=this.pickTarget('p',damage);
+        const target=this.aiBestSkillTarget('p',damage);
         const useful=(c===0&&u.armor<2)||c===1||c===2||c===3||(c===4&&this.s.enemyUnits.length>=2)||
           (c===5&&this.s.playerUnits.length>=2)||(c===6&&this.s.enemyHand.length<8)||c===7||
           (c===8&&!!target)||(c===9&&this.s.enemyUnits.length<6)||c===11||(c===12&&u.hp>2)||
@@ -768,7 +769,10 @@ class WarpfrontGame {
           score=dealt.hpLoss*1.7+dealt.armorLoss*.48+(dealt.lethal?55:0);
           if(this.s.playerHP<=8)score+=dealt.hpLoss*.4;
         } else {
-          dealt=this.aiDamageValue(target,attackPower,'p',mode);
+          if(!isCommander&&attacker.card===21&&mode==='远程'){
+     const hpLoss=Math.min(target.hp,attackPower);
+     dealt={total:hpLoss,armorLoss:0,hpLoss,lethal:hpLoss>=target.hp&&target.hp>0};
+    }else dealt=this.aiDamageValue(target,attackPower,'p',mode);
           counterPower=target.stunnedThisTurn?0:this.unitPower(target,'p',mode);
           retaliation=isCommander?this.aiCommanderDamageValue('e',counterPower):this.aiDamageValue(attacker,counterPower,'e',mode);
           threat=this.aiThreatValue(target);
@@ -778,7 +782,11 @@ class WarpfrontGame {
         }
         score-=retaliation.hpLoss*(isCommander ? .48 : .88)+retaliation.armorLoss*(isCommander ? .12 : .22);
         if(retaliation.lethal)score-=isCommander?9:18+this.aiThreatValue(attacker)*.3;
-        if(!dealt.hpLoss&&!dealt.armorLoss)score-=3;
+        if(!isCommander&&attacker.card===27&&mode==='远程'){
+    const splashCount=target.isCommander?this.s.playerUnits.length:this.s.playerUnits.filter(v=>v.uid!==target.uid).length;
+    score+=Math.min(10,splashCount*1.45);
+   }
+   if(!dealt.hpLoss&&!dealt.armorLoss)score-=3;
         if(!best||score>best.score)best={targetId:target.isCommander?'commander':target.uid,mode,score};
       }
     }
@@ -1320,7 +1328,7 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
         else if(u.card===24) {
           if(!u.phoenixLimitUsed&&this.s.enemyEnergy>=5&&u.hp>4){index=1;should=true;}else if(u.hp>3){index=0;should=true;}
         } else if(u.card===25) {
-          const t=this.pickTarget('p');target=t?.uid??null;should=!!t;
+          const t=this.aiBestControlTarget('p');target=t?.uid??null;should=!!t;
         } else if(u.card===26) should=enemyUnits.length>0;
         else if(u.card===27) should=true;
         else if(u.card===28) {if(this.s.playerHP>0){index=0;should=true;}else if(u.hp>8&&this.s.enemyEnergy>=5){index=1;should=true;}}
@@ -1494,7 +1502,10 @@ proto.aiChooseAttack=function(attacker,isCommander=false){
     score=dealt.hpLoss*1.7+dealt.armorLoss*.48+(dealt.lethal?55:0);
     if(this.s.playerHP<=8)score+=dealt.hpLoss*.4;
    }else{
-    dealt=this.aiDamageValue(target,attackPower,'p',mode);
+    if(!isCommander&&attacker.card===21&&mode==='远程'){
+     const hpLoss=Math.min(target.hp,attackPower);
+     dealt={total:hpLoss,armorLoss:0,hpLoss,lethal:hpLoss>=target.hp&&target.hp>0};
+    }else dealt=this.aiDamageValue(target,attackPower,'p',mode);
     counterPower=target.stunnedThisTurn?0:this.unitPower(target,'p',mode);
     retaliation=isCommander?this.aiCommanderDamageValue('e',counterPower):this.aiDamageValue(attacker,counterPower,'e',mode);
     threat=this.aiThreatValue(target);
@@ -1512,6 +1523,10 @@ proto.aiChooseAttack=function(attacker,isCommander=false){
    }
    score-=retaliation.hpLoss*(isCommander ? .48 : .88)+retaliation.armorLoss*(isCommander ? .12 : .22);
    if(retaliation.lethal)score-=isCommander?9:18+this.aiThreatValue(attacker)*.3;
+   if(!isCommander&&attacker.card===27&&mode==='远程'){
+    const splashCount=target.isCommander?this.s.playerUnits.length:this.s.playerUnits.filter(v=>v.uid!==target.uid).length;
+    score+=Math.min(10,splashCount*1.45);
+   }
    if(!dealt.hpLoss&&!dealt.armorLoss)score-=3;
    if(!best||score>best.score)best={targetId:target.isCommander?'commander':target.uid,mode:mode,score:score};
   }
@@ -1671,6 +1686,148 @@ proto.aiDeployScore=function(id){
   if(id===0&&this.guards('e').length===0)score+=4;
  }
  return score;
+};
+})(window.WARPFRONT_45);
+
+
+/* WARPFRONT tactical AI pass: decision quality only; no card values or combat rules are changed. */
+(function installTacticalAI(api){
+'use strict';
+if(!api||api.__tacticalAIV2)return;
+api.__tacticalAIV2=true;
+const CARDS=api.CARDS,LEADERS=api.LEADERS,proto=api.WarpfrontGame.prototype;
+
+const priorThreat=proto.aiThreatValue;
+proto.aiThreatValue=function(u){
+ const base=priorThreat.call(this,u);
+ if(!u||!CARDS[u.card])return base;
+ const side=this.units('p').some(x=>x.uid===u.uid)?'p':'e';
+ let bonus=0;
+ if(u.ready&&!u.stunnedThisTurn)bonus+=2.8+Math.min(2.2,(this.unitPower(u,side,'近战')+this.unitPower(u,side,'远程'))*.12);
+ if(u.hidden)bonus+=1.5;
+ if(u.poisonPending)bonus+=1;
+ try{if(this.canSkill(side,u))bonus+=2.2;}catch(e){}
+ if(u.card===30&&this.units(side).some(v=>v.hp<(v.hpMax||CARDS[v.card].hp)))bonus+=2;
+ if(u.card===29&&this.units(side).some(v=>CARDS[v.card].inf&&!v.fabiusBuffApplied))bonus+=2;
+ return Math.min(40,base+bonus);
+};
+
+proto.aiBestSkillTarget=function(side,damage=0){
+ const units=this.units(side),guards=this.guards(side),pool=guards.length?guards:units;
+ if(!pool.length)return null;
+ const ranked=pool.map(u=>{
+  const dealt=damage>0?this.aiDamageValue(u,damage,side,'技能'):{hpLoss:0,armorLoss:0,lethal:false};
+  const threat=this.aiThreatValue(u);
+  let score=dealt.hpLoss*2.35+dealt.armorLoss*.72+threat*.52;
+  if(dealt.lethal)score+=19+threat*.85;
+  if(u.ready&&!u.stunnedThisTurn)score+=1.8;
+  if(u.card===16||u.card===29||u.card===30)score+=2.2;
+  const remaining=u.hp+u.armor-dealt.hpLoss-dealt.armorLoss;
+  score-=Math.max(0,remaining)*.025;
+  return {u,score};
+ });
+ ranked.sort((a,b)=>b.score-a.score);
+ return ranked[0]?.u||null;
+};
+proto.aiBestControlTarget=function(side){
+ const units=this.units(side),guards=this.guards(side),pool=guards.length?guards:units;
+ if(!pool.length)return null;
+ return pool.slice().sort((a,b)=>{
+  const value=u=>{
+   let n=this.aiThreatValue(u);
+   if(u.ready&&!u.stunnedThisTurn)n+=8;
+   n+=Math.max(this.unitPower(u,side,'近战'),this.unitPower(u,side,'远程'))*.8;
+   try{if(this.canSkill(side,u))n+=3.5;}catch(e){}
+   if((u.stunTurns||0)>0)n-=6;
+   if((u.silenceTurns||0)>0)n-=2;
+   return n;
+  };
+  return value(b)-value(a);
+ })[0]||null;
+};
+
+const priorDeployScore=proto.aiDeployScore;
+proto.aiDeployScore=function(ci){
+ let score=priorDeployScore.call(this,ci);
+ const card=CARDS[ci];if(!card)return score;
+ const allies=this.units('e'),foes=this.units('p'),guards=this.guards('e');
+ const readyFoes=foes.filter(u=>u.ready&&!u.stunnedThisTurn);
+ const topThreat=foes.reduce((m,u)=>Math.max(m,this.aiThreatValue(u)),0);
+ const ownInf=allies.filter(u=>CARDS[u.card].inf);
+ if(card.guard&&!guards.length)score+=7+Math.min(5,readyFoes.length*1.4);
+ if(card.guard&&guards.length>=2&&foes.length<3)score-=3.5;
+ if([5,17,26,27,40].includes(ci)&&foes.length>=3)score+=Math.min(7,(foes.length-2)*2);
+ if([8,13,14,18,19,25,34,36,38,39].includes(ci)&&topThreat>=14)score+=3.5;
+ if(ci===39&&foes.some(u=>CARDS[u.card]?.vehicle))score+=5;
+ if(ci===29&&ownInf.some(u=>!u.fabiusBuffApplied))score+=5;
+ if(ci===30&&allies.some(u=>u.hp<(u.hpMax||card.hp)))score+=4;
+ if(ci===43&&ownInf.length>=2)score+=4;
+ if(ci===16&&ownInf.length>=2)score+=3;
+ if(ci===28){
+  if(this.s.enemyEnergy<10)score-=7;
+  if(allies.length<2)score-=3;
+  if(this.s.enemySkipEnergy)score-=12;
+ }
+ if(card.cost>=7&&allies.length<2&&this.s.enemyEnergy>=card.cost)score+=2.5;
+ if(allies.filter(u=>u.card===ci).length>=2&&![4,16,17,26,27,40,41].includes(ci))score-=2.5;
+ return score;
+};
+
+const priorReserve=proto.aiSkillReserve;
+proto.aiSkillReserve=function(){
+ let reserve=priorReserve.call(this);
+ if(this.s.enemyFaction==='emperors'&&this.s.enemyEnergy>=5&&this.s.playerUnits.length){
+  const phoenix=this.units('e').some(u=>u.card===24&&u.ready&&!u.phoenixLimitUsed&&u.hp>4&&this.canSkill('e',u,1));
+  if(phoenix)reserve=Math.max(reserve,5);
+ }
+ return Math.min(this.s.enemyEnergy,reserve);
+};
+
+const priorCommanderSkillPhase=proto.aiCommanderSkillPhase;
+proto.aiCommanderSkillPhase=function(){
+ if(this.s.enemyCommander==='emperors'){
+  const cost=LEADERS.emperors.cost,eligible=this.units('e').filter(u=>u.hp>=3);
+  if(this.s.enemyCmdSkillUsed||this.s.enemyEnergy<cost||!eligible.length)return;
+  const target=eligible.slice().sort((a,b)=>{
+   const sacrificeScore=u=>this.aiThreatValue(u)+(u.ready?1.2:0)+(u.hp===3?100:0)+(u.card===29||u.card===30?5:0);
+   return sacrificeScore(a)-sacrificeScore(b);
+  })[0];
+  this.s.enemyEnergy-=cost;
+  this.s.enemyCmdSkillUsed=true;
+  this.loseUnitHealth('e',target.uid,3,'福格瑞姆完美剑术自损');
+  this.s.enemyFulgrimMeleeBonus=4;
+  this.log('敌方福格瑞姆发动完美剑术！选择'+CARDS[target.card].name+'承担生命代价；本回合近战攻击+4。');
+  return;
+ }
+ return priorCommanderSkillPhase.call(this);
+};
+
+proto.aiAttackPhase=function(){
+ const attempted=new Set();
+ for(let step=0;step<7;step++){
+  if(this.s.playerHP<=0||this.s.enemyHP<=0)break;
+  const actions=[];
+  for(const u of this.units('e')){
+   if(!u.ready||attempted.has(u.uid))continue;
+   try{
+    const choice=this.aiChooseAttack(u,false);
+    if(choice)actions.push({kind:'unit',uid:u.uid,targetId:choice.targetId,mode:choice.mode,score:Number(choice.score)||0});
+   }catch(e){attempted.add(u.uid);}
+  }
+  if(!this.s.enemyCmdUsed&&!this.leader('e')?.pending){
+   try{
+    const choice=this.aiChooseAttack(null,true);
+    if(choice)actions.push({kind:'commander',uid:'commander',targetId:choice.targetId,mode:choice.mode,score:Number(choice.score)||0});
+   }catch(e){}
+  }
+  if(!actions.length)break;
+  actions.sort((a,b)=>b.score-a.score||(a.kind==='unit'?-1:1));
+  const action=actions[0];
+  let result=null;
+  this.aiSafe('全局攻击规划',()=>{result=this.attack('e',action.uid,action.targetId,action.mode);});
+  if(action.kind==='unit')attempted.add(action.uid);
+  if(result!==''&&action.kind==='commander')this.s.enemyCmdUsed=true;
+ }
 };
 })(window.WARPFRONT_45);
 
