@@ -2233,10 +2233,10 @@ proto.attack=function(side,actorId,targetId,mode){
  const counterTotal=ownLosses.reduce((n,x)=>n+x.total,0)+ownCmdLoss.total;
  if(counterTotal>0)detail+='；反击造成'+counterTotal+'点伤害';
  const detailed='战斗详情：'+actorLabel+'以'+mode+'攻击'+actualTargetName+'，'+detail+'。';
- const oldActorName=attacker?CARDS[attacker.card].name:this.leader(side).name;
- const oldLine=attackerSide+oldActorName+(wasIntercepted?'的攻击被先锋护卫'+(actualTargetUnit?CARDS[actualTargetUnit.card].name:actualTargetName)+'拦截':'')+(bypass?'并发动突破':'')+'，以'+mode+'完成攻击。';
- const oldIndex=this.s.logs.indexOf(oldLine);
- if(oldIndex>=0)this.s.logs.splice(oldIndex,1);
+ const oldActorName=attacker?CARDS[attacker.card].name:'指挥官';
+ const oldLine=attackerSide+oldActorName+(wasIntercepted?'的攻击被先锋护卫'+(actualTargetUnit?CARDS[actualTargetUnit.card].name:'')+'拦截':'')+(bypass?'并发动突破':'')+'，以'+mode+'完成攻击。';
+ if(this.s.logs[0]===oldLine)this.s.logs.shift();
+ else {const oldIndex=this.s.logs.indexOf(oldLine);if(oldIndex>=0)this.s.logs.splice(oldIndex,1);}
  this.log(detailed);
  return result;
 };
