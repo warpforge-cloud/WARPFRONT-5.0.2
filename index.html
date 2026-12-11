@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.21 · 卡塔昌后备兵扩编版</title>
+<title>WARPFRONT 5.22 · 卡塔昌步兵与计谋扩展</title>
 <style id="card-detail-styles">
 body.card-detail-open{overflow:hidden}
 .detail-btn{width:100%;margin-top:8px;border-color:#566a78;background:linear-gradient(135deg,#243440,#17232c);color:#dbe6eb}
@@ -77,7 +77,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.21 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.22 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -257,7 +257,7 @@ body{padding-bottom:112px}
 .unit.faction-catachan:before{background:linear-gradient(#b9d48a,#63864d)}
 
 
-/* WARPFRONT 5.21 faction-themed battlefield ornaments. Decorative only. */
+/* WARPFRONT 5.22 faction-themed battlefield ornaments. Decorative only. */
 .battlefield{isolation:isolate;background:radial-gradient(ellipse at 12% 0%,rgba(91,138,160,.14),transparent 40%),radial-gradient(ellipse at 88% 0%,rgba(157,84,99,.12),transparent 40%),linear-gradient(160deg,#111b24,#0c131a 76%)}
 .battlefield[data-player-faction="catachan"],.battlefield[data-enemy-faction="catachan"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(94,135,67,.23),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(65,105,57,.13),transparent 37%),linear-gradient(160deg,#111b20,#0b1517 76%)}
 .battlefield[data-player-faction="emperors"],.battlefield[data-enemy-faction="emperors"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(139,70,153,.2),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(180,139,78,.11),transparent 36%),linear-gradient(160deg,#181321,#0d1119 76%)}
@@ -293,15 +293,15 @@ body{padding-bottom:112px}
 
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.21</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="sound-toggle music-toggle" id="musicToggle" type="button" aria-pressed="false"><span class="sound-dot music-dot"></span><span id="musicLabel">音乐 · 播放</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.22</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="sound-toggle music-toggle" id="musicToggle" type="button" aria-pressed="false"><span class="sound-dot music-dot"></span><span id="musicLabel">音乐 · 播放</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.21 · 新增12张卡塔昌低强度后备单位；原有特色卡与回合规则保留。</div>
+<div class="footer">WARPFRONT 5.22 · 新增7张卡塔昌步兵与5张计谋卡；保留原有特色卡与回合规则。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.21</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.22</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -1059,7 +1059,7 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     const source=this._wfActiveSources && sourceSide ? this._wfActiveSources[sourceSide] : null;
     if (source && source.stunnedThisTurn) return 0; // A stunned defender cannot counterattack.
     let damage=amount;
-    if (mode==='近战' && target.card===26 && !target.damageReductionDisabled && Math.random()<0.5) {
+    if (mode==='近战' && target.card===26 && !target.damageReductionDisabled && !(source && CARDS[source.card]?.ignoreDodge) && Math.random()<0.5) {
       this.log('地狱掠夺者战机闪避了近战攻击。');
       return 0;
     }
@@ -1914,31 +1914,12 @@ Object.assign(CARD_CLASSIFICATION,{
 });
 if(CARDS.length!==50||api.CADIA_CARD_IDS.length!==23||api.EMPEROR_CARD_IDS.length!==14||api.CATACHAN_CARD_IDS.length!==13)throw new Error('Reinforcement card pool validation failed.');
 
-// WARPFRONT 5.21: twelve low-power Catachan reserve units. IDs 50-61 are intentionally plain, usable fillers.
-const catachanFillers = [
-  {name:'丛林后备兵',cost:1,hp:2,m:1,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'卡塔昌步枪手',cost:2,hp:4,m:2,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'丛林机枪副手',cost:2,hp:3,m:1,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'临时侦察员',cost:2,hp:3,m:2,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'前线巡逻兵',cost:3,hp:5,m:2,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'卡塔昌火力组',cost:3,hp:4,m:3,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'丛林通信兵',cost:3,hp:5,m:2,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'后备突击兵',cost:4,hp:6,m:3,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'简易迫击炮组',cost:4,hp:5,m:2,r:3,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'丛林防卫兵',cost:4,hp:7,m:3,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'卡塔昌支援枪手',cost:5,hp:8,m:3,r:3,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
-  {name:'老练巡林兵',cost:5,hp:7,m:3,r:4,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]}
-];
-const catachanFillerStart=CARDS.length;
-CARDS.push(...catachanFillers);
-api.CATACHAN_CARD_IDS.push(...catachanFillers.map((_,i)=>catachanFillerStart+i));
-catachanFillers.forEach((_,i)=>{CARD_CLASSIFICATION[catachanFillerStart+i]={type:'infantry',role:['support','ranged','support','recon','assault','ranged','support','assault','artillery','defense','heavyRanged','recon'][i]};});
-if(CARDS.length!==62||api.CATACHAN_CARD_IDS.length!==25)throw new Error('Catachan filler card pool validation failed.');
+
 
 const prevSpawn=proto.spawn;
 proto.spawn=function(side,id,token=false){
  const u=prevSpawn.call(this,side,id,token);
- if(u&&id>=44){u.catachan=id>=50;u.flank=!!CARDS[id].flank;u.blastPending=false;u.blastActive=false;u.skillUsesByIndex=u.skillUsesByIndex||{};u.hpMax=CARDS[id].hp;}
+ if(u&&id>=44){u.catachan=CARDS[id]?.faction==='catachan';u.flank=!!CARDS[id].flank;u.blastPending=false;u.blastActive=false;u.skillUsesByIndex=u.skillUsesByIndex||{};u.hpMax=CARDS[id].hp;}
  return u;
 };
 const prevCanBypass=proto.canBypass;
@@ -2196,7 +2177,7 @@ api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
  };
  if(pf==='cadia')mergeDeck('p');
  if(ef==='cadia')mergeDeck('e');
- s.pendingTacticIndex=null;
+ s.pendingTacticIndex=null;s.pendingTacticTargets=[];
  return s;
 };
 
@@ -2379,6 +2360,329 @@ proto.aiDeployPhase=function(){
 };
 })(window.WARPFRONT_45);
 
+
+(function installCatachanTwelveCards(api){
+'use strict';
+if(!api||api.__catachanTwelveCards)throw new Error('Catachan twelve-card module duplicate or API unavailable.');
+api.__catachanTwelveCards=true;
+const CARDS=api.CARDS,proto=api.WarpfrontGame.prototype;
+if(CARDS.length!==59||api.CATACHAN_CARD_IDS.length!==13)throw new Error('Catachan card baseline mismatch before twelve-card integration.');
+
+const additions=[
+{name:'丛林潜行兵',cost:1,hp:2,m:1,r:1,inf:true,faction:'catachan',passive:'部署时获得隐身，直至首次攻击或本回合结束。',skill:'丛林识破：指定一名敌方单位，使其隐身失效一回合。',sc:0,skills:[{name:'丛林识破',cost:0,target:'enemy',desc:'指定一名处于隐身状态的敌方单位，解除其隐身。'}]},
+{name:'卡塔昌老兵',cost:2,hp:4,m:2,r:1,inf:true,faction:'catachan',passive:'部署回合首次攻击时，若使用近战，该次攻击近战+1。',skill:'刺刀强化：本回合近战攻击+1。',sc:0,skills:[{name:'刺刀强化',cost:1,target:'none',desc:'本回合近战攻击+1。'}]},
+{name:'丛林机枪手',cost:2,hp:3,m:1,r:2,inf:true,faction:'catachan',passive:'相邻友方步兵远程攻击+1。',skill:'架设火力：本回合自身远程攻击+1。',sc:0,skills:[{name:'架设火力',cost:1,target:'none',desc:'本回合自身远程攻击+1。'}]},
+{name:'丛林爆破手',cost:3,hp:4,m:2,r:2,inf:true,faction:'catachan',passive:'阵亡时对随机敌方单位造成1点技能伤害。',skill:'定点爆破：指定敌方单位，造成2点技能伤害。',sc:0,skills:[{name:'定点爆破',cost:1,target:'enemy',desc:'指定一名敌方单位，造成2点技能伤害。'}]},
+{name:'丛林喷火兵',cost:4,hp:5,m:2,r:2,inf:true,faction:'catachan',ignoreDodge:true,passive:'攻击时无视闪避，但不无视护甲。',skill:'火焰喷射：指定敌方单位受到2点技能伤害，另一名随机敌方单位受到1点技能伤害。',sc:0,skills:[{name:'火焰喷射',cost:1,target:'enemy',desc:'指定一名敌方单位造成2点技能伤害；另一名随机敌方单位受到1点技能伤害。'}]},
+{name:'丛林医疗兵',cost:4,hp:5,m:1,r:1,inf:true,faction:'catachan',passive:'每回合首次有友方步兵受到伤害后，恢复1点生命。',skill:'战场急救：指定一名友方单位，恢复2点生命。',sc:0,skills:[{name:'战场急救',cost:1,target:'ally',desc:'指定一名友方单位，恢复2点生命。'}]},
+{name:'丛林战斗教官',cost:5,hp:7,m:3,r:2,inf:true,faction:'catachan',passive:'友方步兵每回合首次解除隐身并攻击时，该次攻击获得+1攻击力。',skill:'无主动技能。',sc:0,skills:[]},
+
+{name:'丛林侦察',cost:1,hp:'—',m:'—',r:'—',kind:'tactic',faction:'catachan',effect:'catachanScout',effectName:'情报侦察',effectText:'查看敌方一张随机手牌；若己方场上有侦察单位，额外抽取1张牌。',passive:'计谋卡；结算后弃牌。',skill:'情报侦察',sc:0,skills:[{name:'情报侦察',cost:1,target:'none',desc:'查看敌方一张随机手牌；若己方场上有侦察单位，额外抽取1张牌。'}]},
+{name:'临时掩体',cost:2,hp:'—',m:'—',r:'—',kind:'tactic',faction:'catachan',target:'allyInf',effect:'temporaryCover',effectName:'临时掩体',effectText:'指定一名友方步兵，获得2点临时护甲，持续至下一个敌方回合结束。',passive:'计谋卡；结算后弃牌。',skill:'临时掩体',sc:0,skills:[{name:'临时掩体',cost:2,target:'allyInf',desc:'指定一名友方步兵，获得2点临时护甲，持续至下一个敌方回合结束。'}]},
+{name:'丛林信号',cost:3,hp:'—',m:'—',r:'—',kind:'tactic',faction:'catachan',effect:'jungleSignal',effectName:'丛林信号',effectText:'所有友方步兵本回合远程攻击+1。',passive:'计谋卡；结算后弃牌。',skill:'丛林信号',sc:0,skills:[{name:'丛林信号',cost:3,target:'none',desc:'所有友方步兵本回合远程攻击+1。'}]},
+{name:'迂回行军',cost:4,hp:'—',m:'—',r:'—',kind:'tactic',faction:'catachan',target:'allyInfPair',effect:'flankingMarch',effectName:'迂回行军',effectText:'选择两名友方步兵，本回合近战攻击+1。',passive:'计谋卡；结算后弃牌。',skill:'迂回行军',sc:0,skills:[{name:'迂回行军',cost:4,target:'allyInfPair',desc:'选择两名友方步兵，本回合近战攻击+1。'}]},
+{name:'前线重新集结',cost:5,hp:'—',m:'—',r:'—',kind:'tactic',faction:'catachan',effect:'frontlineRegroup',effectName:'前线重新集结',effectText:'所有友方步兵恢复1点生命；不能复活阵亡单位。',passive:'计谋卡；结算后弃牌。',skill:'前线重新集结',sc:0,skills:[{name:'前线重新集结',cost:5,target:'none',desc:'所有友方步兵恢复1点生命；不能复活阵亡单位。'}]}
+];
+const firstId=CARDS.length;
+CARDS.push(...additions);
+const newIds=additions.map((_,i)=>firstId+i);
+api.CATACHAN_CARD_IDS.push(...newIds);
+Object.assign(CARD_TYPE_LABELS,{tactic:'计谋'});
+Object.assign(CARD_CLASSIFICATION,{
+ 59:{type:'infantry',role:'recon'},
+ 60:{type:'infantry',role:'assault'},
+ 61:{type:'infantry',role:'ranged'},
+ 62:{type:'infantry',role:'demolition'},
+ 63:{type:'infantry',role:'areaFire'},
+ 64:{type:'infantry',role:'medical'},
+ 65:{type:'infantry',role:'command'},
+ 66:{type:'tactic',role:'recon'},
+ 67:{type:'tactic',role:'defense'},
+ 68:{type:'tactic',role:'support'},
+ 69:{type:'tactic',role:'assault'},
+ 70:{type:'tactic',role:'command'}
+});
+if(CARDS.length!==71||api.CATACHAN_CARD_IDS.length!==25)throw new Error('Catachan 12-card integration validation failed.');
+
+const previousSpawn=proto.spawn;
+proto.spawn=function(side,id,token=false){
+ const u=previousSpawn.call(this,side,id,token);
+ if(u&&id>=59&&id<=65){
+  u.catachan=true;
+  u.hpMax=CARDS[id].hp;
+  u.skillUsesByIndex=u.skillUsesByIndex||{};
+  if(id===59)this.grantCatachanStealth(side,u);
+  if(id===60){u.deployedTurn=this.s.turn;u.veteranFirstAttackAvailable=true;}
+  if(id===64)u.medicPassiveUsed=false;
+  if(id===65)u.instructorPassiveUsed=false;
+ }
+ return u;
+};
+
+const previousUseSkill=proto.useSkill;
+proto.useSkill=function(side,uid,targetId=null,skillIndex=0){
+ const u=this.find(side,uid);
+ if(!u||u.card<59||u.card>65)return previousUseSkill.call(this,side,uid,targetId,skillIndex);
+ const skills=this.skillList(u)||[],skill=skills[skillIndex];
+ if(!skill||!this.canSkill(side,u,skillIndex,targetId))return false;
+ const enemy=side==='p'?'e':'p';
+ let target=null,ok=true;
+ if(skill.target==='enemy')target=targetId===null?null:this.find(enemy,targetId);
+ if(skill.target==='ally'||skill.target==='allyInf')target=targetId===null?null:this.find(side,targetId);
+ if((skill.target==='enemy'||skill.target==='ally'||skill.target==='allyInf')&&!target)return false;
+ if(u.card===59){
+  if(!target||!target.hidden)ok=false;
+  else{target.hidden=false;this.log(CARDS[target.card].name+'的隐身被丛林潜行兵侦察解除。');}
+ }else if(u.card===60){
+  u.tempM=(u.tempM||0)+1;
+ }else if(u.card===61){
+  u.tempR=(u.tempR||0)+1;
+ }else if(u.card===62){
+  if(!target)ok=false;
+  else this.damageUnit(enemy,target.uid,2,'技能',side);
+ }else if(u.card===63){
+  if(!target)ok=false;
+  else{
+   this.damageUnit(enemy,target.uid,2,'技能',side);
+   const other=this.units(enemy).filter(x=>x.uid!==target.uid);
+   if(other.length){const v=other[Math.floor(Math.random()*other.length)];this.damageUnit(enemy,v.uid,1,'技能',side);}
+  }
+ }else if(u.card===64){
+  if(!target)ok=false;
+  else{
+   const maxHp=target.hpMax||CARDS[target.card].hp;
+   if(target.hp>=maxHp)ok=false;
+   else target.hp=Math.min(maxHp,target.hp+2);
+  }
+ }
+ if(ok){
+  u.skillUsesByIndex=u.skillUsesByIndex||{};
+  u.skillUsesByIndex[skillIndex]=(u.skillUsesByIndex[skillIndex]||0)+1;
+  u.skillUses=(u.skillUses||0)+1;
+  const cost=this.skillCost(side,u,skillIndex,targetId);
+  this.s[this.energyKey(side)]-=cost;
+  this.log((side==='p'?'我方':'敌方')+CARDS[u.card].name+'使用主动技能：'+skill.name+'（消耗'+cost+'能量）。');
+ }
+ return ok;
+};
+
+const previousChooseTacticTarget=proto.chooseTacticTarget;
+proto.chooseTacticTarget=function(side,c){
+ const allies=this.units(side);
+ if(c?.effect==='temporaryCover'){
+  const pool=allies.filter(u=>CARDS[u.card]?.inf);
+  return pool.slice().sort((a,b)=>(a.hp/(a.hpMax||CARDS[a.card].hp))-(b.hp/(b.hpMax||CARDS[b.card].hp)))[0]?.uid??null;
+ }
+ if(c?.effect==='flankingMarch'){
+  const pool=allies.filter(u=>CARDS[u.card]?.inf);
+  const chosen=pool.slice().sort((a,b)=>{
+   const av=(a.ready?3:0)+this.unitPower(a,side,'近战')*.7+this.unitPower(a,side,'远程')*.3;
+   const bv=(b.ready?3:0)+this.unitPower(b,side,'近战')*.7+this.unitPower(b,side,'远程')*.3;
+   return bv-av;
+  }).slice(0,2).map(u=>u.uid);
+  return chosen.length===2?chosen:null;
+ }
+ return previousChooseTacticTarget.call(this,side,c);
+};
+
+const previousPlayTactic=proto.playTactic;
+const catachanTacticIds=new Set([66,67,68,69,70]);
+proto.playTactic=function(side,index,targetId=null){
+ const h=this.hand(side),i=Number(index),ci=h[i],c=CARDS[ci];
+ if(!catachanTacticIds.has(ci))return previousPlayTactic.call(this,side,index,targetId);
+ if(!Number.isInteger(i)||i<0||i>=h.length||c?.kind!=='tactic'||this.s[this.energyKey(side)]<c.cost)return false;
+ const enemy=side==='p'?'e':'p';
+ let target=null,targets=[];
+ if(c.effect==='temporaryCover'){
+  target=targetId===null?null:this.find(side,targetId);
+  if(!target||!CARDS[target.card]?.inf)return false;
+ }
+ if(c.effect==='flankingMarch'){
+  targets=Array.isArray(targetId)?targetId:[];
+  if(targets.length!==2||targets[0]===targets[1])return false;
+  targets=targets.map(id=>this.find(side,id));
+  if(targets.some(u=>!u||!CARDS[u.card]?.inf))return false;
+ }
+ if(c.effect==='jungleSignal'&&!this.units(side).some(u=>CARDS[u.card]?.inf))return false;
+ if(c.effect==='flankingMarch'&&!this.units(side).some(u=>CARDS[u.card]?.inf))return false;
+ let drawAfter=false;
+ if(c.effect==='catachanScout'){
+  const enemyHand=this.hand(enemy);
+  if(enemyHand.length){
+   const revealed=enemyHand[Math.floor(Math.random()*enemyHand.length)];
+   this.log('情报侦察：发现敌方手牌「'+(CARDS[revealed]?.name||'未知卡牌')+'」。');
+  }else this.log('情报侦察：敌方当前没有手牌。');
+  const hasScout=this.units(side).some(u=>CARD_CLASSIFICATION[u.card]?.role==='recon');
+  if(hasScout)drawAfter=true;
+ }else if(c.effect==='temporaryCover'){
+  target.armor=(target.armor||0)+2;
+  target.tempArmor=(target.tempArmor||0)+2;
+  target.tempArmorSide=side;
+  target.tempArmorExpireTurn=this.s.turn+1;
+  this.log('临时掩体：'+CARDS[target.card].name+'获得2点临时护甲。');
+ }else if(c.effect==='jungleSignal'){
+  this.units(side).filter(u=>CARDS[u.card]?.inf).forEach(u=>u.tempR=(u.tempR||0)+1);
+ }else if(c.effect==='flankingMarch'){
+  targets.forEach(u=>u.tempM=(u.tempM||0)+1);
+ }else if(c.effect==='frontlineRegroup'){
+  let healed=0;
+  this.units(side).filter(u=>CARDS[u.card]?.inf).forEach(u=>{
+   const maxHp=u.hpMax||CARDS[u.card].hp,before=u.hp;
+   u.hp=Math.min(maxHp,u.hp+1);
+   if(u.hp>before)healed++;
+  });
+  this.log('前线重新集结：'+healed+'名友方步兵恢复1点生命。');
+ }
+ h.splice(i,1);
+ this.s[this.energyKey(side)]-=c.cost;
+ this.discard(side).push(ci);
+ if(drawAfter)this.draw(side);
+ this.log((side==='p'?'我方':'敌方')+'施展卡塔昌计谋：'+c.name+'。');
+ return true;
+};
+
+const previousTacticScore=proto.aiDeployScore;
+proto.aiDeployScore=function(id){
+ const c=CARDS[id];
+ if(!catachanTacticIds.has(id))return previousTacticScore.call(this,id);
+ const allies=this.units('e').filter(u=>CARDS[u.card]?.inf),foes=this.units('p');
+ const injured=allies.filter(u=>u.hp<(u.hpMax||CARDS[u.card].hp));
+ switch(c.effect){
+  case 'catachanScout':return this.hand('p').length?7:5;
+  case 'temporaryCover':return injured.length?8:allies.length?5:0;
+  case 'jungleSignal':return allies.length>=2&&foes.length?7:allies.length&&foes.length?5:0;
+  case 'flankingMarch':return allies.length>=2?7:0;
+  case 'frontlineRegroup':return injured.length>=2?8:injured.length?5:0;
+  default:return 0;
+ }
+};
+
+const previousBeginSide=proto.beginSide;
+proto.beginSide=function(side){
+ const allies=this.units(side);
+ for(const u of allies){
+  if(u.card===64)u.medicPassiveUsed=false;
+  if(u.card===65)u.instructorPassiveUsed=false;
+  if(u.card===60&&this.s.turn>(u.deployedTurn??this.s.turn))u.veteranFirstAttackAvailable=false;
+  if((u.tempArmor||0)>0&&u.tempArmorSide===side&&this.s.turn>=(u.tempArmorExpireTurn||Infinity)){
+   const remaining=Math.min(u.armor||0,u.tempArmor||0);
+   u.armor=Math.max(0,(u.armor||0)-remaining);
+   u.tempArmor=0;u.tempArmorSide=null;u.tempArmorExpireTurn=null;
+  }
+ }
+ return previousBeginSide.call(this,side);
+};
+
+const previousDamageUnit=proto.damageUnit;
+proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options={}){
+ const target=this.find(side,uid),cardId=target?.card;
+ const beforeArmor=target?.armor||0,beforeHp=target?.hp||0;
+ const result=previousDamageUnit.call(this,side,uid,amount,mode,sourceSide,options);
+ const armorLoss=target?Math.max(0,beforeArmor-(target.armor||0)):beforeArmor;
+ const hpLoss=target?Math.max(0,beforeHp-(target.hp||0)):beforeHp;
+ if(target&&(target.tempArmor||0)>0&&armorLoss>0)target.tempArmor=Math.max(0,target.tempArmor-armorLoss);
+ if(target&&(armorLoss+hpLoss)>0&&CARDS[cardId]?.inf){
+  const medic=this.units(side).find(u=>u.card===64&&!u.medicPassiveUsed);
+  if(medic){
+   medic.medicPassiveUsed=true;
+   const live=this.find(side,uid);
+   if(live){
+    const maxHp=live.hpMax||CARDS[live.card].hp;
+    live.hp=Math.min(maxHp,live.hp+1);
+    this.log('丛林医疗兵被动触发：'+CARDS[live.card].name+'恢复1点生命。');
+   }
+  }
+ }
+ if(cardId===62&&!this.find(side,uid)){
+  const enemySide=side==='p'?'e':'p',pool=this.units(enemySide);
+  if(pool.length){
+   const v=pool[Math.floor(Math.random()*pool.length)];
+   this.log('丛林爆破手阵亡触发被动。');
+   this.damageUnit(enemySide,v.uid,1,'技能',side);
+  }
+ }
+ return result;
+};
+
+const previousAttack=proto.attack;
+proto.attack=function(side,actorId,targetId,mode){
+ const actor=actorId==='commander'?null:this.find(side,actorId);
+ const wasHidden=!!(actor&&actor.hidden);
+ const veteran=!!(actor&&actor.card===60&&actor.veteranFirstAttackAvailable&&this.s.turn===actor.deployedTurn);
+ const instructor=!!(actor&&wasHidden&&CARDS[actor.card]?.inf&&this.units(side).find(u=>u.card===65&&!u.instructorPassiveUsed));
+ if(actor&&veteran&&mode==='近战')actor.tempM=(actor.tempM||0)+1;
+ if(actor&&instructor){
+  if(mode==='近战')actor.tempM=(actor.tempM||0)+1;
+  else actor.tempR=(actor.tempR||0)+1;
+ }
+ let result;
+ try{result=previousAttack.call(this,side,actorId,targetId,mode);}
+ finally{
+  if(actor&&veteran&&mode==='近战')actor.tempM=Math.max(0,(actor.tempM||0)-1);
+  if(actor&&instructor){
+   if(mode==='近战')actor.tempM=Math.max(0,(actor.tempM||0)-1);
+   else actor.tempR=Math.max(0,(actor.tempR||0)-1);
+  }
+ }
+ if(result===''&&actor){
+  if(veteran)actor.veteranFirstAttackAvailable=false;
+  if(instructor){instructor.instructorPassiveUsed=true;this.log('丛林战斗教官触发被动：隐身步兵首次攻击获得+1攻击力。');}
+ }
+ return result;
+};
+
+const previousUnitPower=proto.unitPower;
+proto.unitPower=function(u,side,mode){
+ let value=previousUnitPower.call(this,u,side,mode);
+ if(!u||mode!=='远程'||!CARDS[u.card]?.inf)return value;
+ const allies=this.units(side),index=allies.findIndex(x=>x.uid===u.uid);
+ if(index>=0&&allies.some((x,i)=>x.card===61&&Math.abs(i-index)===1))value++;
+ return value;
+};
+
+const previousAIUnitSkillPhase=proto.aiUnitSkillPhase;
+proto.aiUnitSkillPhase=function(){
+ previousAIUnitSkillPhase.call(this);
+ if(this.s.enemyFaction!=='catachan')return;
+ const foes=this.units('p'),allies=this.units('e');
+ for(const uid of allies.filter(u=>u.card>=59&&u.card<=65).map(u=>u.uid)){
+  const u=this.find('e',uid);if(!u||u.stunnedThisTurn||u.silencedThisTurn)continue;
+  try{
+   if(u.card===59){
+    const hidden=foes.filter(v=>v.hidden).sort((a,b)=>this.aiThreatValue(b)-this.aiThreatValue(a))[0];
+    if(hidden&&this.canSkill('e',u,0,hidden.uid))this.useSkill('e',uid,hidden.uid,0);
+   }else if(u.card===60&&u.ready){
+    const plan=this.aiChooseAttack(u,false);
+    if(plan&&plan.mode==='近战'&&this.canSkill('e',u,0))this.useSkill('e',uid,null,0);
+   }else if(u.card===61&&u.ready){
+    const plan=this.aiChooseAttack(u,false);
+    if(plan&&plan.mode==='远程'&&this.canSkill('e',u,0))this.useSkill('e',uid,null,0);
+   }else if(u.card===62){
+    const target=this.aiBestSkillTarget('p',2);
+    if(target&&this.aiDamageValue(target,2,'p','技能').lethal&&this.canSkill('e',u,0,target.uid))this.useSkill('e',uid,target.uid,0);
+   }else if(u.card===63){
+    const target=this.aiBestSkillTarget('p',2);
+    if(target&&(foes.length>=2||target.hp<=2)&&this.canSkill('e',u,0,target.uid))this.useSkill('e',uid,target.uid,0);
+   }else if(u.card===64){
+    const target=allies.filter(v=>v.hp<(v.hpMax||CARDS[v.card].hp)-1)
+     .sort((a,b)=>(a.hp/(a.hpMax||CARDS[a.card].hp))-(b.hp/(b.hpMax||CARDS[b.card].hp)))[0];
+    if(target&&this.canSkill('e',u,0,target.uid))this.useSkill('e',uid,target.uid,0);
+   }
+  }catch(err){this.log('敌方AI卡塔昌扩展步兵技能判断异常，已跳过该单位。');}
+ }
+};
+
+const previousSkillReserve=proto.aiSkillReserve;
+proto.aiSkillReserve=function(){
+ let reserve=previousSkillReserve.call(this);
+ if(this.s.enemyFaction==='catachan'&&this.units('e').some(u=>u.card>=59&&u.card<=64&&this.canSkill('e',u,0))){
+  reserve=Math.max(reserve,1);
+ }
+ return Math.min(this.s.enemyEnergy,reserve);
+};
+})(window.WARPFRONT_45);
+
+
 (()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
 const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS}=window.WARPFRONT_45;
@@ -2448,7 +2752,7 @@ html+=`<div class="leader-actions"><button class="btn" data-act="target" data-id
 }
 return html+'</section>';
 }
-function unitPanel(u,side){const s=state(),c=CARDS[u.card],p=side==='p',used=u.skillUses||0,limit=u.card===16?2:1;
+function unitPanel(u,side){const s=state(),c=CARDS[u.card],p=side==='p',used=u.skillUses||0,limit=u.card===16?2:1,pendingTactic=s.pendingTacticIndex===null?null:CARDS[s.playerHand[s.pendingTacticIndex]],pendingTacticTargets=s.pendingTacticTargets||[];
 const faction=c.faction||'cadia',newFactionUnit=u.card>=20,skills=newFactionUnit?engine.skillList(u):[];
 const hpMax=u.hpMax||c.hp,ratio=Math.max(0,Math.min(100,(u.hp/hpMax)*100));
 let html=`<section class="unit ${p?'player-side':'enemy-side'} faction-${faction}" data-entity="unit" data-side="${side}" data-faction="${faction}" data-unit-id="${u.uid}">
@@ -2478,7 +2782,7 @@ if(p){
   html+=`<button class="btn" style="width:100%;margin-top:6px" data-act="skill" data-id="${u.uid}" ${!skillReady?'disabled':''}>${skillReady?skillLabel+' · '+c.sc+'费':disabledReason}</button>`;
   if(u.card===13)html+='<div class="small muted" style="margin-top:5px">点击后，再选择右侧敌方单位；丛林伏击造成3点技能伤害。</div>';
  }
- if(s.pendingTacticIndex!==null)html+=`<button class="btn primary" style="width:100%;margin-top:6px" data-act="target" data-id="${u.uid}">选择计谋目标</button>`;
+ if(s.pendingTacticIndex!==null&&pendingTactic&&((pendingTactic.target!=='allyInf'&&pendingTactic.target!=='allyInfPair')||c.inf)&&(pendingTactic.effect!=='flankingMarch'||(c.inf&&!pendingTacticTargets.includes(u.uid)))){const tacticTargetLabel=pendingTactic.effect==='flankingMarch'?'选择第'+(pendingTacticTargets.length+1)+'名步兵':'选择计谋目标';html+='<button class="btn primary" style="width:100%;margin-top:6px" data-act="target" data-id="'+u.uid+'">'+tacticTargetLabel+'</button>';}
  const skillActorIndex=s.playerUnits.findIndex(x=>x.uid===s.skillUser),thisUnitIndex=s.playerUnits.findIndex(x=>x.uid===u.uid),adjacentSkillTarget=s.skillTargetMode==='allyAdjacent'&&s.skillUser!==null&&u.uid!==s.skillUser&&skillActorIndex>=0&&thisUnitIndex>=0&&Math.abs(skillActorIndex-thisUnitIndex)===1;
  if(s.skillUser!==null&&(s.skillTargetMode==='ally'||(s.skillTargetMode==='allyInf'&&c.inf)||adjacentSkillTarget))html+=`<button class="btn primary" style="width:100%;margin-top:6px" data-act="skilltarget" data-id="${u.uid}">选择为主动技能目标</button>`;
 }else if(s.skillUser!==null&&s.skillTargetMode==='enemy'){
@@ -2512,7 +2816,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.21</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.22</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">三阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -2639,7 +2943,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。长篇技能说明收纳在详情面板中，战场保持简洁。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.21 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.22 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -2674,7 +2978,7 @@ for(const type of groupOrder){
   html+=`<div class="unit faction-${f}" data-faction="${f}"><div class="row"><b class="unitname">${esc(c.name)}</b><span class="badge">${c.cost} 费</span></div><div class="class-tags">${cardClassificationBadges(ci)}</div><div class="card-stats" style="margin-top:8px">${c.kind==='tactic'?'计谋 · '+esc(c.effectName):'HP '+c.hp+' · 近战 '+c.m+' · 远程 '+c.r}</div>${c.kind==='tactic'?'<div class="small muted">'+esc(c.effectText)+'</div>':''}<button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · ${c.kind==='tactic'?'TACTIC':'UNIT'} DOSSIER</button></div>`;
  }
 }
-html+=`<div class="muted" style="margin-top:10px">牌库 ${s.playerDeck.length} 张 · 弃牌堆 ${s.playerDiscard.length} 张 · 计谋牌 ${tacticCount}/6（手牌 ${tacticHandCount} / 抽牌堆 ${tacticDeckCount} / 弃牌堆 ${tacticDiscardCount}）；计谋抽取权重×2.0，费用上限仍按回合执行。计谋与单位共用同一抽牌堆。</div>`;
+html+=`<div class="muted" style="margin-top:10px">牌库 ${s.playerDeck.length} 张 · 弃牌堆 ${s.playerDiscard.length} 张 · 计谋牌 ${tacticCount}/${theme==='catachan'?5:6}（手牌 ${tacticHandCount} / 抽牌堆 ${tacticDeckCount} / 弃牌堆 ${tacticDiscardCount}）；计谋抽取权重×2.0，费用上限仍按回合执行。计谋与单位共用同一抽牌堆。</div>`;
 return html;
 }
 function configView(){
@@ -2684,7 +2988,7 @@ const eKey=allowed(eFaction,eLeader)?eLeader:(eFaction==='emperors'?'emperors':e
 const opts=(f,current)=>Object.entries(LEADERS).filter(([k])=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v.name}</option>`).join('');
 const label=f=>f==='emperors'?'帝皇之子远征军':f==='catachan'?'卡塔昌丛林突击军':'星界军 · 卡迪亚防线';
 const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS[k].skill)}</div>`;
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.21</span></div><div class="config-grid" style="margin-top:12px">
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.22</span></div><div class="config-grid" style="margin-top:12px">
 <div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
 <div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
 <section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>25张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">新增12张低强度常规单位作为卡池填充，属性略低且没有额外主动技能；原有13张特色卡保持不变。每方最多6个单位，手牌上限9张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
@@ -2956,23 +3260,36 @@ function endTurn(){if(state().turnBusy)return;const before=combatSnapshot();engi
 function click(e){if(activeCardDetail!==null&&e.target.classList&&e.target.classList.contains('card-detail-overlay')){activeCardDetail=null;render();return;}if(e.target.closest('#soundToggle')){soundToggle();return;}if(e.target.closest('#musicToggle')){musicToggle();return;}if(e.target.closest('[data-act]'))primeAudio();const tab=e.target.closest('[data-tab]');if(tab){page=tab.dataset.tab;render();return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,s=state();
  if(a==='deploy'&&CARDS[Number(b.dataset.card)]?.kind==='tactic'){
   const index=Number(b.dataset.index),card=CARDS[Number(b.dataset.card)];
-  if(card.target){s.pendingTacticIndex=index;notice='已选择'+card.name+'，请在我方战场选择一名友方单位。';render();return;}
+  if(card.effect==='flankingMarch'){s.pendingTacticIndex=index;s.pendingTacticTargets=[];notice='已选择迂回行军，请依次选择两名友方步兵。';render();return;}
+  if(card.target){s.pendingTacticIndex=index;s.pendingTacticTargets=[];notice='已选择'+card.name+'，请在我方战场选择目标。';render();return;}
   const before=combatSnapshot(),ok=engine.playTactic('p',index,null);
   notice=ok?'计谋已结算：'+card.name+'。':'计谋无法施展：请检查费用或场上条件。';
-  render();if(ok)requestAnimationFrame(()=>animateCombat(before,{kind:'skill',faction:'cadia'}));return;
+  render();if(ok)requestAnimationFrame(()=>animateCombat(before,{kind:'skill',faction:card.faction||'cadia'}));return;
  }
  if(a==='target'&&s.pendingTacticIndex!==null){
-  const index=s.pendingTacticIndex,target=Number(b.dataset.id),card=CARDS[s.playerHand[index]],before=combatSnapshot();
-  const ok=engine.playTactic('p',index,target);s.pendingTacticIndex=null;
+  const index=s.pendingTacticIndex,target=Number(b.dataset.id),card=CARDS[s.playerHand[index]];
+  if(card.effect==='flankingMarch'){
+   const selectedUnit=engine.find('p',target);
+   if(!selectedUnit||!CARDS[selectedUnit.card]?.inf){notice='迂回行军只能选择友方步兵。';render();return;}
+   if((s.pendingTacticTargets||[]).includes(target)){notice='这名步兵已经选过，请选择另一名。';render();return;}
+   s.pendingTacticTargets=(s.pendingTacticTargets||[]).concat(target);
+   if(s.pendingTacticTargets.length<2){notice='已选择第一名步兵，请再选择一名不同的友方步兵。';render();return;}
+   const before=combatSnapshot(),ok=engine.playTactic('p',index,s.pendingTacticTargets.slice(0,2));
+   s.pendingTacticIndex=null;s.pendingTacticTargets=[];
+   notice=ok?'计谋已结算：'+card.name+'。':'计谋目标无效，请重新选择。';
+   render();if(ok)requestAnimationFrame(()=>animateCombat(before,{kind:'skill',faction:card.faction||'catachan'}));return;
+  }
+  const before=combatSnapshot(),ok=engine.playTactic('p',index,target);
+  s.pendingTacticIndex=null;s.pendingTacticTargets=[];
   notice=ok?'计谋已结算：'+card.name+'。':'计谋目标无效，请重新选择。';
-  render();if(ok)requestAnimationFrame(()=>animateCombat(before,{kind:'skill',faction:'cadia'}));return;
+  render();if(ok)requestAnimationFrame(()=>animateCombat(before,{kind:'skill',faction:card.faction||'cadia'}));return;
  }
 
  if(a==='detail'){const ci=Number(b.dataset.card);if(CARDS[ci]){activeCardDetail=ci;render();}return;}
  if(a==='detail-close'){activeCardDetail=null;render();return;}
  if(a==='reset'){reset();return;}
  if(a==='end'){endTurn();return;}
- if(a==='clear'){s.selectedActor=null;s.selectedTarget=null;s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;s.pendingTacticIndex=null;notice='已清除选择。';render();return;}
+ if(a==='clear'){s.selectedActor=null;s.selectedTarget=null;s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;s.pendingTacticIndex=null;s.pendingTacticTargets=[];notice='已清除选择。';render();return;}
  if(a==='apply'){applyConfiguration();return;}
  if(a==='deploy'){const ci=Number(b.dataset.card),index=Number(b.dataset.index),beforeIds=new Set(s.playerUnits.map(u=>u.uid));const ok=engine.deployCard('p',ci,index);const card=CARDS[ci];notice=ok?'部署成功：'+card.name+'已进入我方战场，本回合待命。':(s.energy<(card?.cost??Infinity)?'部署失败：能量不足，需要'+card.cost+'点能量。':s.playerUnits.length>=6?'部署失败：战场已满，最多部署6个单位。':'部署失败：手牌状态已变化，请重新选择。');const born=s.playerUnits.find(u=>!beforeIds.has(u.uid));render();if(ok&&born)requestAnimationFrame(()=>animateDeploy(born.uid,card.faction||'cadia'));return;}
  if(a==='attack'){s.selectedActor=Number(b.dataset.id);s.selectedMode=b.dataset.mode;s.selectedTarget=null;notice='已选择攻击者，请选择右侧敌方目标。';render();return;}
