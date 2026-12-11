@@ -14,6 +14,17 @@ body.card-detail-open{overflow:hidden}
 .card-detail-close{position:absolute;z-index:5;right:12px;top:12px;width:38px;height:38px;border:1px solid #ffffff35;border-radius:12px;background:rgba(7,13,18,.78);color:#f3f6f7;font-size:22px;line-height:1;cursor:pointer}
 .card-artwork{position:relative;height:clamp(170px,25vh,240px);overflow:hidden;border-radius:18px 18px 0 0;border-bottom:1px solid #ffffff17;background:#13202a}
 .card-artwork svg{display:block;width:100%;height:100%}
+.card-artwork.photo-art{background:radial-gradient(ellipse at 77% 25%,rgba(145,169,157,.16),transparent 48%),linear-gradient(145deg,#1b2932,#0d151d 72%)}
+.card-art-photo{position:absolute;left:0;top:0;height:100%;aspect-ratio:6/7;background-image:url("assets/characters.webp");background-repeat:no-repeat;background-size:300% 200%;background-color:#e7eae6;border-right:1px solid #ffffff2a}
+.card-art-photo.photo-commissar{background-position:0% 0%}
+.card-art-photo.photo-command{background-position:50% 0%}
+.card-art-photo.photo-fabius{background-position:100% 0%}
+.card-artwork.photo-art:after{inset:0;background:linear-gradient(90deg,transparent 25%,rgba(8,14,19,.05) 34%,rgba(8,14,19,.88) 49%,#0b141b 62%,#0b141b 100%)}
+.card-artwork.photo-art .card-artwork-caption{left:37%;right:16px;bottom:16px}
+.leader-crest.leader-photo{width:68px;height:68px;background-image:url("assets/characters.webp");background-repeat:no-repeat;background-size:300% 200%;background-color:#e7eae6}
+.leader-crest.leader-photo.photo-marbo{background-position:0% 100%}
+.leader-crest.leader-photo.photo-straken{background-position:50% 100%}
+.leader-crest.leader-photo:after{content:none!important}
 .card-artwork:after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(8,14,19,.88));pointer-events:none}
 .card-artwork-caption{position:absolute;z-index:2;left:18px;right:58px;bottom:15px}
 .card-artwork-caption small{display:block;color:#d2dfe0a8;font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
@@ -1671,8 +1682,11 @@ function cardClassificationBadges(ci){
   return '<span class="badge class-chip">'+(CARD_TYPE_LABELS[meta.type]||'单位')+'</span><span class="badge class-chip">'+(CARD_ROLE_LABELS[meta.role]||'通用')+'</span>';
 }
 
+const DETAIL_PHOTO_MAP={4:'commissar',6:'command',29:'fabius'};
 function cardArtwork(ci){
  const c=CARDS[ci],meta=CARD_CLASSIFICATION[ci]||{type:'infantry',role:'support'};
+ const portrait=DETAIL_PHOTO_MAP[ci];
+ if(portrait)return '<div class="card-art-photo photo-'+portrait+'" role="img" aria-label="'+esc(c.name)+'肖像"></div>';
  const f=c.faction||'cadia',palette=f==='catachan'?['#9bbf73','#27452f','#d5e4a8']:f==='emperors'?['#c18bcf','#41294e','#f0d59b']:['#b9c69b','#2b3c3c','#e0d1a1'];
  const id='art-'+ci,seed=ci*17+31,rot=seed%28-14;
  let crest='';
@@ -1697,7 +1711,7 @@ function cardDetailModal(ci){
  const passiveText=(c.passive&&c.passive!=='无。'&&c.passive!=='无')?esc(c.passive):'无额外被动效果。';
  const passiveMarkup=passiveText+(extraPassive.length?'<div class="card-detail-skill">'+extraPassive.map(x=>'<p><b>'+esc(x.name)+'：</b>'+esc(x.desc||'触发型被动效果。')+'</p>').join('')+'</div>':'');
  const factionLabel=faction==='catachan'?'卡塔昌丛林突击军':faction==='emperors'?'帝皇之子':'星界军';
- return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>PASSIVE · 被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>ACTIVE · 主动技能与费用</h3>'+skillMarkup+'</section><div class="card-detail-note">原创阵营 / 兵种矢量插画 · 卡牌效果读取当前游戏数据</div></div></section></div>';
+ return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork'+(DETAIL_PHOTO_MAP[ci]?' photo-art':'')+'">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>PASSIVE · 被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>ACTIVE · 主动技能与费用</h3>'+skillMarkup+'</section><div class="card-detail-note">'+(DETAIL_PHOTO_MAP[ci]?'根据提供素材裁切的角色肖像 · 卡牌效果读取当前游戏数据':'原创阵营 / 兵种矢量插画 · 卡牌效果读取当前游戏数据')+'</div></div></section></div>';
 }
 
 function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/10</div></div>`;}
@@ -1705,10 +1719,11 @@ function setPage(p){page=p;document.querySelectorAll('[data-tab]').forEach(b=>b.
 function leaderPanel(side){
 const s=state(),l=engine.leader(side),p=side==='p',faction=p?s.playerFaction:s.enemyFaction,hp=s[engine.hpKey(side)],armor=s[engine.armorKey(side)],maxHp=s[p?'playerMaxHP':'enemyMaxHP']||45,commander=p?s.playerCommander:s.enemyCommander,theme=faction==='emperors'?'emperors':faction==='catachan'?'catachan':'cadia';
 const ratio=Math.max(0,Math.min(100,(hp/maxHp)*100));
+const leaderPortrait=commander==='marbo'?'photo-marbo':commander==='straken'?'photo-straken':'';
 const title=theme==='emperors'?'帝皇之子 · 混沌远征军':theme==='catachan'?'卡塔昌丛林突击军 · CATACHAN':'星界军 · 卡迪亚战区';
 const rank=theme==='emperors'?'PRIMARCH / COMMANDER':theme==='catachan'?'JUNGLE COMMAND / CATACHAN':'HIGH COMMAND / REGIMENTAL';
 let html=`<section class="leader-card ${p?'player-side':'enemy-side'} faction-${theme}" data-entity="commander" data-side="${side}" data-faction="${theme}" data-commander="${esc(commander)}">
-<div class="leader-head"><div><div class="leader-kicker">${title}</div><div class="leader-name">${esc(l.name)}</div><div class="leader-rank">${rank} · ${p?'FRIENDLY':'HOSTILE'} COMMAND</div></div><div class="leader-crest" aria-hidden="true"></div></div>
+<div class="leader-head"><div><div class="leader-kicker">${title}</div><div class="leader-name">${esc(l.name)}</div><div class="leader-rank">${rank} · ${p?'FRIENDLY':'HOSTILE'} COMMAND</div></div><div class="leader-crest${leaderPortrait?' leader-photo '+leaderPortrait:''}" aria-hidden="true"></div></div>
 <div class="leader-body"><div class="leader-vitals"><span class="leader-hp ${p?'green':'red'}">${hp}<small style="font-size:11px;color:#8fa0ab;font-weight:700"> / ${maxHp} HP</small></span><span class="badge ${p?'good':'warn'}">${armor} 护甲</span></div><div class="hp-track"><div class="hp-fill" style="width:${ratio}%;${p?'':'background:linear-gradient(90deg,#a94f50,#e28f80)'}"></div></div>
 <div class="leader-metrics"><div class="leader-metric"><span>ARMOR</span><b>${armor}</b></div><div class="leader-metric"><span>MELEE</span><b>${engine.leaderPower(side,'近战')}</b></div><div class="leader-metric"><span>RANGED</span><b>${l.r}</b></div></div>
 <div class="leader-lore"><b>Passive doctrine / 被动</b>${esc(l.passive)}</div><div class="leader-lore"><b>Signature command / 主动技能</b>${esc(l.skill)} · ${l.cost} 能量</div></div>`;
@@ -2016,11 +2031,78 @@ function installCatachanImageFallback(){
  });
 }
 function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
-const soundState={enabled:true,ctx:null,noise:null,pending:null};
-function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight);}}).catch(()=>{});}
+const soundState={enabled:true,ctx:null,noise:null,pending:null,ambient:null};
+function primeAudio(){
+ if(!soundState.enabled)return;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(!soundState.ctx){
+  soundState.ctx=new AC();
+  const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);
+  soundState.noise=n;
+ }
+ const c=soundState.ctx;
+ if(c.state==='suspended')c.resume().then(()=>{
+  if(soundState.enabled&&soundState.pending&&c.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight);}
+  startBattleAmbience();
+ }).catch(()=>{});
+ else startBattleAmbience();
+}
 function toneFx(freq,end,duration,type,volume,delay=0){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running')return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);}
 function noiseFx(volume,duration,filter=1400){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running'||!soundState.noise)return;const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=soundState.noise;f.type='lowpass';f.frequency.value=filter;g.gain.setValueAtTime(volume,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);src.connect(f);f.connect(g);g.connect(c.destination);src.start();src.stop(c.currentTime+duration+.01);}
-function playCombatSound(kind,faction='cadia',weight=1){primeAudio();const c=soundState.ctx;if(!c||!soundState.enabled)return;if(c.state!=='running'){soundState.pending={kind,faction,weight};return;}const emperor=faction==='emperors';if(kind==='melee'){if(emperor){toneFx(640,145,.22,'sawtooth',.055,.02);toneFx(410,95,.19,'triangle',.075,.06);toneFx(125,58,.12,'sine',.10,.02);noiseFx(.045,.11,2100);}else{toneFx(190,54,.18,'sawtooth',.10);toneFx(92,48,.16,'triangle',.10,.035);noiseFx(.07,.13,850);}}else if(kind==='ranged'){if(emperor){toneFx(1180,260,.21,'sine',.065);toneFx(760,185,.2,'triangle',.06,.035);toneFx(360,780,.24,'sawtooth',.035,.08);noiseFx(.035,.10,3200);}else{toneFx(145,58,.13,'square',.10);toneFx(78,42,.19,'sawtooth',.08,.035);toneFx(420,155,.1,'triangle',.04,.015);noiseFx(.085,.16,1100);}}else if(kind==='deploy'){if(emperor){toneFx(360,720,.28,'sine',.065);toneFx(540,1080,.32,'sine',.05,.10);toneFx(810,1220,.28,'triangle',.032,.19);}else{toneFx(170,260,.13,'triangle',.08);toneFx(390,490,.20,'sine',.055,.08);}}else if(kind==='skill'){toneFx(emperor?880:420,emperor?210:180,.28,'sawtooth',.05);toneFx(220,62,.22,'triangle',.075,.08);}}
+function startBattleAmbience(){
+ const c=soundState.ctx;
+ if(!c||!soundState.enabled||c.state!=='running'||soundState.ambient)return;
+ const length=Math.floor(c.sampleRate*6),buffer=c.createBuffer(1,length,c.sampleRate),data=buffer.getChannelData(0);
+ let drift=0;
+ for(let i=0;i<length;i++){const raw=Math.random()*2-1;drift=drift*.94+raw*.06;data[i]=drift*(.78+.22*Math.sin(2*Math.PI*i/length));}
+ const src=c.createBufferSource();src.buffer=buffer;src.loop=true;
+ const low=c.createBiquadFilter();low.type='lowpass';low.frequency.value=520;
+ const high=c.createBiquadFilter();high.type='highpass';high.frequency.value=55;
+ const gain=c.createGain();gain.gain.setValueAtTime(.0001,c.currentTime);gain.gain.exponentialRampToValueAtTime(.014,c.currentTime+1.2);
+ src.connect(low);low.connect(high);high.connect(gain);gain.connect(c.destination);src.start();
+ const hum=c.createOscillator();hum.type='sine';hum.frequency.value=47;
+ const humGain=c.createGain();humGain.gain.setValueAtTime(.0001,c.currentTime);humGain.gain.exponentialRampToValueAtTime(.004,c.currentTime+1.4);
+ hum.connect(humGain);humGain.connect(c.destination);hum.start();
+ soundState.ambient={src,gain,hum,humGain};
+}
+function stopBattleAmbience(){
+ const a=soundState.ambient;if(!a)return;
+ const c=soundState.ctx,t=c?c.currentTime:0;
+ try{a.gain.gain.setTargetAtTime(.0001,t,.04);a.humGain.gain.setTargetAtTime(.0001,t,.04);a.src.stop(t+.22);a.hum.stop(t+.22);}catch(e){}
+ soundState.ambient=null;
+}
+function playCombatSound(kind,faction='cadia',weight=1){
+ primeAudio();const c=soundState.ctx;if(!c||!soundState.enabled)return;
+ if(c.state!=='running'){soundState.pending={kind,faction,weight};return;}
+ const emperor=faction==='emperors',power=Math.max(.85,Math.min(1.2,.9+Number(weight||1)*.04));
+ if(kind==='melee'){
+  if(emperor){
+   toneFx(205,105,.30,'sawtooth',.045*power,.01);
+   toneFx(130,72,.22,'triangle',.07*power,.045);
+   toneFx(72,48,.24,'sine',.07*power,.025);
+   noiseFx(.04*power,.16,1500);
+  }else{
+   toneFx(390,142,.09,'triangle',.07*power);
+   toneFx(182,63,.20,'sine',.10*power,.02);
+   noiseFx(.13*power,.11,5200);
+   noiseFx(.08*power,.18,1600);
+   toneFx(880,420,.04,'triangle',.018*power,.02);
+   toneFx(620,300,.055,'triangle',.018*power,.075);
+  }
+ }else if(kind==='ranged'){
+  toneFx(125,42,.20,'sine',.15*power);
+  toneFx(68,36,.24,'triangle',.12*power,.02);
+  toneFx(220,96,.055,'triangle',.05*power,.015);
+  noiseFx(.06*power,.10,520);
+ }else if(kind==='deploy'){
+  if(emperor){toneFx(360,720,.28,'sine',.065);toneFx(540,1080,.32,'sine',.05,.10);toneFx(810,1220,.28,'triangle',.032,.19);}
+  else{toneFx(170,260,.13,'triangle',.08);toneFx(390,490,.20,'sine',.055,.08);}
+ }else if(kind==='skill'){
+  toneFx(emperor?880:420,emperor?210:180,.28,'sawtooth',.05);
+  toneFx(220,62,.22,'triangle',.075,.08);
+ }
+}
 function combatSnapshot(){const s=state();return {playerHP:s.playerHP,enemyHP:s.enemyHP,playerCmdArmor:s.playerCmdArmor,enemyCmdArmor:s.enemyCmdArmor,playerUnits:s.playerUnits.map(u=>({...u})),enemyUnits:s.enemyUnits.map(u=>({...u}))};}
 function makeDamageFloat(el,amount,hpLoss,armorLoss){if(!el||amount<=0)return;const f=document.createElement('span');f.className='float-damage'+(hpLoss===0&&armorLoss>0?' armor':'');f.textContent=hpLoss>0?'−'+hpLoss+' HP'+(armorLoss>0?' / −'+armorLoss+' ARM':''):'−'+armorLoss+' ARM';el.appendChild(f);setTimeout(()=>f.remove(),1100);}
 function animateCombat(before,meta={}){if(!before)return;const after=combatSnapshot(),root=$('view'),events=[];for(const side of ['player','enemy']){const key=side==='player'?'playerUnits':'enemyUnits',oldMap=new Map(before[key].map(u=>[u.uid,u])),nowMap=new Map(after[key].map(u=>[u.uid,u]));for(const [id,old] of oldMap){const now=nowMap.get(id),hpNow=now?now.hp:0,armorNow=now?now.armor:0,hpLoss=Math.max(0,old.hp-hpNow),armorLoss=Math.max(0,old.armor-armorNow),total=hpLoss+armorLoss;if(total>0)events.push({side,id,hpLoss,armorLoss,total,dead:!now,card:old.card});}}
@@ -2031,7 +2113,7 @@ if(meta.actorId!==undefined&&meta.actorId!==null&&meta.actorId!=='commander'){co
 const actorCard=(meta.actorSide==='e'?after.enemyUnits:after.playerUnits).find(u=>u.uid===meta.actorId)?.card;const faction=meta.faction||(actorCard>=20?'emperors':'cadia');playCombatSound(meta.kind|| (meta.mode==='远程'?'ranged':'melee'),faction,heaviest.total);
 const toast=root.querySelector('#combatToast');if(toast){toast.textContent=events.map(ev=>(ev.side==='player'?'我方':'敌方')+(ev.commander?'指挥官':'部队')+'受到 '+ev.total+' 点冲击'+(ev.dead?' · 已击破':'')).join('  /  ');toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');}}
 function animateDeploy(uid,faction){const el=$('view').querySelector(`[data-entity="unit"][data-unit-id="${uid}"]`);if(el){el.animate([{opacity:0,transform:'translateY(18px) scale(.96)',filter:'brightness(1.8)'},{opacity:1,transform:'translateY(0) scale(1)',filter:'brightness(1)'}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)'});}playCombatSound('deploy',faction);}
-function soundToggle(){const b=$('soundToggle'),label=$('soundLabel');if(soundState.enabled&&(!soundState.ctx||soundState.ctx.state!=='running')){primeAudio();if(label)label.textContent='音效 · 已解锁';return;}soundState.enabled=!soundState.enabled;if(b)b.setAttribute('aria-pressed',String(soundState.enabled));if(label)label.textContent='音效 · '+(soundState.enabled?'开启':'静音');if(soundState.enabled){primeAudio();toneFx(520,760,.12,'sine',.045);}}
+function soundToggle(){const b=$('soundToggle'),label=$('soundLabel');if(soundState.enabled&&(!soundState.ctx||soundState.ctx.state!=='running')){primeAudio();if(label)label.textContent='音效 · 已解锁';return;}soundState.enabled=!soundState.enabled;if(b)b.setAttribute('aria-pressed',String(soundState.enabled));if(label)label.textContent='音效 · '+(soundState.enabled?'开启':'静音');if(soundState.enabled){primeAudio();toneFx(520,760,.12,'sine',.045);}else stopBattleAmbience();}
 
 function reset(){engine.reset();page='battle';notice='战局已重置。';render();}
 function endTurn(){if(state().turnBusy)return;const before=combatSnapshot();engine.endTurn();notice='敌方行动阶段已完成。';render();requestAnimationFrame(()=>animateCombat(before,{actorSide:'e',mode:'远程',faction:eFaction}));}
