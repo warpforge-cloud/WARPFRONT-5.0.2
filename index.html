@@ -2248,7 +2248,7 @@ proto.useSkill=function(side,actorId,targetId=null,skillIndex=0){
  if(!actor)return useSkillForDetailedLog.call(this,side,actorId,targetId,skillIndex);
  const enemy=side==='p'?'e':'p';
  const skill=(this.skillList(actor)||[])[skillIndex]||{};
- const skillName=skill.name||String(CARDS[actor.card]?.skill||'主动技能').split('：')[0];
+ const skillName=String(skill.name||CARDS[actor.card]?.skill||'主动技能').split('：')[0];
  const actorName=CARDS[actor.card]?.name||'未知单位';
  const before={p:this.units('p').map(u=>({...u})),e:this.units('e').map(u=>({...u}))};
  const beforeCmd={p:{hp:this.s.playerHP,armor:this.s.playerCmdArmor},e:{hp:this.s.enemyHP,armor:this.s.enemyCmdArmor}};
