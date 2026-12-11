@@ -2938,10 +2938,14 @@ function click(e){if(activeCardDetail!==null&&e.target.classList&&e.target.class
   const before=combatSnapshot(),target=Number(b.dataset.id),id=s.skillUser,idx=s.skillIndex||0,actor=engine.find('p',id);
   let ok=false,reason='';
   if(!actor)reason='技能来源已不存在，请重新选择单位。';
-  else if(s.skillTargetMode==='enemy'&&!engine.find('e',target))reason='目标已不存在，请重新选择敌方单位。';
+  else if(actor.card>=20){
+   // Extended factions use per-skill indices and dynamic costs; let the engine validate those rules.
+   if(!engine.canSkill('p',actor,idx,target))reason='技能暂不可用：请检查动态费用、技能次数、冷却或目标条件。';
+   else ok=engine.useSkill('p',id,target,idx);
+  }else if(s.skillTargetMode==='enemy'&&!engine.find('e',target))reason='目标已不存在，请重新选择敌方单位。';
   else if(s.skillTargetMode==='ally'&&!engine.find('p',target))reason='友方目标已不存在，请重新选择。';
   else if(s.energy<CARDS[actor.card].sc)reason='能量不足：需要'+CARDS[actor.card].sc+'点，当前只有'+s.energy+'点。';
-  else if((actor.skillUses||0)>=(actor.card===16?2:1))reason='该单位本回合已用完主动技能次数。';
+  else if((actor.skillUses||0)>=engine.skillLimit(actor))reason='该单位本回合已用完主动技能次数。';
   else ok=engine.useSkill('p',id,target,idx);
   if(ok){s.skillUser=null;s.skillTargetMode=null;s.skillIndex=0;notice='技能结算完成：'+CARDS[actor.card].skill;render();requestAnimationFrame(()=>animateCombat(before,{actorSide:'p',actorId:id,kind:'skill',faction:actor?.card>=20?'emperors':'cadia'}));}
   else {notice=reason||'技能未生效，请确认目标和费用后重试。';render();}
