@@ -1518,7 +1518,7 @@ proto.aiCatachanSkillPhase=function(){
     case 31:
      target=foes.find(x=>x.hidden)||activeGuards[0]||null;go=!!target;targetId=target?target.uid:null;break;
     case 32:
-     go=!!u.ready&&visible.length>0;break;
+     go=!!u.ready;break;
     case 33:{
      const guardKill=activeGuards.some(x=>(x.hp+x.armor)<=2&&this.aiThreatValue(x)>=7);
      go=activeGuards.length>=2||guardKill||(!activeGuards.length&&visible.length>=3);
@@ -1581,12 +1581,14 @@ proto.aiSkillReserve=function(){
  const foes=this.units('p').filter(x=>!x.hidden&&x.card!==36),guards=this.guards('p'),candidates=[];
  for(const u of this.units('e')){
   let value=0,index=0,target=null;
-  if(u.card===34&&foes.length>=2)value=8;
+  if(u.card===32&&u.ready)value=7;
+  else if(u.card===34&&foes.length>=2)value=8;
   else if(u.card===38&&foes.some(x=>x.ready))value=9;
   else if(u.card===39&&foes.some(x=>CARDS[x.card].vehicle))value=10;
   else if(u.card===40&&foes.length>=2)value=8;
   else if(u.card===41&&this.units('e').length<6&&this.units('e').length<=4)value=6;
   else if(u.card===42&&foes.length>=2)value=7;
+  else if(u.card===43&&this.units('e').some(x=>x.uid!==u.uid&&CARDS[x.card].inf&&!x.hidden))value=8;
   else if(u.card===37&&foes.some(x=>this.aiDamageValue(x,this.unitPower(u,'e','近战'),'p','技能').lethal))value=7;
   else if(u.card===33&&(guards.length>=2||foes.length>=3))value=7;
   if(value&&this.canSkill('e',u,index,target))candidates.push({cost:this.skillCost('e',u,index,target),value:value});
@@ -1594,7 +1596,20 @@ proto.aiSkillReserve=function(){
  candidates.sort((a,b)=>b.value/Math.max(1,b.cost)-a.value/Math.max(1,a.cost));
  let extra=0,cap=Math.max(0,Math.min(4,this.s.enemyEnergy)-Math.min(base,this.s.enemyEnergy));
  for(const item of candidates){if(extra+item.cost<=cap)extra+=item.cost;if(extra>=cap)break;}
- return Math.min(this.s.enemyEnergy,base+extra);
+ let counterReserve=0;
+ if(this.s.playerFaction==='catachan'){
+  const hidden=this.units('p').filter(x=>x.hidden);
+  if(hidden.length){
+   const counters=this.units('e').filter(x=>[8,13,14,18,19].includes(x.card)&&this.canSkill('e',x));
+   counters.sort((a,b)=>this.skillCost('e',a)-this.skillCost('e',b));
+   for(const u of counters){
+    const cost=this.skillCost('e',u);
+    if(counterReserve+cost<=Math.min(3,this.s.enemyEnergy-base-extra))counterReserve+=cost;
+    if(counterReserve>=2)break;
+   }
+  }
+ }
+ return Math.min(this.s.enemyEnergy,base+extra+counterReserve);
 };
 const oldAICommand=proto.aiCommanderSkillPhase;
 proto.aiCommanderSkillPhase=function(){
