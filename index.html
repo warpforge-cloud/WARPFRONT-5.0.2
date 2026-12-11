@@ -110,6 +110,49 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
   .cards{grid-template-columns:1fr}
 }
 
+
+/* In-game rule manual navigation and layout */
+body{padding-bottom:112px}
+.bottom-rule-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:9px 14px calc(9px + env(safe-area-inset-bottom));border-top:1px solid rgba(185,157,105,.28);background:linear-gradient(180deg,rgba(10,15,20,.82),rgba(7,11,15,.97));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.bottom-rule-button{width:min(100%,1120px);display:grid;grid-template-columns:40px minmax(0,1fr) 30px;align-items:center;gap:11px;text-align:left;padding:8px 13px;border-color:#806d49;background:linear-gradient(110deg,#202b31,#171d24 64%,#241d29);box-shadow:0 8px 24px #0008,inset 0 1px #ffffff12}
+.bottom-rule-button.btn.primary{border-color:#d2b477;background:linear-gradient(110deg,#4a3b27,#242b30 55%,#35243a);color:#f7e7c6;box-shadow:0 8px 24px #0009,inset 0 1px #ffffff22}
+.rule-book-mark{height:34px;width:34px;display:grid;place-items:center;border:1px solid #ab8d5c;border-radius:9px;color:#e2c68e;background:linear-gradient(145deg,#3b3025,#1e2429);font-family:Georgia,serif;font-size:23px;font-weight:700}
+.rule-book-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rule-book-copy b{font-size:13px;letter-spacing:.14em}
+.rule-book-copy small{font-size:8px;color:#9ba8ad;letter-spacing:.18em}
+.rule-book-arrow{justify-self:end;color:#d9bd87;font-size:18px}
+.rules-page{display:flex;flex-direction:column;gap:13px}
+.rules-hero{position:relative;overflow:hidden;border:1px solid #756344;border-radius:19px;padding:20px 18px;background:radial-gradient(ellipse at 92% 8%,rgba(185,145,84,.22),transparent 42%),radial-gradient(ellipse at 8% 100%,rgba(103,133,147,.12),transparent 44%),linear-gradient(135deg,#263039,#171e25 56%,#211c27);box-shadow:var(--shadow)}
+.rules-hero:after{content:"";position:absolute;right:-12px;top:-22px;width:170px;height:170px;border:1px solid #d7bd8b38;border-radius:50%;box-shadow:0 0 0 12px #d7bd8b09,0 0 0 26px #d7bd8b06;pointer-events:none}
+.rules-hero-kicker{font-size:9px;color:#d5bd8c;letter-spacing:.22em;font-weight:900;text-transform:uppercase}
+.rules-hero h2{position:relative;z-index:1;font-size:24px;line-height:1.2;margin:7px 0 7px;letter-spacing:.045em}
+.rules-hero p{position:relative;z-index:1;max-width:650px;margin:0;color:#b7c1c5;font-size:11px;line-height:1.75}
+.rules-hero-stamps{position:relative;z-index:1;display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.rules-stamp{border:1px solid #8c7756;background:#161e24b8;color:#dfcba2;border-radius:999px;padding:5px 9px;font-size:9px;font-weight:800;letter-spacing:.06em}
+.rules-section{position:relative;overflow:hidden;border:1px solid #30414c;border-radius:15px;padding:15px;background:linear-gradient(150deg,rgba(25,37,47,.97),rgba(12,19,26,.98));box-shadow:0 10px 26px #0003}
+.rules-section:after{content:attr(data-index);position:absolute;right:10px;top:4px;color:rgba(190,169,128,.10);font-size:45px;font-weight:950;line-height:1;letter-spacing:-.06em;pointer-events:none}
+.rules-section h3{position:relative;z-index:1;display:flex;align-items:center;gap:9px;margin:0 0 10px;color:#e4d2aa;font-size:13px;letter-spacing:.08em}
+.rules-section h3 span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #806d4c;border-radius:8px;background:#3a3025;color:#e4c991;font-size:10px}
+.rules-section p,.rules-section li{color:#bdc8ce;font-size:11px;line-height:1.8}
+.rules-section p{margin:6px 0}
+.rules-section ul,.rules-section ol{margin:6px 0 0;padding-left:19px}
+.rules-section li{padding:2px 0}
+.rules-section strong{color:#f0e2c3;font-weight:800}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rules-mini{border:1px solid #354954;border-radius:11px;padding:11px;background:#0d161e}
+.rules-mini .rules-mini-kicker{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#91a3ad;font-weight:900}
+.rules-mini b{display:block;margin-top:5px;color:#e6edf0;font-size:12px}
+.rules-mini p{margin:4px 0 0;color:#aebbc3;font-size:10px;line-height:1.65}
+.rules-callout{border:1px solid #7d6949;border-left:3px solid #c4a66e;border-radius:10px;padding:10px 12px;background:linear-gradient(100deg,#302a20,#171e23);color:#dfd0b0;font-size:10px;line-height:1.7;margin-top:10px}
+.rules-faction{border:1px solid #45594d;border-radius:12px;padding:12px;background:linear-gradient(145deg,#1b2a28,#111a20)}
+.rules-faction.emperors{border-color:#654b70;background:linear-gradient(145deg,#30213a,#17141f)}
+.rules-faction h4{margin:0 0 7px;font-size:12px;letter-spacing:.06em;color:#d4e0c6}
+.rules-faction.emperors h4{color:#e8c6ee}
+.rules-faction p{margin:5px 0;color:#b6c2c5;font-size:10px;line-height:1.7}
+.rules-faction strong{color:#f1e4c5}
+.rules-footnote{color:#82939e;font-size:9px;line-height:1.65;text-align:center;padding:2px 10px 8px}
+@media(max-width:760px){.rules-hero{padding:17px 14px}.rules-hero h2{font-size:21px}.rules-grid{grid-template-columns:1fr}.rules-section{padding:13px}.rules-section:after{font-size:38px}}
+
 </style>
 <main class="app" id="app">
 <header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.0.2</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
@@ -118,6 +161,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
 <div class="footer">WARPFRONT 5.0 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
 </main>
+<nav class="bottom-rule-nav" aria-label="规则入口">
+  <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
+    <span class="rule-book-mark" aria-hidden="true">§</span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.0.2</small></span>
+    <span class="rule-book-arrow" aria-hidden="true">↗</span>
+  </button>
+</nav>
 <script>
 
 /* WARPFRONT 4.5.2 - vanguard protection + UI color build
@@ -1087,6 +1137,131 @@ return `<section class="battlefield" data-player-faction="${s.playerFaction}" da
 <div class="combat-toast" id="combatToast" aria-live="polite"></div></section>
 <section class="engagement-console"><div class="row"><b class="console-title">ENGAGEMENT CONTROL · 攻击控制台</b><span class="pill">能量 ${s.energy}/${s.maxEnergy}</span></div><div class="console-readout"><div class="readout-box"><span>ATTACKER / 攻击者</span><b>${esc(actor)}</b></div><div class="readout-box"><span>TARGET / 目标</span><b>${esc(target)}</b></div></div><div class="status">${s.skillUser!==null?'已选择主动技能，请选择'+(s.skillTargetMode==='enemy'?'右侧敌方目标。':'左侧友方目标。'):notice}</div><div class="twobtn"><button class="btn" data-act="clear">清除选择</button><button class="btn primary" data-act="end" ${s.turnBusy||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.turnBusy?'敌方行动中…':'结束回合 · 敌方行动'}</button></div></section>
 <section class="panel" style="margin-top:12px"><div class="row"><b class="console-title">COMBAT LOG · 战斗记录</b><span class="muted">${s.logs.length} 条 · 滚动查看</span></div><div class="logbox">${s.logs.map((x,i)=>`<div class="logline">${s.logs.length-i}. ${esc(x)}</div>`).join('')}</div></section>${s.playerHP<=0||s.enemyHP<=0?`<section class="panel" style="margin-top:12px"><b>${s.playerHP<=0?'战役失败':'战役胜利'}</b><button class="btn primary" style="width:100%;margin-top:8px" data-act="reset">重新开始战役</button></section>`:''}`;}
+
+function rulesView(){
+return `
+<div class="rules-page">
+  <section class="rules-hero">
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.0.2</div>
+    <h2>战场规则与玩法</h2>
+    <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
+    <div class="rules-hero-stamps"><span class="rules-stamp">双阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
+  </section>
+
+  <section class="rules-section" data-index="01">
+    <h3><span>01</span>胜利目标 · OBJECTIVE</h3>
+    <p>你的目标是将<strong>敌方指挥官的生命值降至 0</strong>。自己的指挥官生命值降至 0 时，战役失败；敌方指挥官生命值降至 0 时，战役胜利。</p>
+    <div class="rules-grid">
+      <div class="rules-mini"><div class="rules-mini-kicker">ASTRA MILITARUM</div><b>星界军 · 45 HP</b><p>选择钢铁统帅、卡迪亚连长或炮兵统帅。</p></div>
+      <div class="rules-mini"><div class="rules-mini-kicker">EMPEROR'S CHILDREN</div><b>帝皇之子 · 35 HP</b><p>由福格瑞姆担任指挥官，使用独立的 11 张单位卡组。</p></div>
+    </div>
+  </section>
+
+  <section class="rules-section" data-index="02">
+    <h3><span>02</span>战役准备 · SETUP</h3>
+    <ul>
+      <li>双方各有一名指挥官、一个牌库、一个弃牌堆、一个手牌区和一条战场单位序列。</li>
+      <li>每方战场最多同时存在 <strong>6 个单位</strong>；手牌上限为 <strong>10 张</strong>。</li>
+      <li>星界军使用 20 张卡牌：初始手牌 10 张，剩余 10 张在牌库。</li>
+      <li>帝皇之子使用 11 张卡牌：初始手牌 10 张，剩余 1 张在牌库。</li>
+      <li>双方第 1 回合开始时拥有 <strong>1 点能量</strong>。</li>
+      <li>己方回合开始时抽 1 张牌；手牌已达 10 张时不会继续抽牌。牌库耗尽后，弃牌堆会回到抽牌堆，再继续抽取。</li>
+    </ul>
+  </section>
+
+  <section class="rules-section" data-index="03">
+    <h3><span>03</span>能量与部署 · DEPLOYMENT</h3>
+    <ul>
+      <li>能量上限随回合数逐步增加：第 1 回合 1 点、第 2 回合 2 点，依此类推，最高 <strong>12 点</strong>。</li>
+      <li>部署卡牌会按卡面费用消耗能量，并将该单位放入战场。</li>
+      <li>战场已满（6 个单位）或能量不足时，不能部署。</li>
+      <li>新部署的单位本回合处于<strong>待命状态</strong>，不能立即攻击；等到下一次己方回合开始才会就绪。</li>
+      <li>卡牌离开手牌完成部署后进入弃牌堆；通过技能生成的衍生单位不需要从手牌支付一张卡。</li>
+    </ul>
+  </section>
+
+  <section class="rules-section" data-index="04">
+    <h3><span>04</span>你的回合 · PLAYER PHASE</h3>
+    <ol>
+      <li><strong>部署：</strong>从手牌选择单位，支付能量，将其部署到我方战场。</li>
+      <li><strong>使用技能：</strong>选择单位或指挥官的主动技能，满足目标、能量和次数条件后发动。</li>
+      <li><strong>发动攻击：</strong>选择我方单位或指挥官，选择近战/远程模式，再选择目标。</li>
+      <li><strong>结束回合：</strong>点击「结束回合 · 敌方行动」，交由敌方 AI 完成行动。</li>
+    </ol>
+    <div class="rules-callout">单位攻击与主动技能分别受各自次数限制。使用主动技能通常不会自动消耗该单位的普通攻击机会；具体限制以该卡技能说明和当前状态为准。</div>
+  </section>
+
+  <section class="rules-section" data-index="05">
+    <h3><span>05</span>攻击、反击与伤害 · COMBAT</h3>
+    <ul>
+      <li>普通单位每个己方回合通常只能攻击 <strong>一次</strong>；攻击后进入已行动状态。指挥官每个己方回合也只能攻击一次。</li>
+      <li>攻击时选择<strong>近战</strong>或<strong>远程</strong>模式。该模式决定攻击者的攻击值，也决定受击方使用哪一项攻击值进行反击。</li>
+      <li>目标受到攻击后会立即以相同模式反击。反击是战斗结算的一部分，即使该次攻击已经击破目标，也仍按规则结算反击。</li>
+      <li><strong>护甲先吸收伤害</strong>，超过护甲的部分才会扣除生命值；生命值降至 0 的单位会被移出战场。</li>
+      <li>卡牌的被动、临时攻击加成、减伤、无视护甲和专属技能，可能改变最终伤害；查看对应卡面的说明。</li>
+    </ul>
+  </section>
+
+  <section class="rules-section" data-index="06">
+    <h3><span>06</span>先锋护卫与突破 · VANGUARD</h3>
+    <ul>
+      <li>只要防守方仍有<strong>先锋护卫</strong>单位，普通攻击若指定敌方指挥官或非先锋护卫单位，会被拦截并转向先锋护卫。</li>
+      <li>直接选择先锋护卫单位作为目标时，可以正常攻击该护卫。</li>
+      <li>拥有<strong>突破</strong>效果的攻击可以越过先锋护卫。</li>
+      <li>「石化蜥蜴自行火炮」的远程攻击也可以越过先锋护卫。</li>
+    </ul>
+    <div class="rules-callout">战术提示：优先处理先锋护卫可以打开攻击指挥官的路线；也可以利用卡牌的突破或指定的穿透机制绕过护卫。</div>
+  </section>
+
+  <section class="rules-section" data-index="07">
+    <h3><span>07</span>主动技能与指挥官技能 · ABILITIES</h3>
+    <ul>
+      <li>发动主动技能需要满足卡面标注的能量费用、目标条件和使用次数；大多数单位每个己方回合每项技能可使用一次。</li>
+      <li>奇美拉装甲运兵车的主动技能每个己方回合可以使用 <strong>两次</strong>。</li>
+      <li>帝皇之子部分单位有多个独立技能；每项技能分别记录使用次数，并可能要求选择敌方单位或友方单位。</li>
+      <li>指挥官主动技能通常每个己方回合可使用一次，需支付对应指挥官的能量费用；具体效果见阵营说明。</li>
+      <li>眩晕、沉默、攻击力降低、冷却、自损和永久成长等状态，按对应卡牌说明持续或结算。</li>
+    </ul>
+  </section>
+
+  <section class="rules-section" data-index="08">
+    <h3><span>08</span>敌方行动 · ENEMY AI</h3>
+    <p>你结束回合后，敌方会自动执行完整行动阶段，顺序为：</p>
+    <ol>
+      <li>恢复敌方本回合能量、刷新单位行动状态并抽牌。</li>
+      <li>根据当前战场与能量部署单位。</li>
+      <li>使用可用的指挥官技能和单位主动技能。</li>
+      <li>敌方单位依次攻击，最后由敌方指挥官行动。</li>
+      <li>敌方行动结束后，进入你的下一回合：回合数增加、能量上限提升、我方单位刷新并抽牌。</li>
+    </ol>
+  </section>
+
+  <section class="rules-section" data-index="09">
+    <h3><span>09</span>阵营与指挥官 · FACTIONS</h3>
+    <div class="rules-faction">
+      <h4>星界军 · ASTRA MILITARUM</h4>
+      <p><strong>钢铁统帅：</strong>黎曼鲁斯坦克部署时额外获得 1 点护甲；主动技能「钢铁壁垒」消耗 2 点能量，使所有友军获得 2 点护甲。</p>
+      <p><strong>卡迪亚连长：</strong>指挥官每回合可攻击一次，并在受到攻击时使用相同模式反击；主动技能「为了卡迪亚」消耗 2 点能量，使所有友军攻击 +1、护甲 +1。</p>
+      <p><strong>炮兵统帅：</strong>重武器小队与狙击手远程攻击 +1；主动技能「覆盖炮击」消耗 3 点能量，对敌方全体造成 1 点技能伤害。</p>
+    </div>
+    <div class="rules-faction emperors" style="margin-top:9px">
+      <h4>帝皇之子 · EMPEROR'S CHILDREN</h4>
+      <p><strong>福格瑞姆：</strong>35 点生命，近战 4、远程 1。每回合首次有友方单位通过技能自损生命时，该单位恢复 1 点生命。主动技能「完美剑术」消耗 2 点能量，随机选择一名友方单位损失 3 点生命，并使福格瑞姆本回合近战攻击 +4。</p>
+      <p><strong>军团机制：</strong>部分音波武器可以无视护甲；部分单位具有突破、眩晕、溅射、近战减伤或闪避能力；献血类技能会以当前生命为代价换取强化。声波骑士泰坦部署后会使其所属方下一个己方回合无法获得能量。</p>
+      <p>帝皇之子的 11 张单位卡各自具有独立技能和特殊限制。目标选择、费用、冷却与生命代价以卡牌区显示的技能文本为准。</p>
+    </div>
+  </section>
+
+  <section class="rules-section" data-index="10">
+    <h3><span>10</span>如何查看卡牌 · CARD REFERENCE</h3>
+    <p>进入上方「卡牌区」，可以查看当前阵营的手牌和完整名册。每张卡牌都会显示部署费用、生命值、近战、远程、被动效果与主动技能。</p>
+    <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。特殊状态也会显示在单位卡上。</p>
+    <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
+  </section>
+  <div class="rules-footnote">WARPFRONT 5.0.2 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+</div>`;
+}
+
 function cardsView(){const s=state(),theme=s.playerFaction==='emperors'?'emperors':'cadia';
 const factionTitle=theme==='emperors'?'帝皇之子 · 黑曜石军械库':'星界军 · 卡迪亚军械库';
 const factionSub=theme==='emperors'?'SONIC LEGION / 效忠福格瑞姆的远征军。紫金纹章、音波武装与近战精英。':'CADIAN ARMORY / 卡迪亚防线标准战术装备。装甲、火力与纪律构成战线。';
@@ -1147,7 +1322,7 @@ function bindApplyButton(){
  // inside an embedded component. Prevent the synthesized click from applying twice.
  button.addEventListener('touchend',onApplyButtonEvent,{passive:false});
 }
-function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():configView();$('notice').textContent=notice;bindApplyButton();}
+function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null};
 function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight);}}).catch(()=>{});}
 function toneFx(freq,end,duration,type,volume,delay=0){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running')return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);}
