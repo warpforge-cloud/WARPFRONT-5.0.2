@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.7 · 完美剑术生命支付修复版</title>
+<title>WARPFRONT 5.8 · 完美剑术生命支付修复版</title>
 </head>
 <body>
 <style>
@@ -19,7 +19,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.7 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.8 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -198,17 +198,51 @@ body{padding-bottom:112px}
 .card.faction-catachan{border-color:#536a42;background:radial-gradient(ellipse at 100% 0%,rgba(150,186,102,.16),transparent 48%),linear-gradient(145deg,#243324,#111a18)}
 .unit.faction-catachan:before{background:linear-gradient(#b9d48a,#63864d)}
 
+
+/* WARPFRONT 5.8 faction-themed battlefield ornaments. Decorative only. */
+.battlefield{isolation:isolate;background:radial-gradient(ellipse at 12% 0%,rgba(91,138,160,.14),transparent 40%),radial-gradient(ellipse at 88% 0%,rgba(157,84,99,.12),transparent 40%),linear-gradient(160deg,#111b24,#0c131a 76%)}
+.battlefield[data-player-faction="catachan"],.battlefield[data-enemy-faction="catachan"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(94,135,67,.23),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(65,105,57,.13),transparent 37%),linear-gradient(160deg,#111b20,#0b1517 76%)}
+.battlefield[data-player-faction="emperors"],.battlefield[data-enemy-faction="emperors"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(139,70,153,.2),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(180,139,78,.11),transparent 36%),linear-gradient(160deg,#181321,#0d1119 76%)}
+.battlefield[data-player-faction="cadia"],.battlefield[data-enemy-faction="cadia"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(149,139,96,.16),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(89,116,131,.12),transparent 36%),linear-gradient(160deg,#111b24,#0c131a 76%)}
+.battle-columns{align-items:start}.side-column{position:relative;min-width:0}
+.battle-faction-ornament{position:relative;z-index:1;isolation:isolate;display:flex;align-items:center;gap:10px;min-height:78px;margin:0 0 8px;padding:7px 10px;border:1px solid rgba(160,181,190,.20);border-radius:13px;overflow:hidden;pointer-events:none;background:linear-gradient(110deg,rgba(24,39,48,.93),rgba(13,22,29,.83));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 20px rgba(0,0,0,.16)}
+.battle-faction-ornament:before,.battle-faction-ornament:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.battle-faction-ornament:before{inset:0;background:linear-gradient(100deg,rgba(255,255,255,.035),transparent 42%,rgba(255,255,255,.012))}
+.ornament-image{position:relative;z-index:1;flex:0 0 66px;width:66px;height:64px;display:grid;place-items:center;overflow:hidden;border-radius:9px}
+.ornament-image img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.ornament-copy{position:relative;z-index:1;display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.ornament-copy b{font-size:clamp(7px,1.1vw,9px);font-weight:950;letter-spacing:.12em;line-height:1.25;color:#dbe5e6;overflow-wrap:anywhere}
+.ornament-copy span{font-size:9px;line-height:1.35;color:#91a3a9}
+.ornament-mark{position:absolute;right:8px;bottom:5px;font-size:6px;letter-spacing:.18em;color:rgba(194,207,202,.4);font-weight:900}
+.battle-faction-ornament[data-faction="catachan"]{border-color:rgba(131,165,91,.34);background:radial-gradient(ellipse at 8% 4%,rgba(109,153,65,.28),transparent 42%),linear-gradient(115deg,rgba(26,48,30,.96),rgba(12,23,20,.91))}
+.battle-faction-ornament[data-faction="catachan"]:before{background:radial-gradient(ellipse at 92% 4%,rgba(112,153,64,.23),transparent 35%),repeating-linear-gradient(128deg,transparent 0 21px,rgba(122,160,81,.07) 22px 24px,transparent 25px 42px)}
+.battle-faction-ornament[data-faction="catachan"]:after{right:-12px;top:-25px;width:105px;height:110px;opacity:.38;background:radial-gradient(ellipse at 50% 50%,rgba(96,137,61,.28) 0 10%,transparent 11%),radial-gradient(ellipse at 18% 35%,rgba(112,153,68,.45) 0 17%,transparent 18%),radial-gradient(ellipse at 76% 20%,rgba(112,153,68,.38) 0 18%,transparent 19%),radial-gradient(ellipse at 72% 75%,rgba(76,125,57,.34) 0 16%,transparent 17%);filter:blur(1px)}
+.ornament-image.beast{border:1px solid rgba(161,193,112,.28);background:radial-gradient(circle,rgba(105,146,70,.36),rgba(12,24,16,.8))}
+.ornament-image.beast img{object-fit:cover;object-position:center;border-radius:8px;filter:saturate(.75) contrast(1.08);opacity:.95}
+.battle-faction-ornament[data-faction="cadia"]{border-color:rgba(170,160,117,.3);background:linear-gradient(110deg,rgba(43,48,43,.96),rgba(17,27,30,.91))}
+.battle-faction-ornament[data-faction="cadia"]:after{right:8px;top:8px;width:70px;height:60px;border:1px solid rgba(187,175,129,.18);transform:skew(-18deg);opacity:.65}
+.ornament-image.aquila{border:1px solid rgba(191,184,149,.23);background:radial-gradient(circle,rgba(185,177,136,.18),rgba(9,15,18,.4))}
+.ornament-image.aquila img{object-fit:contain;mix-blend-mode:screen;filter:grayscale(1) sepia(.34) brightness(1.15);opacity:.9}
+.battle-faction-ornament[data-faction="emperors"]{border-color:rgba(168,109,190,.38);background:radial-gradient(ellipse at 0% 50%,rgba(124,58,151,.3),transparent 62%),linear-gradient(110deg,rgba(39,22,48,.97),rgba(18,16,29,.94))}
+.battle-faction-ornament[data-faction="emperors"]:before{background:radial-gradient(ellipse at 18% 50%,rgba(198,145,77,.19),transparent 45%),linear-gradient(100deg,transparent,rgba(155,101,178,.08))}
+.ornament-image.fulgrim{border:1px solid rgba(200,157,105,.4);background:radial-gradient(circle,rgba(157,96,177,.35),rgba(23,15,29,.92));box-shadow:0 0 18px rgba(155,74,179,.16)}
+.ornament-image.fulgrim img{object-fit:cover;object-position:center 24%;filter:saturate(.86) contrast(1.06);transform:scale(1.08)}
+.battle-faction-ornament[data-faction="emperors"] .ornament-copy b{color:#e5c9ee}
+.battle-faction-ornament[data-faction="emperors"] .ornament-copy span{color:#c5a2ce}
+@media(max-width:760px){.battle-faction-ornament{min-height:67px;padding:6px 7px;gap:7px;margin-bottom:6px;border-radius:10px}.ornament-image{flex-basis:53px;width:53px;height:54px}.ornament-copy{gap:4px}.ornament-copy b{font-size:7px;letter-spacing:.08em}.ornament-copy span{font-size:8px}.ornament-mark{font-size:5px;right:5px}}
+@media(max-width:420px){.battle-faction-ornament{min-height:60px;padding:5px;gap:5px}.ornament-image{flex-basis:43px;width:43px;height:48px}.ornament-copy b{font-size:6px;letter-spacing:.055em}.ornament-copy span{font-size:7px}.ornament-mark{display:none}}
+
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.7</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.8</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.7 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
+<div class="footer">WARPFRONT 5.8 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.7</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.8</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -1422,12 +1456,20 @@ else if(s.skillUser!==null)html+=`<div class="muted">当前技能需要选择我
 else if(u.hidden||u.card===36)html+=`<div class="muted" style="margin-top:7px">${u.hidden?'隐身中，无法普通攻击指定。':'受到丛林掩护，无法普通攻击指定。'}</div>`;
 else html+=`<button class="btn" style="width:100%;margin-top:7px" data-act="target" data-id="${u.uid}">选择攻击目标</button>`;
 return html+'</section>';}
+
+function battlefieldFactionOrnament(faction,side){
+ const common='class="battle-faction-ornament '+(side==='player'?'ornament-friendly':'ornament-hostile')+'" data-faction="'+faction+'" aria-hidden="true"';
+ if(faction==='catachan')return `<div ${common}><div class="ornament-image beast"><img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/08d86c0d-0804-46b1-be51-b3d0952aa878/dg5z7u8-70d572b5-9a8c-4f94-a28c-97d9f63839e4.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMGQxODg5MjI2NDM3M2E1ZjBkNDE1ZWEwZDI2ZTAiLCJvYmoiOlt7InBhdGgiOiIvZi8wOGQ4NmMwZC0wODA0LTQ2YjEtYmU1MS1iM2QwOTUyYWE4NzgvZGc1ejd1OC03MGQ1NzJiNS05YThjLTRmOTQtYTI4Yy05N2Q5ZjYzODM5ZTQucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.Rn0YwjCfvDKzvte0NX8wNCFzjz8qY2KLcRfZ4N6jGvk" loading="lazy" decoding="async" alt=""></div><div class="ornament-copy"><b>DEATHWORLD · CATACHAN</b><span>丛林冠层 / 本土掠食者</span></div><span class="ornament-mark">JUNGLE WARFARE</span></div>`;
+ if(faction==='emperors')return `<div ${common}><div class="ornament-image fulgrim"><img src="https://cdn.promptden.com/images/2c66b411-c843-49f9-a762-02a329b63d0f.webp?class=standard" loading="lazy" decoding="async" alt=""></div><div class="ornament-copy"><b>DAEMON PRIMARCH · FULGRIM</b><span>帝皇之子 / 混沌远征军</span></div><span class="ornament-mark">III · EXCESS</span></div>`;
+ return `<div ${common}><div class="ornament-image aquila"><img src="https://wh40k.lexicanum.com/mediawiki/images/8/82/800px-Aquila1.jpg" loading="lazy" decoding="async" alt=""></div><div class="ornament-copy"><b>ASTRA MILITARUM · CADIA</b><span>星界军 / 卡迪亚防线</span></div><span class="ornament-mark">CADIAN DEFENCE</span></div>`;
+}
+
 function battleView(){const s=state();let left=leaderPanel('p')+`<div class="sectionhead">我方战斗序列 <em>${s.playerUnits.length} / 6 单位</em></div>`+(s.playerUnits.length?s.playerUnits.map(u=>unitPanel(u,'p')).join(''):'<div class="muted">尚未部署部队。</div>');let right=leaderPanel('e')+`<div class="sectionhead">敌方战斗序列 <em>${s.enemyUnits.length} / 6 单位</em></div>`+(s.enemyUnits.length?s.enemyUnits.map(u=>unitPanel(u,'e')).join(''):'<div class="muted">敌方部队已清空。</div>');
 let actor=s.selectedActor===null?'尚未选择':s.selectedActor==='commander'?'我方指挥官':CARDS[engine.find('p',s.selectedActor)?.card??0].name+' · '+s.selectedMode;
 let target=s.selectedTarget===null?'尚未选择':s.selectedTarget==='commander'?'敌方指挥官':CARDS[engine.find('e',s.selectedTarget)?.card??0].name;
 const factionLabel=f=>f==='emperors'?'帝皇之子':f==='catachan'?'卡塔昌丛林突击军':'星界军';
 return `<section class="battlefield" data-player-faction="${s.playerFaction}" data-enemy-faction="${s.enemyFaction}"><div class="battlefield-head"><div><div class="battlefield-title">TACTICAL HOLO-LINK · 战区态势</div><div class="muted" style="margin-top:4px">${factionLabel(s.playerFaction)} VS ${factionLabel(s.enemyFaction)}</div></div><span class="battlefield-turn">TURN ${s.turn.toString().padStart(2,'0')} · ${s.turnBusy?'ENEMY PHASE':'PLAYER PHASE'}</span></div>
-<div class="twocol battle-columns"><div class="side-column player-column"><div class="side-label">我方阵线 · FRIENDLY</div>${left}</div><div class="side-column enemy-column"><div class="side-label enemy">敌方阵线 · HOSTILE</div>${right}</div></div>
+<div class="twocol battle-columns"><div class="side-column player-column">${battlefieldFactionOrnament(s.playerFaction,"player")}<div class="side-label">我方阵线 · FRIENDLY</div>${left}</div><div class="side-column enemy-column">${battlefieldFactionOrnament(s.enemyFaction,"enemy")}<div class="side-label enemy">敌方阵线 · HOSTILE</div>${right}</div></div>
 <div class="combat-toast" id="combatToast" aria-live="polite"></div></section>
 <section class="engagement-console"><div class="row"><b class="console-title">ENGAGEMENT CONTROL · 攻击控制台</b><span class="pill">能量 ${s.energy}/${s.maxEnergy}</span></div><div class="console-readout"><div class="readout-box"><span>ATTACKER / 攻击者</span><b>${esc(actor)}</b></div><div class="readout-box"><span>TARGET / 目标</span><b>${esc(target)}</b></div></div><div class="status">${s.skillUser!==null?'已选择主动技能，请选择'+(s.skillTargetMode==='enemy'?'右侧敌方目标。':'左侧友方目标。'):notice}</div><div class="twobtn"><button class="btn" data-act="clear">清除选择</button><button class="btn primary" data-act="end" ${s.turnBusy||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.turnBusy?'敌方行动中…':'结束回合 · 敌方行动'}</button></div></section>
 <section class="panel" style="margin-top:12px"><div class="row"><b class="console-title">COMBAT LOG · 战斗记录</b><span class="muted">${s.logs.length} 条 · 滚动查看</span></div><div class="logbox">${s.logs.map((x,i)=>`<div class="logline">${s.logs.length-i}. ${esc(x)}</div>`).join('')}</div></section>${s.playerHP<=0||s.enemyHP<=0?`<section class="panel" style="margin-top:12px"><b>${s.playerHP<=0?'战役失败':'战役胜利'}</b><button class="btn primary" style="width:100%;margin-top:8px" data-act="reset">重新开始战役</button></section>`:''}`;}
@@ -1436,7 +1478,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.7</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.8</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">三阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -1562,7 +1604,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。特殊状态也会显示在单位卡上。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.7 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.8 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -1602,7 +1644,7 @@ const eKey=allowed(eFaction,eLeader)?eLeader:(eFaction==='emperors'?'emperors':e
 const opts=(f,current)=>Object.entries(LEADERS).filter(([k])=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v.name}</option>`).join('');
 const label=f=>f==='emperors'?'帝皇之子远征军':f==='catachan'?'卡塔昌丛林突击军':'星界军 · 卡迪亚防线';
 const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS[k].skill)}</div>`;
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.7</span></div><div class="config-grid" style="margin-top:12px">
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.8</span></div><div class="config-grid" style="margin-top:12px">
 <div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
 <div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
 <section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>13张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">每方最多6个单位，手牌上限10张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
