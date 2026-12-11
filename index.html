@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.5 · 完美剑术生命支付修复版</title>
+<title>WARPFRONT 5.6 · 完美剑术生命支付修复版</title>
 </head>
 <body>
 <style>
@@ -19,7 +19,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.5 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.6 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -172,17 +172,31 @@ body{padding-bottom:112px}
 .reserve-slot small,.reserve-category small{display:block;margin-top:5px;color:#91a0a5;font-size:9px;line-height:1.6}
 @media(max-width:600px){.reserve-commanders,.reserve-categories{grid-template-columns:1fr}.classification-legend{align-items:flex-start}.legend-note{width:100%;margin-left:0}}
 
+
+.reserve-card-group{margin-top:9px;border:1px solid #62583f;border-radius:11px;padding:10px;background:#171e20}
+.reserve-card-group-title{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e1d0a7;font-size:11px;font-weight:900;margin-bottom:7px}
+.reserve-card-group-title span{color:#9eaa9f;font-size:9px;font-weight:600}
+.reserve-card-row{padding:9px 0;border-top:1px solid #ffffff12}
+.reserve-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.reserve-card-head b{font-size:11px;color:#e4e8de}
+.reserve-card-head span{font-size:9px;color:#d1bd8d;font-variant-numeric:tabular-nums}
+.reserve-card-tags{display:flex;gap:5px;margin:5px 0}
+.reserve-card-tags span{font-size:8px;padding:2px 6px;border-radius:5px;background:#26312d;color:#c1d0b8;border:1px solid #52634a}
+.reserve-card-row small{display:block;color:#9eaca7;font-size:9px;line-height:1.55;margin-top:3px}
+.reserve-balance-note{padding:9px 10px;border-left:2px solid #c5ad77;background:#25251d;color:#bdbba7;font-size:10px;line-height:1.65}
+.reserve-balance-foot{margin-top:10px;padding:8px 10px;border-radius:8px;background:#101719;color:#8e9d9b;font-size:9px;line-height:1.65}
+
 </style>
 <main class="app" id="app">
-<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.5</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
+<header class="top"><div class="top-brand"><div class="brand-mark">WF</div><div><div class="brand">WARPFRONT</div><div class="brand-sub">THEATRE OF WAR · TACTICAL COMMAND 5.6</div></div></div><div class="top-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot"></span><span id="soundLabel">音效 · 开启</span></button><button class="btn danger" id="resetBtn">重置战局</button></div></header>
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.5 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
+<div class="footer">WARPFRONT 5.6 · 基于4.5.2原版追加帝皇之子第二套卡组；星界军原有界面、指挥官、卡牌与反击保留。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.5</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.6</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -260,9 +274,21 @@ const FACTION_REGISTRY = {
   catachan:{
     id:'catachan',name:'卡塔昌丛林突击军',status:'reserved',
     reservedCardSlots:13,
+    balanceDraftVersion:'1.0',
+    balancePrinciple:'以隐身、先手、突破和少量单位协同体现特色；整体身材略低于同费重装单位，避免叠加免费爆发。',
     commanders:[
-      {id:'marbo',name:'斯莱·马博',doctrine:'孤狼斩首流',status:'reserved'},
-      {id:'straken',name:'“铁手”斯特拉肯上校',doctrine:'丛林莽夫流',status:'reserved'}
+      {
+        id:'marbo',name:'斯莱·马博',doctrine:'孤狼斩首流',status:'reserved',
+        hp:36,m:4,r:2,skillCost:2,
+        passive:'己方回合结束时，若己方场上单位不超过1个，马博恢复2点生命；下一个己方回合首次攻击额外造成1点伤害。',
+        skill:'致命伏击：消耗2点能量，本回合获得隐身与无视前排；若己方场上单位不超过2个，额外获得近战+2。隐身在马博首次攻击后或本回合结束时解除。'
+      },
+      {
+        id:'straken',name:'“铁手”斯特拉肯上校',doctrine:'丛林莽夫流',status:'reserved',
+        hp:40,m:3,r:2,skillCost:2,
+        passive:'友方单位在部署回合近战+1；该单位在部署回合首次受到敌方直接攻击时，伤害减半并向上取整。',
+        skill:'刺刀冲锋：消耗2点能量，使发动时已在场的所有友方单位本回合近战+1并获得无视前排。之后部署的单位不受本次技能强化。'
+      }
     ],
     draftCategories:[
       {name:'侦察与伏击',cards:['丛林斥候','卡塔昌伏击者','卡塔昌狙击手']},
@@ -270,6 +296,21 @@ const FACTION_REGISTRY = {
       {name:'爆破与喷火',cards:['爆破工兵','喷火兵小队']},
       {name:'装甲与机械',cards:['卡塔昌哨兵机甲（喷火型）','地狱犬喷火坦克','死亡世界奇美拉']},
       {name:'指挥支援与精英火力',cards:['传奇·“枪手”哈克','卡塔昌上尉']}
+    ],
+    cardDrafts:[
+      {name:'丛林斥候',category:'侦察与伏击',cost:1,hp:2,m:1,r:1,type:'infantry',role:'recon',passive:'部署时获得隐身，直至首次攻击或本回合结束。',skill:'丛林识破（0费）：选择1名敌方单位，使其隐身或嘲讽失效一回合。'},
+      {name:'卡塔昌新兵',category:'突击与近战',cost:2,hp:3,m:2,r:1,type:'infantry',role:'assault',passive:'部署回合即可进行一次攻击。',skill:'刺刀强化（1费）：本回合近战攻击+1。'},
+      {name:'爆破工兵',category:'爆破与喷火',cost:2,hp:4,m:1,r:2,type:'infantry',role:'demolition',passive:'阵亡时对随机敌方单位造成1点伤害。',skill:'自爆（1费）：自身立即阵亡，对敌方所有先锋护卫造成2点无视护甲伤害；若敌方没有先锋护卫，则改为对随机敌方单位造成2点无视护甲伤害。'},
+      {name:'喷火兵小队',category:'爆破与喷火',cost:3,hp:6,m:2,r:3,type:'infantry',role:'ranged',passive:'远程攻击无视闪避，但仍受护甲和伤害减免影响。',skill:'火焰喷射（1费）：指定敌方单位受到2点技能伤害，另一名随机敌方单位受到1点技能伤害。'},
+      {name:'卡塔昌伏击者',category:'侦察与伏击',cost:3,hp:5,m:4,r:1,type:'infantry',role:'assault',passive:'部署时获得隐身，直至首次攻击或本回合结束；首次隐身攻击近战+1。',skill:'穿林突袭（1费）：本回合攻击无视先锋护卫。'},
+      {name:'卡塔昌狙击手',category:'侦察与伏击',cost:3,hp:3,m:1,r:3,type:'infantry',role:'sniper',passive:'敌方回合不能被普通攻击直接指定；仍会受到范围伤害和技能影响。',skill:'致命一击（2费）：目标当前生命不高于其生命上限一半时，造成5点技能伤害；正常由护甲吸收。'},
+      {name:'恶魔猎手老兵',category:'突击与近战',cost:4,hp:8,m:4,r:2,type:'infantry',role:'elite',passive:'通过自身主动技能单挑击杀敌方单位后，永久获得近战+1和远程+1；最多触发2次。',skill:'单挑（1费）：先对指定敌方单位造成等同自身近战攻击的伤害；若目标存活，再按目标近战攻击力对自身结算反击。'},
+      {name:'猛毒陷阱手',category:'突击与近战',cost:4,hp:7,m:2,r:3,type:'infantry',role:'control',passive:'受到敌方近战攻击后，对攻击者造成1点技能伤害。',skill:'毒藤陷阱（1费）：使指定敌方单位眩晕一回合，并在其下一个己方回合开始时受到1点毒伤。'},
+      {name:'卡塔昌哨兵机甲（喷火型）',category:'装甲与机械',cost:5,hp:9,m:3,r:3,type:'walker',role:'anti-vehicle',passive:'部署回合即可攻击；攻击无视先锋护卫。',skill:'热熔突击（2费）：对指定敌方载具造成5点无视护甲技能伤害。'},
+      {name:'地狱犬喷火坦克',category:'装甲与机械',cost:6,hp:12,m:1,r:6,type:'vehicle',role:'area-fire',passive:'受到的近战伤害-1；受到近战攻击后，对攻击者造成1点技能伤害。',skill:'火海覆盖（2费）：对所有敌方战场单位各造成2点技能伤害，不伤害敌方指挥官。'},
+      {name:'死亡世界奇美拉',category:'装甲与机械',cost:6,hp:13,m:2,r:4,type:'vehicle',role:'transport',passive:'己方回合首次有步兵获得隐身时，随机1名友方步兵本回合近战+1；每回合最多触发一次。',skill:'丛林增援（2费）：召唤1名卡塔昌新兵。'},
+      {name:'传奇·“枪手”哈克',category:'指挥支援与精英火力',cost:5,hp:9,m:3,r:4,type:'infantry',role:'heavy-ranged',passive:'每回合首次远程攻击额外造成1点伤害，不额外获得攻击次数。',skill:'重型爆弹扫射（2费）：随机对敌方单位造成3次1点技能伤害，同一单位可能被重复命中。'},
+      {name:'卡塔昌上尉',category:'指挥支援与精英火力',cost:4,hp:8,m:3,r:2,type:'infantry',role:'command',passive:'每回合首次有友方步兵通过攻击解除隐身时，该次攻击额外造成1点伤害。',skill:'隐蔽命令（1费）：指定1名友方步兵获得隐身直至首次攻击，并在本回合近战+1。'}
     ]
   }
 };
@@ -1290,7 +1331,7 @@ function rulesView(){
 return `
 <div class="rules-page">
   <section class="rules-hero">
-    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.5</div>
+    <div class="rules-hero-kicker">WARPFRONT FIELD MANUAL · TACTICAL COMMAND 5.6</div>
     <h2>战场规则与玩法</h2>
     <p>本手册说明当前版本实际执行的回合、部署、战斗、护卫与阵营机制。卡牌的专属被动和主动技能，以「卡牌区」中的卡面文字为准。</p>
     <div class="rules-hero-stamps"><span class="rules-stamp">双阵营战役</span><span class="rules-stamp">双方最多 6 个单位</span><span class="rules-stamp">指挥官生命归零判负</span></div>
@@ -1408,7 +1449,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。特殊状态也会显示在单位卡上。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.5 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.6 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -1449,10 +1490,13 @@ const enemyLeaderText=`<div class="small muted">${esc(LEADERS[eLeaderKey].passiv
 const leaderOptions=(faction,current)=>Object.entries(LEADERS).filter(([k])=>faction==='emperors'?k==='emperors':k!=='emperors').map(([k,v])=>`<option value="${k}" ${current===k?'selected':''}>${v.name}</option>`).join('');
 const reservedCommanderOptions=`<optgroup label="卡塔昌 · 开发预留"><option value="marbo" disabled>斯莱·马博 · 未开放</option><option value="straken" disabled>“铁手”斯特拉肯上校 · 未开放</option></optgroup>`;
 const reserve=FACTION_REGISTRY.catachan;
-const commanderSlots=reserve.commanders.map(c=>`<div class="reserve-slot"><b>${esc(c.name)}</b><span>${esc(c.doctrine)}</span><small>指挥官槽位 · 暂未配置战斗数据</small></div>`).join('');
-const categories=reserve.draftCategories.map(c=>`<div class="reserve-category"><b>${esc(c.name)}</b><span>${c.cards.length} 个预留卡位</span><small>${c.cards.map(esc).join(' · ')}</small></div>`).join('');
-return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.5</span></div><div class="config-grid" style="margin-top:12px"><div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${pFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" disabled>卡塔昌丛林突击军 · 开发预留</option></select><label class="small" for="pl">指挥官</label><select id="pl">${leaderOptions(pFaction,pLeaderKey)}${reservedCommanderOptions}</select>${playerLeaderText}</div><div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${eFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" disabled>卡塔昌丛林突击军 · 开发预留</option></select><label class="small" for="el">指挥官</label><select id="el">${leaderOptions(eFaction,eLeaderKey)}${reservedCommanderOptions}</select>${enemyLeaderText}</div></div>
-<section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · RESERVED SLOT</div><h3>${esc(reserve.name)}</h3></div><span class="badge warn">预留 · 未开放</span></div><p>第三派系入口与数据位已登记，但尚未加入可玩卡池。此区域只保存分类和指挥官位置，不创建卡牌 ID、不参与战斗，也不会影响当前两套卡组。</p><div class="reserve-subtitle">指挥官预留位 · COMMANDER SLOTS</div><div class="reserve-commanders">${commanderSlots}</div><div class="reserve-subtitle">13 张卡牌分类草案 · CARD CLASSIFICATION</div><div class="reserve-categories">${categories}</div></section>
+const commanderSlots=reserve.commanders.map(c=>`<div class="reserve-slot"><b>${esc(c.name)}</b><span>${esc(c.doctrine)}</span><small>${c.hp} HP · 近战 ${c.m} · 远程 ${c.r} · 主动 ${c.skillCost} 能量</small><small>被动：${esc(c.passive)}</small><small>主动：${esc(c.skill)}</small><small>指挥官槽位 · 正式加入前仍不会参与战斗</small></div>`).join('');
+const categorySections=reserve.draftCategories.map(group=>{
+ const rows=group.cards.map(name=>reserve.cardDrafts.find(c=>c.name===name)).filter(Boolean).map(c=>`<div class="reserve-card-row"><div class="reserve-card-head"><b>${esc(c.name)}</b><span>${c.cost}费 · ${c.hp} HP · ${c.m}/${c.r}</span></div><div class="reserve-card-tags"><span>${esc(CARD_TYPE_LABELS[c.type]||c.type)}</span><span>${esc(c.role)}</span></div><small>被动：${esc(c.passive)}</small><small>主动：${esc(c.skill)}</small></div>`).join('');
+ return `<div class="reserve-card-group"><div class="reserve-card-group-title">${esc(group.name)} <span>${group.cards.length} 张</span></div>${rows}</div>`;
+}).join('');
+return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.6</span></div><div class="config-grid" style="margin-top:12px"><div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${pFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" disabled>卡塔昌丛林突击军 · 开发预留</option></select><label class="small" for="pl">指挥官</label><select id="pl">${leaderOptions(pFaction,pLeaderKey)}${reservedCommanderOptions}</select>${playerLeaderText}</div><div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${eFaction==='emperors'?'帝皇之子远征军':'星界军 · 卡迪亚防线'}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" disabled>卡塔昌丛林突击军 · 开发预留</option></select><label class="small" for="el">指挥官</label><select id="el">${leaderOptions(eFaction,eLeaderKey)}${reservedCommanderOptions}</select>${enemyLeaderText}</div></div>
+<section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · RESERVED SLOT</div><h3>${esc(reserve.name)}</h3></div><span class="badge warn">预留 · 未开放</span></div><p>第三派系入口与数据位已登记，但尚未加入可玩卡池。此区域只保存分类和指挥官位置，不创建卡牌 ID、不参与战斗，也不会影响当前两套卡组。</p><div class="reserve-subtitle">指挥官预留位 · COMMANDER SLOTS</div><div class="reserve-commanders">${commanderSlots}</div><div class="reserve-subtitle">13 张卡牌 · 平衡草案 1.0 · CARD BALANCE DRAFT</div><div class="reserve-balance-note">${esc(reserve.balancePrinciple)}</div><div class="reserve-draft-groups">${categorySections}</div><div class="reserve-balance-foot">以上仅为平衡设计稿：尚未分配正式卡牌 ID，不在手牌、牌库、AI 或战斗结算中生效。</div></section>
 <div class="note" style="margin-top:12px">当前可玩阵营仍为星界军与帝皇之子。卡牌分类只影响卡牌区展示与整理；卡塔昌仍处于预留状态，完成后续平衡、技能实现和测试后才会开放。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
 }
 let applyLastAt=0;
