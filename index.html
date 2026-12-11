@@ -2094,61 +2094,102 @@ function render(){const s=state();document.body.dataset.playerFaction=s.playerFa
 const soundState={enabled:true,ctx:null,noise:null,pending:null};
 function primeAudio(){if(!soundState.enabled)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundState.ctx){soundState.ctx=new AC();const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);soundState.noise=n;}if(soundState.ctx.state==='suspended')soundState.ctx.resume().then(()=>{if(soundState.enabled&&soundState.pending&&soundState.ctx.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight,pending.cardId);}}).catch(()=>{});}
 function toneFx(freq,end,duration,type,volume,delay=0){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running')return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);}
-function noiseFx(volume,duration,filter=1400){const c=soundState.ctx;if(!c||!soundState.enabled||c.state!=='running'||!soundState.noise)return;const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=soundState.noise;f.type='lowpass';f.frequency.value=filter;g.gain.setValueAtTime(volume,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);src.connect(f);f.connect(g);g.connect(c.destination);src.start();src.stop(c.currentTime+duration+.01);}
+
+function noiseFx(volume,duration,filter=1400,delay=0,loop=false){
+ const c=soundState.ctx;
+ if(!c||!soundState.enabled||c.state!=='running'||!soundState.noise)return;
+ const t=c.currentTime+delay,src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+ src.buffer=soundState.noise;
+ src.loop=loop||duration>soundState.noise.duration*.96;
+ f.type='lowpass';f.frequency.setValueAtTime(filter,t);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.018);
+ g.gain.setValueAtTime(Math.max(.0002,volume*.82),t+Math.max(.04,duration*.62));
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ src.connect(f);f.connect(g);g.connect(c.destination);
+ src.start(t);src.stop(t+duration+.025);
+}
+function sweepFx(duration,volume,startFilter,endFilter,delay=0){
+ const c=soundState.ctx;
+ if(!c||!soundState.enabled||c.state!=='running'||!soundState.noise)return;
+ const t=c.currentTime+delay,src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+ src.buffer=soundState.noise;src.loop=true;
+ f.type='bandpass';
+ f.frequency.setValueAtTime(startFilter,t);
+ f.frequency.exponentialRampToValueAtTime(Math.max(120,endFilter),t+duration);
+ f.Q.setValueAtTime(.72,t);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(volume,t+.025);
+ g.gain.setValueAtTime(volume*.64,t+duration*.38);
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ src.connect(f);f.connect(g);g.connect(c.destination);
+ src.start(t);src.stop(t+duration+.025);
+}
+function motorFx(freq,duration,volume,delay=0,variant=0){
+ const c=soundState.ctx;
+ if(!c||!soundState.enabled||c.state!=='running')return;
+ const t=c.currentTime+delay,osc=c.createOscillator(),filter=c.createBiquadFilter(),amp=c.createGain(),lfo=c.createOscillator(),lfoGain=c.createGain();
+ osc.type='sawtooth';
+ osc.frequency.setValueAtTime(freq,t);
+ osc.frequency.linearRampToValueAtTime(Math.max(48,freq*(.78+variant*.06)),t+duration*.92);
+ filter.type='lowpass';filter.frequency.setValueAtTime(980,t);filter.Q.value=.8;
+ amp.gain.setValueAtTime(volume*.36,t);
+ amp.gain.linearRampToValueAtTime(volume,t+.06);
+ amp.gain.setValueAtTime(volume*.86,t+duration*.78);
+ amp.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ lfo.type='square';lfo.frequency.setValueAtTime(22+variant*3,t);
+ lfoGain.gain.setValueAtTime(volume*.14,t);
+ lfo.connect(lfoGain);lfoGain.connect(amp.gain);
+ osc.connect(filter);filter.connect(amp);amp.connect(c.destination);
+ osc.start(t);lfo.start(t);osc.stop(t+duration+.03);lfo.stop(t+duration+.03);
+}
 function playCombatSound(kind,faction='cadia',weight=1,cardId=null){
- primeAudio();const c=soundState.ctx;if(!c||!soundState.enabled)return;
+ primeAudio();const c=soundState.ctx;
+ if(!c||!soundState.enabled)return;
  if(c.state!=='running'){soundState.pending={kind,faction,weight,cardId};return;}
  const emperor=faction==='emperors',catachan=faction==='catachan',variant=Math.floor(Math.random()*3);
- const punch=.82+Math.min(10,Math.max(0,Number(weight)||0))*.035;
- const tone=(freq,end,duration,type,volume,delay=0)=>toneFx(freq,end,duration,type,Math.min(.16,volume*punch),delay);
- const grit=(volume,duration,filter)=>noiseFx(Math.min(.16,volume*punch),duration,filter);
+ const punch=.94+Math.min(8,Math.max(0,Number(weight)||0))*.025;
+ const tone=(freq,end,duration,type,volume,delay=0)=>toneFx(freq,end,duration,type,Math.min(.18,volume*punch),delay);
+ const grit=(volume,duration,filter,delay=0,loop=false)=>noiseFx(Math.min(.18,volume*punch),duration,filter,delay,loop);
  if(kind==='melee'){
   if(emperor){
-   // Synthetic chainsword-like energy rasp, not a real saw recording.
-   tone(142+variant*18,68,.34,'sawtooth',.075);
-   tone(285+variant*26,92,.28,'sawtooth',.05,.045);
-   tone(760+variant*70,180,.12,'triangle',.055,.12);
-   tone(118+variant*12,52,.24,'square',.026,.16);
-   grit(.07,.19,1450);
+   // 1.8-second mechanical chainsword-style buzz: rough, low, pulsing and deliberately non-electrical.
+   motorFx(82+variant*7,1.88,.105*punch,0,variant*.15);
+   motorFx(164+variant*9,1.36,.032*punch,.07,variant*.12);
+   grit(.042,.96,920,.10,true);
+   tone(112+variant*5,48,.25,'triangle',.075,1.60);
   }else if(catachan){
-   // Rough jungle-blade sweep with a dry foliage-like edge and short impact.
-   grit(.095,.16,1250);
-   tone(610+variant*65,175,.15,'triangle',.06,.018);
-   tone(255+variant*20,88,.16,'sawtooth',.038,.065);
-   tone(98,48,.12,'sine',.07,.10);
+   // Dry, rough-edged jungle blade sweep and a short body impact.
+   sweepFx(.64,.135*punch,1850+variant*120,360+variant*35);
+   grit(.055,.34,980,.12,true);
+   tone(118+variant*8,46,.22,'triangle',.078,.45);
   }else{
-   // Cadia-style clean energy-blade / sabre sweep.
-   grit(.075,.13,2350);
-   tone(960+variant*120,250,.095,'sawtooth',.045);
-   tone(445+variant*22,92,.17,'triangle',.066,.065);
-   tone(148,60,.11,'sine',.042,.11);
+   // Plain steel sabre swish, with the bright energy-zap layer removed.
+   sweepFx(.56,.145*punch,2400+variant*180,430+variant*35);
+   tone(132+variant*8,52,.20,'triangle',.088,.40);
+   grit(.035,.10,850,.42);
   }
  }else if(kind==='ranged'){
+  // Short, thick single-shot thump. Each faction has a different texture, with no lingering high-pitched zap.
   if(emperor){
-   // Layered arcade bolt impact: synthetic crack, heavy body, short tail.
-   grit(.105,.12,2200);
-   tone(218+variant*20,64,.13,'triangle',.10);
-   tone(940+variant*115,215,.105,'square',.052,.024);
-   tone(430+variant*28,108,.22,'sawtooth',.052,.075);
-   tone(142,66,.16,'sine',.068,.11);
+   grit(.145,.105,1850);
+   tone(112+variant*7,43,.25,'sine',.165);
+   tone(68+variant*4,36,.34,'triangle',.105,.018);
+   tone(238+variant*12,82,.075,'square',.042,.006);
   }else if(catachan&&[34,39,40].includes(cardId)){
-   // Flamer units get an airy ignition-and-roar texture.
-   grit(.11,.22,1550);
-   tone(175+variant*16,82,.22,'sawtooth',.048);
-   tone(350+variant*34,150,.20,'triangle',.034,.07);
-   grit(.048,.12,900);
+   grit(.12,.42,1150,0,true);
+   tone(104+variant*6,47,.31,'sine',.12,.015);
+   tone(210+variant*12,86,.12,'triangle',.048,.06);
   }else if(catachan){
-   // Dry jungle-carbine pulse with a woody low-end thump.
-   grit(.082,.105,1700);
-   tone(540+variant*55,185,.12,'square',.046,.008);
-   tone(188+variant*14,70,.14,'triangle',.072,.045);
-   tone(310,95,.11,'sawtooth',.028,.10);
+   grit(.13,.095,1500);
+   tone(128+variant*9,47,.21,'triangle',.14);
+   tone(72+variant*4,38,.27,'sine',.09,.022);
+   tone(330+variant*15,105,.055,'square',.035,.008);
   }else{
-   // Cadia laser pulse: bright rising zap with a thin electrical tail.
-   tone(1120+variant*165,175,.14,'sawtooth',.048);
-   tone(1680+variant*140,610,.115,'sine',.045,.035);
-   tone(510+variant*35,135,.10,'triangle',.027,.095);
-   grit(.026,.075,3000);
+   grit(.14,.085,2100);
+   tone(145+variant*10,50,.19,'triangle',.155);
+   tone(82+variant*5,40,.25,'sine',.10,.018);
+   tone(390+variant*18,125,.045,'square',.034,.004);
   }
  }else if(kind==='deploy'){
   if(emperor){tone(360+variant*25,720,.28,'sine',.065);tone(540,1080,.32,'sine',.05,.10);tone(810,1220,.28,'triangle',.032,.19);}
