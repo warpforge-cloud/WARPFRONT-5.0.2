@@ -372,13 +372,13 @@ const CARD_CLASSIFICATION = {
   30:{type:'infantry',role:'medical'},31:{type:'infantry',role:'recon'},32:{type:'infantry',role:'assault'},33:{type:'infantry',role:'demolition'},34:{type:'infantry',role:'ranged'},35:{type:'infantry',role:'assault'},36:{type:'infantry',role:'sniper'},37:{type:'infantry',role:'elite'},38:{type:'infantry',role:'control'},39:{type:'walker',role:'antiVehicle'},40:{type:'vehicle',role:'areaFire'},41:{type:'vehicle',role:'transport'},42:{type:'infantry',role:'heavyRanged'},43:{type:'infantry',role:'command'}
 };
 
-// Catachan is intentionally reserved, not playable. These are planning slots only.
+// Catachan playable faction registry and card draft metadata.
 const FACTION_REGISTRY = {
   cadia:{id:'cadia',name:'星界军',status:'active'},
   emperors:{id:'emperors',name:'帝皇之子',status:'active'},
   catachan:{
     id:'catachan',name:'卡塔昌丛林突击军',status:'active',
-    reservedCardSlots:13,
+    reservedCardSlots:25,
     balanceDraftVersion:'1.0',
     balancePrinciple:'以隐身、先手、突破和少量单位协同体现特色；整体身材略低于同费重装单位，避免叠加免费爆发。',
     commanders:[
@@ -400,7 +400,8 @@ const FACTION_REGISTRY = {
       {name:'突击与近战',cards:['卡塔昌新兵','恶魔猎手老兵','猛毒陷阱手']},
       {name:'爆破与喷火',cards:['爆破工兵','喷火兵小队']},
       {name:'装甲与机械',cards:['卡塔昌哨兵机甲（喷火型）','地狱犬喷火坦克','死亡世界奇美拉']},
-      {name:'指挥支援与精英火力',cards:['传奇·“枪手”哈克','卡塔昌上尉']}
+      {name:'指挥支援与精英火力',cards:['传奇·“枪手”哈克','卡塔昌上尉']},
+      {name:'常规步兵与后备',cards:['丛林后备兵','卡塔昌步枪手','丛林机枪副手','临时侦察员','前线巡逻兵','卡塔昌火力组','丛林通信兵','后备突击兵','简易迫击炮组','丛林防卫兵','卡塔昌支援枪手','老练巡林兵']}
     ],
     cardDrafts:[
       {name:'丛林斥候',category:'侦察与伏击',cost:1,hp:2,m:1,r:1,type:'infantry',role:'recon',passive:'部署时获得隐身，直至首次攻击或本回合结束。',skill:'丛林识破（0费）：选择1名敌方单位，使其隐身或嘲讽失效一回合。'},
@@ -415,7 +416,19 @@ const FACTION_REGISTRY = {
       {name:'地狱犬喷火坦克',category:'装甲与机械',cost:6,hp:12,m:1,r:6,type:'vehicle',role:'area-fire',passive:'受到的近战伤害-1；受到近战攻击后，对攻击者造成1点技能伤害。',skill:'火海覆盖（2费）：对所有敌方战场单位各造成2点技能伤害，不伤害敌方指挥官。'},
       {name:'死亡世界奇美拉',category:'装甲与机械',cost:6,hp:13,m:2,r:4,type:'vehicle',role:'transport',passive:'己方回合首次有步兵获得隐身时，随机1名友方步兵本回合近战+1；每回合最多触发一次。',skill:'丛林增援（2费）：召唤1名卡塔昌新兵。'},
       {name:'传奇·“枪手”哈克',category:'指挥支援与精英火力',cost:5,hp:9,m:3,r:4,type:'infantry',role:'heavy-ranged',passive:'每回合首次远程攻击额外造成1点伤害，不额外获得攻击次数。',skill:'重型爆弹扫射（2费）：随机对敌方单位造成3次1点技能伤害，同一单位可能被重复命中。'},
-      {name:'卡塔昌上尉',category:'指挥支援与精英火力',cost:4,hp:8,m:3,r:2,type:'infantry',role:'command',passive:'每回合首次有友方步兵通过攻击解除隐身时，该次攻击额外造成1点伤害。',skill:'隐蔽命令（1费）：指定1名友方步兵获得隐身直至首次攻击，并在本回合近战+1。'}
+      {name:'卡塔昌上尉',category:'指挥支援与精英火力',cost:4,hp:8,m:3,r:2,type:'infantry',role:'command',passive:'每回合首次有友方步兵通过攻击解除隐身时，该次攻击额外造成1点伤害。',skill:'隐蔽命令（1费）：指定1名友方步兵获得隐身直至首次攻击，并在本回合近战+1。'},
+      {name:'丛林后备兵',category:'常规步兵与后备',cost:1,hp:2,m:1,r:1,type:'infantry',role:'support',passive:'无。',skill:'无主动技能。'},
+      {name:'卡塔昌步枪手',category:'常规步兵与后备',cost:2,hp:4,m:2,r:1,type:'infantry',role:'ranged',passive:'无。',skill:'无主动技能。'},
+      {name:'丛林机枪副手',category:'常规步兵与后备',cost:2,hp:3,m:1,r:2,type:'infantry',role:'support',passive:'无。',skill:'无主动技能。'},
+      {name:'临时侦察员',category:'常规步兵与后备',cost:2,hp:3,m:2,r:1,type:'infantry',role:'recon',passive:'无。',skill:'无主动技能。'},
+      {name:'前线巡逻兵',category:'常规步兵与后备',cost:3,hp:5,m:2,r:2,type:'infantry',role:'assault',passive:'无。',skill:'无主动技能。'},
+      {name:'卡塔昌火力组',category:'常规步兵与后备',cost:3,hp:4,m:3,r:1,type:'infantry',role:'ranged',passive:'无。',skill:'无主动技能。'},
+      {name:'丛林通信兵',category:'常规步兵与后备',cost:3,hp:5,m:2,r:2,type:'infantry',role:'support',passive:'无。',skill:'无主动技能。'},
+      {name:'后备突击兵',category:'常规步兵与后备',cost:4,hp:6,m:3,r:2,type:'infantry',role:'assault',passive:'无。',skill:'无主动技能。'},
+      {name:'简易迫击炮组',category:'常规步兵与后备',cost:4,hp:5,m:2,r:3,type:'infantry',role:'artillery',passive:'无。',skill:'无主动技能。'},
+      {name:'丛林防卫兵',category:'常规步兵与后备',cost:4,hp:7,m:3,r:2,type:'infantry',role:'defense',passive:'无。',skill:'无主动技能。'},
+      {name:'卡塔昌支援枪手',category:'常规步兵与后备',cost:5,hp:8,m:3,r:3,type:'infantry',role:'heavyRanged',passive:'无。',skill:'无主动技能。'},
+      {name:'老练巡林兵',category:'常规步兵与后备',cost:5,hp:7,m:3,r:4,type:'infantry',role:'recon',passive:'无。',skill:'无主动技能。'} 
     ]
   }
 };
@@ -1901,10 +1914,31 @@ Object.assign(CARD_CLASSIFICATION,{
 });
 if(CARDS.length!==50||api.CADIA_CARD_IDS.length!==23||api.EMPEROR_CARD_IDS.length!==14||api.CATACHAN_CARD_IDS.length!==13)throw new Error('Reinforcement card pool validation failed.');
 
+// WARPFRONT 5.21: twelve low-power Catachan reserve units. IDs 50-61 are intentionally plain, usable fillers.
+const catachanFillers = [
+  {name:'丛林后备兵',cost:1,hp:2,m:1,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'卡塔昌步枪手',cost:2,hp:4,m:2,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'丛林机枪副手',cost:2,hp:3,m:1,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'临时侦察员',cost:2,hp:3,m:2,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'前线巡逻兵',cost:3,hp:5,m:2,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'卡塔昌火力组',cost:3,hp:4,m:3,r:1,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'丛林通信兵',cost:3,hp:5,m:2,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'后备突击兵',cost:4,hp:6,m:3,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'简易迫击炮组',cost:4,hp:5,m:2,r:3,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'丛林防卫兵',cost:4,hp:7,m:3,r:2,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'卡塔昌支援枪手',cost:5,hp:8,m:3,r:3,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]},
+  {name:'老练巡林兵',cost:5,hp:7,m:3,r:4,inf:true,faction:'catachan',passive:'无。',skill:'无主动技能。',sc:0,skills:[]}
+];
+const catachanFillerStart=CARDS.length;
+CARDS.push(...catachanFillers);
+api.CATACHAN_CARD_IDS.push(...catachanFillers.map((_,i)=>catachanFillerStart+i));
+catachanFillers.forEach((_,i)=>{CARD_CLASSIFICATION[catachanFillerStart+i]={type:'infantry',role:['support','ranged','support','recon','assault','ranged','support','assault','artillery','defense','heavyRanged','recon'][i]};});
+if(CARDS.length!==62||api.CATACHAN_CARD_IDS.length!==25)throw new Error('Catachan filler card pool validation failed.');
+
 const prevSpawn=proto.spawn;
 proto.spawn=function(side,id,token=false){
  const u=prevSpawn.call(this,side,id,token);
- if(u&&id>=44){u.catachan=false;u.flank=!!CARDS[id].flank;u.blastPending=false;u.blastActive=false;u.skillUsesByIndex=u.skillUsesByIndex||{};u.hpMax=CARDS[id].hp;}
+ if(u&&id>=44){u.catachan=id>=50;u.flank=!!CARDS[id].flank;u.blastPending=false;u.blastActive=false;u.skillUsesByIndex=u.skillUsesByIndex||{};u.hpMax=CARDS[id].hp;}
  return u;
 };
 const prevCanBypass=proto.canBypass;
@@ -2594,7 +2628,7 @@ return `
       <p><strong>斯莱·马博：</strong>36点生命，基础近战4、远程2。主动「致命伏击」消耗2点能量，获得隐身与无视前排；己方单位不超过2个时额外近战+2。隐身持续至首次攻击或敌方行动阶段结束。被动：己方场上单位不超过1个时，己方回合结束恢复2点生命，并为下回合首次友方攻击储存1点额外伤害。</p>
       <p><strong>“铁手”斯特拉肯：</strong>40点生命，基础近战3、远程2。主动「刺刀冲锋」消耗2点能量，使发动时已在场的所有友军本回合近战+1并获得无视前排。被动：友方单位部署回合近战+1，并在部署回合首次受到敌方直接攻击时受到的伤害减少1点，最低为0。</p>
       <p><strong>丛林战术：</strong>隐身单位不能被普通攻击指定，首次攻击时解除隐身；卡塔昌狙击手不能被普通攻击直接指定，但仍会受到技能与范围伤害。先锋护卫仍按原规则拦截攻击，突破单位可以越过护卫。每方战场仍最多6个单位。</p>
-      <p><strong>13张单位卡：</strong>丛林斥候识破隐身或嘲讽；新兵与喷火型哨兵机甲可部署回合攻击；爆破工兵自爆并有阵亡伤害；喷火兵攻击主目标及随机副目标；伏击者隐身与突破；狙击手对半血目标造成5点技能伤害；恶魔猎手老兵单挑击杀后最多成长两次；猛毒陷阱手眩晕并施加毒伤；哨兵机甲针对载具；地狱犬范围攻击并具有近战减伤和反伤；死亡世界奇美拉召唤新兵并提供隐身协同；枪手哈克每回合首次远程攻击额外造成1点伤害；卡塔昌上尉提供隐身命令和破隐增伤。</p>
+      <p><strong>25张单位卡：</strong>丛林斥候识破隐身或嘲讽；新兵与喷火型哨兵机甲可部署回合攻击；爆破工兵自爆并有阵亡伤害；喷火兵攻击主目标及随机副目标；伏击者隐身与突破；狙击手对半血目标造成5点技能伤害；恶魔猎手老兵单挑击杀后最多成长两次；猛毒陷阱手眩晕并施加毒伤；哨兵机甲针对载具；地狱犬范围攻击并具有近战减伤和反伤；死亡世界奇美拉召唤新兵并提供隐身协同；枪手哈克每回合首次远程攻击额外造成1点伤害；卡塔昌上尉提供隐身命令和破隐增伤。</p>
     </div>
     </div>
   </section>
@@ -2653,7 +2687,7 @@ const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS
 return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.20</span></div><div class="config-grid" style="margin-top:12px">
 <div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
 <div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
-<section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>13张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">每方最多6个单位，手牌上限9张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
+<section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>25张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">新增12张低强度常规单位作为卡池填充，属性略低且没有额外主动技能；原有13张特色卡保持不变。每方最多6个单位，手牌上限9张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
 <div class="note" style="margin-top:12px">三个阵营现在都可以作为我方或敌方选择。选择派系后，指挥官选项会同步切换；应用配置会开始一场全新战役。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
 }
 let applyLastAt=0;
