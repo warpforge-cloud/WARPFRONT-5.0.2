@@ -88,3 +88,48 @@ body[data-player-faction] .rule-book-copy b {font-size:11px;letter-spacing:.02em
 body[data-player-faction] .rule-book-arrow {font-size:13px;color:var(--accent)}
 body[data-player-faction] .unit>.twobtn {display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:6px}
 body[data-player-faction] .unit .detail-btn {padding:4px;font-size:10px;margin-top:5px}
+body[data-player-faction] .brand-mark {width:54px;height:30px;border:0;background:none;flex-shrink:0;overflow:hidden}
+body[data-player-faction] .brand-mark img {width:100%;height:100%;object-fit:contain}
+body[data-player-faction] .brand-mark img[src$="aquila.webp"] {filter:invert(1);mix-blend-mode:screen}
+body[data-player-faction] .card-artwork.official-photo {height:auto;min-height:0;background:#101718;border-radius:0}
+body[data-player-faction] .card-artwork.official-photo:after {display:none}
+body[data-player-faction] .official-unit-art {width:100%;aspect-ratio:8/5;background-image:url("official-units.webp");background-repeat:no-repeat}
+body[data-player-faction] .provided-portrait {width:220px;max-width:100%;aspect-ratio:1;background:url("characters.webp") 100% 0% / 300% 200% no-repeat;margin:auto}
+body[data-player-faction] .official-photo .card-artwork-caption {position:relative;inset:auto;padding:9px 14px;background:var(--deep);border-top:1px solid var(--trim)}
+body[data-player-faction] .official-photo .card-artwork-caption b {font-size:19px;margin-top:3px;text-shadow:none;color:#e0e4dc}
+body[data-player-faction] .official-photo .card-artwork-caption small {font-size:10px;letter-spacing:.03em;color:var(--accent)}
+body[data-player-faction] .card-detail-dialog {border-radius:2px;border-color:var(--trim);background:var(--deep);box-shadow:0 16px 60px #000b}
+body[data-player-faction] .card-detail-section {border-radius:2px;border-color:#3b463c;background:#151d18}
+body[data-player-faction] .card-detail-stat {border-radius:1px;background:var(--plate);border-color:var(--trim)}
+body[data-player-faction] .card-detail-close {border-radius:1px;width:34px;height:34px;background:#101610dd;z-index:5}
+body[data-player-faction] .card-detail-cost {border-radius:2px}
+body[data-player-faction] .card-detail-note a {color:#b8c1aa;text-decoration:underline;font-size:10px}
+body[data-player-faction] .card-detail-stats {margin-bottom:10px}
+body[data-player-faction] .card-detail-section {margin-top:10px;padding:10px}
+@media(max-width:520px){body[data-player-faction] .card-detail-dialog{max-height:92dvh}body[data-player-faction] .card-detail-section p {font-size:12px}body[data-player-faction] .card-detail-content{padding:12px}}
+/* Dossier presentation: integrated image paper, restrained rules and continuous spacing. */
+body[data-player-faction] .card-detail-dialog {border-radius:12px;border:1px solid #626a60;box-shadow:0 25px 80px #000c;overflow:auto;background:linear-gradient(145deg,#1b231e,#111714)}
+body[data-player-faction] .card-artwork.official-photo {background:#aeb4a4;border-radius:11px 11px 0 0;isolation:isolate}
+body[data-player-faction] .official-unit-art {mix-blend-mode:multiply;filter:contrast(1.02);border-radius:11px 11px 0 0}
+body[data-player-faction] .official-photo .card-artwork-caption {padding:12px 16px 13px;border:0;background:linear-gradient(100deg,#28332b,#19231d);box-shadow:inset 0 1px #d0dac422}
+body[data-player-faction] .official-photo .card-artwork-caption b {font-size:21px;font-weight:650;letter-spacing:.02em;margin-top:5px}
+body[data-player-faction] .official-photo .card-artwork-caption small {color:#aab69e}
+body[data-player-faction] .card-detail-content {padding:14px 16px 17px}
+body[data-player-faction] .card-detail-type {gap:6px;margin-bottom:14px}
+body[data-player-faction] .card-detail-type .badge {border:0;border-radius:3px;background:#c2cfac12;color:#b1bda8;padding:4px 8px}
+body[data-player-faction] .card-detail-stats {gap:0;border:1px solid #7a89602e;border-radius:6px;overflow:hidden;background:#b4c29408;margin-bottom:16px}
+body[data-player-faction] .card-detail-stat {background:none;border:0;border-right:1px solid #7a89602e;border-radius:0;padding:9px 5px}
+body[data-player-faction] .card-detail-stat:last-child {border-right:0}
+body[data-player-faction] .card-detail-stat span {font-size:10px;letter-spacing:.03em}
+body[data-player-faction] .card-detail-stat b {font:650 19px/1.2 Arial,sans-serif;color:#e0e5d8;margin-top:5px}
+body[data-player-faction] .card-detail-section {padding:0 0 13px;margin:0 0 13px;border:0;border-bottom:1px solid #879a6a25;border-radius:0;background:none}
+body[data-player-faction] .card-detail-section h3 {font-size:11px;letter-spacing:.07em;color:#9faf92;margin-bottom:9px}
+body[data-player-faction] .card-detail-section h3:before {height:10px;width:2px;background:var(--accent);border-radius:0}
+body[data-player-faction] .card-detail-copy,body[data-player-faction] .card-detail-section p {font-size:13px;line-height:1.75;color:#ccd4c7}
+body[data-player-faction] .card-detail-skill {padding:9px 0}
+body[data-player-faction] .card-detail-skill-head b {font-size:13px;font-weight:600}
+body[data-player-faction] .card-detail-cost {border:0;background:#a0b18215;color:#b6c89f;border-radius:3px;padding:3px 7px}
+body[data-player-faction] .card-detail-close {border:1px solid #dce3d340;border-radius:50%;width:32px;height:32px;background:#111914b3;right:10px;top:10px;backdrop-filter:blur(4px)}
+body[data-player-faction] .card-detail-note {margin-top:0;text-align:left;color:#7b8975}
+body[data-player-faction] .card-detail-note summary {cursor:pointer;font-size:10px;padding:2px 0}
+body[data-player-faction] .card-detail-note a {display:inline-block;line-height:1.6;margin-top:5px;font-size:10px;color:#9aa88e;text-decoration:none}
