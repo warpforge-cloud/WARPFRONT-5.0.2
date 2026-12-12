@@ -491,13 +491,14 @@ class WarpfrontGame {
 
     const eligible=[];
     let totalWeight=0;
-    const enemyNeedsVanguard=side==='e'&&!this.guards('e').length&&!h.some(id=>CARDS[id]?.guard&&CARDS[id].cost<=this.s.enemyEnergy);
+    const faction=this.s[side==='p'?'playerFaction':'enemyFaction'];
+    const needsVanguard=!this.guards(side).length&&!h.some(id=>CARDS[id]?.guard);
     for(let i=0;i<d.length;i++){
       const card=CARDS[d[i]];
       if(!card||card.cost>maxCost)continue;
       const baseWeight=weights[card.cost]||1;
       const tacticMultiplier=card.kind==='tactic'?2:1;
-      const vanguardMultiplier=enemyNeedsVanguard&&card.guard?2.5:1;
+      const vanguardMultiplier=card.guard?(faction==='cadia'?(needsVanguard?2.8:1.3):(side==='e'&&needsVanguard?2.5:1)):1;
       const apothecaryMultiplier=d[i]===30?3:1;
       const weight=baseWeight*tacticMultiplier*vanguardMultiplier*apothecaryMultiplier;
       eligible.push({index:i,weight});
@@ -3082,8 +3083,9 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 })();
 </script>
 
-<link rel="stylesheet" href="assets/field-themes.css?v=2">
+<link rel="stylesheet" href="assets/field-themes.css?v=3">
 <script src="assets/field-orders.js"></script>
+<script src="assets/tactical-planner.js"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
 const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS}=window.WARPFRONT_45;
@@ -3143,7 +3145,7 @@ let html=`<section class="leader-card ${p?'player-side':'enemy-side'} faction-${
 <div class="leader-head"><div><div class="leader-kicker">${title}</div><div class="leader-name">${esc(l.name)}</div><div class="leader-rank">${rank} · ${p?'FRIENDLY':'HOSTILE'} COMMAND</div></div><div class="leader-crest${leaderPortrait?' leader-photo '+leaderPortrait:''}" aria-hidden="true"></div></div>
 <div class="leader-body"><div class="leader-vitals"><span class="leader-hp ${p?'green':'red'}">${hp}<small style="font-size:11px;color:#8fa0ab;font-weight:700"> / ${maxHp} HP</small></span><span class="badge ${p?'good':'warn'}">${armor} 护甲</span></div><div class="hp-track"><div class="hp-fill" style="width:${ratio}%;${p?'':'background:linear-gradient(90deg,#a94f50,#e28f80)'}"></div></div>
 <div class="leader-metrics"><div class="leader-metric"><span>ARMOR</span><b>${armor}</b></div><div class="leader-metric"><span>MELEE</span><b>${engine.leaderPower(side,'近战')}</b></div><div class="leader-metric"><span>RANGED</span><b>${l.r}</b></div></div>
-<div class="leader-lore"><b>Passive doctrine / 被动</b>${esc(l.passive)}</div><div class="leader-lore"><b>Signature command / 主动技能</b>${esc(l.skill)} · ${l.cost} 能量</div></div>`;
+<details class="doctrine-details"><summary>指挥官技能与被动</summary><div class="leader-lore"><b>Passive doctrine / 被动</b>${esc(l.passive)}</div><div class="leader-lore"><b>Signature command / 主动技能</b>${esc(l.skill)} · ${l.cost} 能量</div></details></div>`;
 if(p){
 const hasFulgrimPaymentTarget=s.playerUnits.some(u=>u.hp>=3);const marboReady=s.playerCommander!=='marbo'||s.turn>=(s.playerMarboCooldownUntil||0);const canUse=s.energy>=l.cost&&!s.playerCmdSkillUsed&&marboReady&&(s.playerCommander!=='emperors'||hasFulgrimPaymentTarget);
 const marboCd=s.playerCommander==='marbo'?Math.max(0,(s.playerMarboCooldownUntil||0)-s.turn):0;html+=`<div class="leader-actions"><button class="btn" data-act="cmdskill" ${!canUse?'disabled':''}>${marboCd>0?'冷却中 · '+marboCd+'回合':'发动指挥官技能'} · ${l.cost} 能量</button><div class="twobtn"><button class="btn" data-act="cmdattack" data-mode="近战" ${s.cmdUsed?'disabled':''}>近战攻击</button><button class="btn" data-act="cmdattack" data-mode="远程" ${s.cmdUsed?'disabled':''}>远程攻击</button></div></div>`;
@@ -3565,8 +3567,8 @@ function primeAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  if(!soundState.ctx){
   soundState.ctx=new AC();
-  const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.22,soundState.ctx.sampleRate),d=n.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);
+  const n=soundState.ctx.createBuffer(1,soundState.ctx.sampleRate*.9,soundState.ctx.sampleRate),d=n.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   soundState.noise=n;
  }
  const c=soundState.ctx;
@@ -3604,44 +3606,46 @@ function stopBattleAmbience(){
  try{a.gain.gain.setTargetAtTime(.0001,t,.04);a.humGain.gain.setTargetAtTime(.0001,t,.04);a.src.stop(t+.22);a.hum.stop(t+.22);}catch(e){}
  soundState.ambient=null;
 }
+function impactNoise(volume,duration,frequency,type='lowpass',delay=0){
+ const ctx=soundState.ctx;if(!ctx||!soundState.noise)return;
+ const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),t=ctx.currentTime+delay;
+ source.buffer=soundState.noise;filter.type=type;filter.frequency.value=frequency;
+ gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.002);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start(t);source.stop(t+duration+.01);
+}
 function playCombatSound(kind,faction='cadia',weight=1){
- primeAudio();const c=soundState.ctx;if(!c||!soundState.enabled)return;
- if(c.state!=='running'){soundState.pending={kind,faction,weight};return;}
- const emperor=faction==='emperors',power=Math.max(.85,Math.min(1.2,.9+Number(weight||1)*.04));
- if(kind==='melee'){
-  noiseFx(.15*power,.075,4900);
-  toneFx(1350,390,.047,'triangle',.07*power,.045);
-  toneFx(126,40,.16,'sine',.13*power,.052);
-  if(emperor){
-   toneFx(205,105,.30,'sawtooth',.045*power,.01);
-   toneFx(130,72,.22,'triangle',.07*power,.045);
-   toneFx(72,48,.24,'sine',.07*power,.025);
-   noiseFx(.04*power,.16,1500);
-  }else{
-   toneFx(390,142,.09,'triangle',.07*power);
-   toneFx(182,63,.20,'sine',.10*power,.02);
-   noiseFx(.13*power,.11,5200);
-   noiseFx(.08*power,.18,1600);
-   toneFx(880,420,.04,'triangle',.018*power,.02);
-   toneFx(620,300,.055,'triangle',.018*power,.075);
-  }
- }else if(kind==='ranged'){
-  // Short transient, low body and faction-specific tail.
-  noiseFx(.24*power,.045,emperor?3800:7400);
-  if(emperor)toneFx(780,108,.17,'sawtooth',.065*power);
-  else toneFx(310,68,.055,'square',.05*power);
-  toneFx(125,42,.20,'sine',.15*power);
-  toneFx(68,36,.24,'triangle',.12*power,.02);
-  toneFx(220,96,.055,'triangle',.05*power,.015);
-  noiseFx(.06*power,.10,520);
- }else if(kind==='deploy'){
-  if(emperor){toneFx(360,720,.28,'sine',.065);toneFx(540,1080,.32,'sine',.05,.10);toneFx(810,1220,.28,'triangle',.032,.19);}
-  else{toneFx(170,260,.13,'triangle',.08);toneFx(390,490,.20,'sine',.055,.08);}
+ primeAudio();const ctx=soundState.ctx;if(!ctx||!soundState.enabled)return;
+ if(ctx.state!=='running'){soundState.pending={kind,faction,weight};return;}
+ const power=Math.max(.7,Math.min(1,.72+Number(weight||1)*.025));
+ if(kind==='ranged'||kind==='cannon'){
+  const heavy=kind==='cannon';
+  impactNoise(.20*power,.045,1700,'highpass');
+  impactNoise(.16*power,heavy?.55:.19,heavy?650:1150,'lowpass',.012);
+  toneFx(heavy?82:140,36,heavy?.32:.11,'sine',.16*power);
+  impactNoise(.055*power,.055,3300,'bandpass',heavy?.16:.09);
+  if(faction==='emperors')impactNoise(.07*power,.2,2100,'bandpass',.015);
+ }else if(kind==='melee'){
+  impactNoise(.09*power,.065,900,'highpass');
+  impactNoise(.22*power,.075,2300,'bandpass',.035);
+  impactNoise(.09*power,.19,650,'lowpass',.04);
+  toneFx(110,38,.10,'sine',.13*power,.035);
  }else if(kind==='skill'){
-  toneFx(emperor?880:420,emperor?210:180,.28,'sawtooth',.05);
-  toneFx(220,62,.22,'triangle',.075,.08);
+  impactNoise(.12,.11,1800,'bandpass');
+  impactNoise(.08,.23,480,'lowpass',.03);
+  toneFx(90,38,.15,'sine',.08);
+ }else if(kind==='deploy'){
+  impactNoise(.08,.07,1200,'bandpass');
+  impactNoise(.06,.11,650,'lowpass',.09);
  }
 }
+let enemyAttackSounds=[];
+const audibleAttack=WarpfrontGame.prototype.attack;
+WarpfrontGame.prototype.attack=function(side,actorId,targetId,mode){
+ const actor=actorId==='commander'?null:this.find(side,actorId),card=actor?CARDS[actor.card]:null;
+ const result=audibleAttack.call(this,side,actorId,targetId,mode);
+ if(this===engine&&side==='e'&&result==='')enemyAttackSounds.push({kind:mode==='近战'?'melee':card&&card.cost>=5&&CARD_CLASSIFICATION[actor.card]?.type!=='infantry'?'cannon':'ranged',faction:this.s.enemyFaction});
+ return result;
+};
 function combatSnapshot(){const s=state();return {playerHP:s.playerHP,enemyHP:s.enemyHP,playerCmdArmor:s.playerCmdArmor,enemyCmdArmor:s.enemyCmdArmor,playerUnits:s.playerUnits.map(u=>({...u})),enemyUnits:s.enemyUnits.map(u=>({...u})),logs:s.logs.slice()};}
 function makeDamageFloat(el,amount,hpLoss,armorLoss){if(!el||amount<=0)return;const f=document.createElement('span');f.className='float-damage'+(hpLoss===0&&armorLoss>0?' armor':'');f.textContent=hpLoss>0?'−'+hpLoss+' HP'+(armorLoss>0?' / −'+armorLoss+' ARM':''):'−'+armorLoss+' ARM';el.appendChild(f);setTimeout(()=>f.remove(),1100);}
 function animateCombat(before,meta={}){if(!before)return;const after=combatSnapshot(),root=$('view'),events=[];for(const side of ['player','enemy']){const key=side==='player'?'playerUnits':'enemyUnits',oldMap=new Map(before[key].map(u=>[u.uid,u])),nowMap=new Map(after[key].map(u=>[u.uid,u]));for(const [id,old] of oldMap){const now=nowMap.get(id),hpNow=now?now.hp:0,armorNow=now?now.armor:0,hpLoss=Math.max(0,old.hp-hpNow),armorLoss=Math.max(0,old.armor-armorNow),total=hpLoss+armorLoss;if(total>0)events.push({side,id,hpLoss,armorLoss,total,dead:!now,card:old.card});}}
@@ -3649,7 +3653,7 @@ for(const side of ['player','enemy']){const h=side==='player'?'playerHP':'enemyH
 if(meta.kind==='skill'&&meta.actorId!==undefined&&meta.actorId!==null){const caster=meta.actorId==='commander'?root.querySelector(`[data-entity="commander"][data-side="${meta.actorSide==='e'?'e':'p'}"]`):root.querySelector(`[data-entity="unit"][data-unit-id="${meta.actorId}"]`);if(caster){caster.classList.remove('fx-skill-cast');void caster.offsetWidth;caster.classList.add('fx-skill-cast');}}if(!events.length){if(meta.kind==='skill')playCombatSound('skill',meta.faction||'cadia');return;}const battlefield=root.querySelector('.battlefield');let heaviest=events.slice().sort((a,b)=>b.total-a.total)[0];if(battlefield){battlefield.classList.remove('fx-global-impact');void battlefield.offsetWidth;battlefield.classList.add('fx-global-impact');}
 for(const ev of events){const selector=ev.commander?`[data-entity="commander"][data-side="${ev.side==='player'?'p':'e'}"]`:`[data-entity="unit"][data-unit-id="${ev.id}"]`;const el=root.querySelector(selector);if(el){el.classList.remove('fx-hit','fx-hit-melee','fx-hit-ranged','fx-hit-skill');void el.offsetWidth;const hitMode=meta.kind==='skill'?'skill':(meta.mode==='远程'?'ranged':'melee');el.classList.add('fx-hit','fx-hit-'+hitMode);makeDamageFloat(el,ev.total,ev.hpLoss,ev.armorLoss);}}
 if(meta.actorId!==undefined&&meta.actorId!==null&&meta.actorId!=='commander'){const actor=root.querySelector(`[data-entity="unit"][data-unit-id="${meta.actorId}"]`);if(actor)actor.classList.add('fx-attacking-'+(meta.mode==='远程'?'ranged':'melee'));}
-const actorCard=(meta.actorSide==='e'?after.enemyUnits:after.playerUnits).find(u=>u.uid===meta.actorId)?.card;const faction=meta.faction||(actorCard>=20?'emperors':'cadia');playCombatSound(meta.kind|| (meta.mode==='远程'?'ranged':'melee'),faction,heaviest.total);
+const actorCard=(meta.actorSide==='e'?after.enemyUnits:after.playerUnits).find(u=>u.uid===meta.actorId)?.card;const faction=meta.faction||(actorCard>=20?'emperors':'cadia');if(!meta.skipSound){const actor=(meta.actorSide==='e'?before.enemyUnits:before.playerUnits).find(u=>u.uid===meta.actorId),heavy=actor&&CARDS[actor.card].cost>=5&&CARD_CLASSIFICATION[actor.card]?.type!=='infantry';playCombatSound(meta.kind||(meta.mode==='远程'?(heavy?'cannon':'ranged'):'melee'),faction,heaviest.total);}
 const toast=root.querySelector('#combatToast');if(toast){
  const newLogCount=Math.max(0,(after.logs||[]).length-(before.logs||[]).length);
  const detailedLogs=(after.logs||[]).slice(0,newLogCount)
@@ -3664,7 +3668,7 @@ function animateDeploy(uid,faction){const el=$('view').querySelector(`[data-enti
 function soundToggle(){const b=$('soundToggle'),label=$('soundLabel');if(soundState.enabled&&(!soundState.ctx||soundState.ctx.state!=='running')){primeAudio();if(label)label.textContent='音效 · 已解锁';return;}soundState.enabled=!soundState.enabled;if(b)b.setAttribute('aria-pressed',String(soundState.enabled));if(label)label.textContent='音效 · '+(soundState.enabled?'开启':'静音');if(soundState.enabled){primeAudio();toneFx(520,760,.12,'sine',.045);}else stopBattleAmbience();}
 
 function reset(){engine.reset();page='battle';notice='战局已重置。';render();}
-function endTurn(){if(state().turnBusy)return;const before=combatSnapshot();engine.endTurn();notice='敌方行动阶段已完成。';render();requestAnimationFrame(()=>animateCombat(before,{actorSide:'e',mode:'远程',faction:eFaction}));}
+function endTurn(){if(state().turnBusy)return;const before=combatSnapshot();enemyAttackSounds=[];engine.endTurn();notice='敌方行动阶段已完成。';render();const sounds=enemyAttackSounds.slice();requestAnimationFrame(()=>animateCombat(before,{actorSide:'e',mode:'远程',faction:eFaction,skipSound:true}));sounds.forEach((sound,i)=>setTimeout(()=>playCombatSound(sound.kind,sound.faction),i*110));}
 function click(e){if(activeCardDetail!==null&&e.target.classList&&e.target.classList.contains('card-detail-overlay')){activeCardDetail=null;render();return;}if(e.target.closest('#soundToggle')){soundToggle();return;}if(e.target.closest('#musicToggle')){musicToggle();return;}if(e.target.closest('[data-act]'))primeAudio();const tab=e.target.closest('[data-tab]');if(tab){page=tab.dataset.tab;render();return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,s=state();
  if(a==='deploy'&&CARDS[Number(b.dataset.card)]?.kind==='tactic'){
   const index=Number(b.dataset.index),card=CARDS[Number(b.dataset.card)];
