@@ -3002,7 +3002,7 @@ function applyConfiguration(){
   const valid=(f,k)=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k);
   const def=(f,side)=>f==='emperors'?'emperors':f==='catachan'?(side==='p'?'marbo':'straken'):(side==='p'?'steel':'cadia');
   const pc=valid(pfv,pl?.value)?pl.value:valid(pfv,pLeader)?pLeader:def(pfv,'p'),ec=valid(efv,el?.value)?el.value:valid(efv,eLeader)?eLeader:def(efv,'e');
-  const st=window.WARPFRONT_45.initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st),expected=f=>f==='cadia'?32:f==='emperors'?14:25;
+  const st=window.WARPFRONT_45.initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st),expected=f=>f==='cadia'?32:f==='emperors'?16:28;
   for(const [side,f] of [['p',pfv],['e',efv]]){const hand=side==='p'?next.s.playerHand:next.s.enemyHand,deck=side==='p'?next.s.playerDeck:next.s.enemyDeck,hp=side==='p'?next.s.playerHP:next.s.enemyHP,max=side==='p'?next.s.playerMaxHP:next.s.enemyMaxHP,eh=f==='cadia'?45:f==='emperors'?40:LEADERS[side==='p'?pc:ec].hp;const opening=side==='p'?3:4;if(hand.length!==opening||deck.length!==expected(f)-opening||hp!==eh||max!==eh)throw new Error('派系卡组初始化校验失败');}
   engine=next;pFaction=pfv;eFaction=efv;pLeader=pc;eLeader=ec;page='battle';const label=f=>f==='emperors'?'帝皇之子':f==='catachan'?'卡塔昌丛林突击军':'星界军';notice='配置已应用：我方'+label(pFaction)+'，敌方'+label(eFaction)+'。新战役开始！';render();return true;
  }catch(err){notice='应用配置失败：'+(err&&err.message?err.message:'未知错误')+'。请检查选择后重试。';render();return false;}
