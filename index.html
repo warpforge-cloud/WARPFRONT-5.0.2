@@ -3599,8 +3599,9 @@ proto.playTactic=function(side,index,targetId=null){
  if(!Number.isInteger(i)||i<0||i>=hand.length||this.s[this.energyKey(side)]<c.cost)return false;
  const enemy=side==='p'?'e':'p',allies=this.units(side),foes=this.units(enemy);
  const target=targetId===null?null:this.find(side,targetId);
+ if(c.effect==='combatStim'&&!target)target=allies.slice().sort((x,y)=>(y.ready?1:0)-(x.ready?1:0)||(C[y.card].m+C[y.card].r)-(C[x.card].m+C[x.card].r))[0]||null;
+ if(c.effect==='perfection'&&!target)target=allies.slice().sort((x,y)=>(C[y.card].m+C[y.card].r)-(C[x.card].m+C[x.card].r))[0]||null;
  if(c.effect==='combatStim'&&!target)return false;
- if(c.effect==='perfection'&&!target&&allies.length)return false;
  if(['hypnoticMusk','lash','pride','excessCruelty','symphony','ecstasyOverload'].includes(c.effect)&&!foes.length&&c.effect!=='pride')return false;
  switch(c.effect){
   case 'ecstasyOverload':foes.forEach(v=>{v.attackDown=1;v.attackDownTurns=1;});break;
