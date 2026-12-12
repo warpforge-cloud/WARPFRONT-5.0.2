@@ -3524,7 +3524,7 @@ api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
  return st;
 };
 const oldSpawn=P.spawn;
-P.spawn=function(side,id,token=false){const u=oldSpawn.call(this,side,id,token);if(u&&id>=start&&id<start+9){u.hpMax=C[id].hp;u.skillUsesByIndex={};if(C[id].armor)u.armor=C[id].armor;if(id===start+2)u.armor=1;}return u;};
+P.spawn=function(side,id,token=false){const u=oldSpawn.call(this,side,id,token);if(u&&id>=start&&id<start+9){u.hpMax=C[id].hp;u.skillUsesByIndex={};if(C[id].armor)u.armor=C[id].armor;if(id===start+2)u.armor=1;if(id===start+3){const choices=['guard','flank','armor','hidden'];const pick=choices[Math.floor(Math.random()*choices.length)];if(pick==='guard')u.permanentGuard=true;else if(pick==='flank')u.flank=true;else if(pick==='armor')u.armor=(u.armor||0)+1;else u.hidden=true;this.log('基因改造体集结：获得随机正面特性（'+pick+'）。');}}return u;};
 const oldPower=P.unitPower;
 P.unitPower=function(u,side,mode){if(u&&u.card===start+8)return 0;let v=oldPower.call(this,u,side,mode);if(u&&u.card===start+3&&u.ecBonus){v+=mode==='近战'?u.ecBonus.m||0:u.ecBonus.r||0;}if(u&&u.card===start+7&&mode==='远程')v+=u.blastActive?2:1;return v;};
 const oldBegin=P.beginSide;
@@ -3537,6 +3537,7 @@ const frenzy=(game,side,u)=>{
  if(u.card===start+2)u.armor=(u.armor||0)+1;
  if(u.card===start+3){const choices=['guard','flank','armor','hidden'];const pick=choices[Math.floor(Math.random()*choices.length)];if(pick==='guard')u.permanentGuard=true;else if(pick==='flank')u.flank=true;else if(pick==='armor')u.armor=(u.armor||0)+1;else u.hidden=true;game.log('基因改造体狂喜：获得随机正面特性（'+pick+'）。');}
  if(u.card===start+4)u.hidden=true;
+ if(u.card===start+8){for(const a of game.units(side)){a.tempR=(a.tempR||0)+1;}}
  if(u.card===start+6)game.damageCommander(side==='p'?'e':'p',2);
  if(u.card===start+7)u.blastActive=true;
 };
@@ -3549,7 +3550,7 @@ P.playTactic=function(side,index,targetId=null){const h=this.hand(side),ci=h[Num
  switch(c.effect){
  case 'ecstasyStimms':target.tempM=(target.tempM||0)+2;this.damageUnit(side,target.uid,1,'技能',enemy);break;
  case 'excessiveCruelty':{const alive=!!this.find(enemy,target.uid);this.damageUnit(enemy,target.uid,2,'技能',side);if(alive&&!this.find(enemy,target.uid))this.damageCommander(side,1);break;}
- case 'sensoryOverload':for(const u of foes)u.attackDown=2;this.draw(side);break;
+ case 'sensoryOverload':for(const u of foes){u.attackDown=2;u.attackDownTurns=1;}this.draw(side);break;
  case 'danceEcstasy':for(const u of ally.slice())frenzy(this,side,u);break;
  case 'endlessCraving':this.draw(side);this.draw(side);this.damageCommander(side,2);break;
  case 'agonisingLash':{const d=target.hp<(target.hpMax||C[target.card].hp)?3:1;this.damageUnit(enemy,target.uid,d,'技能',side);break;}
@@ -3558,7 +3559,7 @@ P.playTactic=function(side,index,targetId=null){const h=this.hand(side),ci=h[Num
  case 'sinOfPride':if(Math.max(this.unitPower(target,enemy,'近战'),this.unitPower(target,enemy,'远程'))<5)return false;this.damageUnit(enemy,target.uid,999,'技能',side,{ignoreArmor:true});break;
  default:return oldTactic.call(this,side,index,targetId);
  }
- h.splice(Number(index),1);this.s[this.energyKey(side)]-=c.cost;this.discard(side).push(ci);this.log((side==='p'?'我方':'敌方')+'施展计谋：'+c.name+'。');return true;
+ h.splice(Number(index),1);this.s[this.energyKey(side)]-=c.cost;this.discard(side).push(ci);for(const u of this.units(side))if(u.card===start+1){u.tempM=(u.tempM||0)+1;u.tempR=(u.tempR||0)+1;}this.log((side==='p'?'我方':'敌方')+'施展计谋：'+c.name+'。');return true;
 };
 const oldDeploy=P.deploy;
 P.deploy=function(side,index){const ci=this.hand(side)[Number(index)];const ok=oldDeploy.call(this,side,index);if(ok&&ci===start+1){for(const u of this.units(side))if(u.card===start+1){u.tempM=(u.tempM||0)+1;u.tempR=(u.tempR||0)+1;}}return ok;};
