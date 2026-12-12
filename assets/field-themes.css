@@ -1,0 +1,9 @@
+body[data-player-faction="cadia"]{--field:#b8cbbb;--plate:#1a2529;--edge:#81978d;--grain:repeating-linear-gradient(0deg,transparent 0 5px,#80a9a009 5px 6px)}
+body[data-player-faction="emperors"]{--field:#ebc690;--plate:#302037;--edge:#b48baf;--grain:repeating-linear-gradient(135deg,transparent 0 14px,#ddaecc0a 14px 16px)}
+body[data-player-faction="catachan"]{--field:#d1d79c;--plate:#252e20;--edge:#92a364;--grain:repeating-linear-gradient(60deg,transparent 0 11px,#91ab630c 11px 16px)}
+body[data-player-faction] .panel,body[data-player-faction] .battlefield,body[data-player-faction] .card{background:var(--grain),linear-gradient(155deg,var(--plate),#111416 88%);border-color:var(--edge)}
+body[data-player-faction] .brand,body[data-player-faction] .console-title{color:var(--field)}
+body[data-player-faction] .unit[data-faction=cadia]{border-left:3px solid #92b1ac;background:linear-gradient(110deg,#213136,#161a1c)}
+body[data-player-faction] .unit[data-faction=emperors]{border-left:3px double #efc79a;background:linear-gradient(120deg,#42263e,#211a29)}
+body[data-player-faction] .unit[data-faction=catachan]{border-left:3px solid #a5b875;background:repeating-linear-gradient(60deg,transparent 0 12px,#93aa5e09 12px 15px),linear-gradient(110deg,#303822,#161e16)}
+button:focus-visible{outline:2px solid var(--field,#eee);outline-offset:2px}
