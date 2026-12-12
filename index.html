@@ -3083,9 +3083,11 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 })();
 </script>
 
-<link rel="stylesheet" href="assets/field-themes.css?v=3">
+<link rel="stylesheet" href="assets/field-themes.css?v=4">
 <script src="assets/field-orders.js"></script>
 <script src="assets/tactical-planner.js"></script>
+<script src="assets/official-media.js"></script>
+<script src="assets/combat-samples.js"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
 const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS}=window.WARPFRONT_45;
@@ -3101,36 +3103,29 @@ function cardClassificationBadges(ci){
   return '<span class="badge class-chip">'+(CARD_TYPE_LABELS[meta.type]||'单位')+'</span><span class="badge class-chip">'+(CARD_ROLE_LABELS[meta.role]||'通用')+'</span>';
 }
 
-const DETAIL_PHOTO_MAP={4:'commissar',6:'command',29:'fabius'};
+
 function cardArtwork(ci){
  const c=CARDS[ci],meta=CARD_CLASSIFICATION[ci]||{type:'infantry',role:'support'};
- const portrait=DETAIL_PHOTO_MAP[ci];
- if(portrait)return '<div class="card-art-photo photo-'+portrait+'" role="img" aria-label="'+esc(c.name)+'肖像"></div>';
- const f=c.faction||'cadia',palette=f==='catachan'?['#9bbf73','#27452f','#d5e4a8']:f==='emperors'?['#c18bcf','#41294e','#f0d59b']:['#b9c69b','#2b3c3c','#e0d1a1'];
- const id='art-'+ci,seed=ci*17+31,rot=seed%28-14;
- let crest='';
- if(f==='catachan')crest='<path d="M400 65 C350 110 346 160 400 196 C454 160 450 110 400 65Z" fill="none" stroke="'+palette[2]+'" stroke-width="5"/><path d="M400 82 C393 124 374 150 354 170 M400 82 C407 124 426 150 446 170" fill="none" stroke="'+palette[0]+'" stroke-width="5" stroke-linecap="round"/>';
- else if(f==='emperors')crest='<path d="M400 65 L448 132 L400 199 L352 132Z" fill="none" stroke="'+palette[2]+'" stroke-width="5"/><circle cx="400" cy="132" r="28" fill="none" stroke="'+palette[0]+'" stroke-width="5"/><path d="M400 82V182 M350 132H450" stroke="'+palette[0]+'" stroke-width="3" opacity=".55"/>';
- else crest='<path d="M400 70 L457 106 L443 170 L400 205 L357 170 L343 106Z" fill="none" stroke="'+palette[2]+'" stroke-width="5"/><path d="M400 87 L400 183 M359 127 L441 127" stroke="'+palette[0]+'" stroke-width="5" stroke-linecap="round"/><circle cx="400" cy="127" r="17" fill="none" stroke="'+palette[2]+'" stroke-width="4"/>';
- let silhouette='';
- if(meta.type==='vehicle')silhouette='<path d="M260 185 L300 143 L500 143 L540 185 L526 228 L274 228Z" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5"/><path d="M300 143 L330 112 L470 112 L500 143" fill="none" stroke="'+palette[0]+'" stroke-width="5"/><circle cx="320" cy="238" r="20" fill="'+palette[1]+'" stroke="'+palette[2]+'" stroke-width="4"/><circle cx="400" cy="238" r="20" fill="'+palette[1]+'" stroke="'+palette[2]+'" stroke-width="4"/><circle cx="480" cy="238" r="20" fill="'+palette[1]+'" stroke="'+palette[2]+'" stroke-width="4"/>';
- else if(meta.type==='walker'||meta.type==='titan')silhouette='<path d="M346 115 L370 96 L430 96 L454 115 L444 185 L416 202 L384 202 L356 185Z" fill="'+palette[0]+'" fill-opacity=".2" stroke="'+palette[2]+'" stroke-width="5"/><path d="M365 190 L340 240 L315 263 M435 190 L460 240 L485 263 M350 240 L384 249 M450 240 L416 249" fill="none" stroke="'+palette[2]+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="400" cy="142" r="15" fill="'+palette[2]+'" opacity=".75"/>';
- else if(meta.type==='aircraft')silhouette='<path d="M400 83 L424 143 L540 187 L535 204 L423 185 L414 235 L443 250 L438 263 L400 250 L362 263 L357 250 L386 235 L377 185 L265 204 L260 187 L376 143Z" fill="'+palette[0]+'" fill-opacity=".16" stroke="'+palette[2]+'" stroke-width="5" stroke-linejoin="round"/>';
- else silhouette='<circle cx="400" cy="115" r="34" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5"/><path d="M334 222 C340 166 366 150 400 150 C434 150 460 166 466 222Z" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5" stroke-linejoin="round"/><path d="M366 174 L340 202 M434 174 L460 202" stroke="'+palette[0]+'" stroke-width="9" stroke-linecap="round"/>';
- return '<svg viewBox="0 0 800 310" role="img" aria-label="'+esc(c.name)+' 阵营兵种插画" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+palette[1]+'"/><stop offset="1" stop-color="#0b141b"/></linearGradient><radialGradient id="'+id+'glow"><stop offset="0" stop-color="'+palette[0]+'" stop-opacity=".35"/><stop offset="1" stop-color="'+palette[0]+'" stop-opacity="0"/></radialGradient></defs><rect width="800" height="310" fill="url(#'+id+')"/><ellipse cx="400" cy="155" rx="280" ry="190" fill="url(#'+id+'glow)"/><g opacity=".22" stroke="'+palette[2]+'" fill="none"><circle cx="400" cy="155" r="126" stroke-width="2"/><circle cx="400" cy="155" r="102" stroke-width="1.5"/><path d="M65 155H250 M550 155H735 M400 18V50 M400 260V292" stroke-width="2"/></g><g transform="rotate('+rot+' 400 155)">'+crest+silhouette+'</g><g fill="'+palette[2]+'" opacity=".55"><circle cx="'+(120+seed%30)+'" cy="72" r="3"/><circle cx="'+(650-seed%40)+'" cy="235" r="4"/><circle cx="180" cy="218" r="2"/><circle cx="620" cy="88" r="2"/></g></svg>';
+ const official=window.WFOfficialMedia.get(c,ci);
+ if(official.provided)return '<div class="provided-portrait" role="img" aria-label="'+esc(c.name)+'角色肖像"></div>';
+ return '<div class="official-unit-art" role="img" aria-label="'+esc(c.name)+' · '+esc(official.label)+'" style="background-size:'+(window.WFOfficialMedia.cols*100)+'% '+(window.WFOfficialMedia.rows*100)+'%;background-position:'+official.x+'% '+official.y+'%"></div>';
 }
+
 function cardDetailModal(ci){
  const c=CARDS[ci];if(!c)return '';
  const faction=c.faction||'cadia',meta=CARD_CLASSIFICATION[ci]||{type:'infantry',role:'support'};
  const type=CARD_TYPE_LABELS[meta.type]||'单位',role=CARD_ROLE_LABELS[meta.role]||'通用';
+ const official=window.WFOfficialMedia.get(c,ci);
  const skills=engine.skillList({card:ci})||[];
  const active=skills.filter(x=>!x.passive),extraPassive=skills.filter(x=>x.passive);
  const fee=x=>x.dynamicCost?'动态费用':Number(x.cost)===0?'免费':x.cost+' 能量';
- const skillMarkup=active.length?active.map(x=>'<div class="card-detail-skill"><div class="card-detail-skill-head"><b>'+esc(x.name)+'</b><span class="card-detail-cost">'+fee(x)+'</span></div><p>'+esc(x.desc||'技能效果以战场实际结算为准。')+'</p></div>').join(''):'<p>该单位没有主动技能。</p>';
+ const skillTitle=x=>String(x.name).split(/[：:]/)[0];
+ const skillDescription=x=>{const desc=x.desc||'技能效果以战场实际结算为准。';return desc.startsWith(skillTitle(x)+'：')?desc.slice(skillTitle(x).length+1):desc;};
+ const skillMarkup=active.length?active.map(x=>'<div class="card-detail-skill"><div class="card-detail-skill-head"><b>'+esc(skillTitle(x))+'</b><span class="card-detail-cost">'+fee(x)+'</span></div><p>'+esc(skillDescription(x))+'</p></div>').join(''):'<p>该单位没有主动技能。</p>';
  const passiveText=(c.passive&&c.passive!=='无。'&&c.passive!=='无')?esc(c.passive):'无额外被动效果。';
  const passiveMarkup=passiveText+(extraPassive.length?'<div class="card-detail-skill">'+extraPassive.map(x=>'<p><b>'+esc(x.name)+'：</b>'+esc(x.desc||'触发型被动效果。')+'</p>').join('')+'</div>':'');
  const factionLabel=faction==='catachan'?'卡塔昌丛林突击军':faction==='emperors'?'帝皇之子':'星界军';
- return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork'+(DETAIL_PHOTO_MAP[ci]?' photo-art':'')+'">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>PASSIVE · 被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>ACTIVE · 主动技能与费用</h3>'+skillMarkup+'</section><div class="card-detail-note">'+(DETAIL_PHOTO_MAP[ci]?'根据提供素材裁切的角色肖像 · 卡牌效果读取当前游戏数据':'原创阵营 / 兵种矢量插画 · 卡牌效果读取当前游戏数据')+'</div></div></section></div>';
+ return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork official-photo">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>主动技能</h3>'+skillMarkup+'</section><details class="card-detail-note"><summary>素材来源</summary>'+(official.source?'<a href="'+esc(official.source)+'" target="_blank" rel="noopener noreferrer">'+esc(official.label)+' · Games Workshop / Warhammer Community</a>':esc(official.label))+'</details></div></section></div>';
 }
 
 function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/9</div></div>`;}
@@ -3467,7 +3462,7 @@ function installCatachanImageFallback(){
   if(img.complete&&img.naturalWidth===0)fallback();
  });
 }
-function render(){const s=state();const factionSub=document.querySelector(".brand-sub");if(factionSub)factionSub.textContent=s.playerFaction==="emperors"?"帝皇之子 · 完美与狂欢":s.playerFaction==="catachan"?"卡塔昌 · 死亡世界生存者":"星界军 · 卡迪亚屹立不倒";document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
+function render(){const s=state();const emblem=document.querySelector('.brand-mark');if(emblem)emblem.innerHTML='<img src="assets/'+(s.playerFaction==='emperors'?'chaos-star.svg':'aquila.webp')+'" alt="'+(s.playerFaction==='emperors'?'混沌八芒星':'帝国双头鹰')+'">';const factionSub=document.querySelector(".brand-sub");if(factionSub)factionSub.textContent=s.playerFaction==="emperors"?"WARHAMMER 40,000 · 帝皇之子":s.playerFaction==="catachan"?"WARHAMMER 40,000 · 卡塔昌":"WARHAMMER 40,000 · 星界军";document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null,ambient:null};
 const musicState={enabled:false,timer:null,nextBar:0,barIndex:0,master:null};
 const MUSIC_BPM=78,MUSIC_BEAT=60/MUSIC_BPM,MUSIC_BAR=MUSIC_BEAT*4;
@@ -3572,6 +3567,7 @@ function primeAudio(){
   soundState.noise=n;
  }
  const c=soundState.ctx;
+ window.WFCombatSamples?.prepare(c);
  if(c.state==='suspended')c.resume().then(()=>{
   if(soundState.enabled&&soundState.pending&&c.state==='running'){const pending=soundState.pending;soundState.pending=null;playCombatSound(pending.kind,pending.faction,pending.weight);}
   if(soundState.enabled)startBattleAmbience();
@@ -3617,6 +3613,7 @@ function playCombatSound(kind,faction='cadia',weight=1){
  primeAudio();const ctx=soundState.ctx;if(!ctx||!soundState.enabled)return;
  if(ctx.state!=='running'){soundState.pending={kind,faction,weight};return;}
  const power=Math.max(.7,Math.min(1,.72+Number(weight||1)*.025));
+ if(window.WFCombatSamples?.play(ctx,kind,power))return;
  if(kind==='ranged'||kind==='cannon'){
   const heavy=kind==='cannon';
   impactNoise(.20*power,.045,1700,'highpass');
