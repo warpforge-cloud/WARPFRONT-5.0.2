@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>WARPFRONT 5.5 · 卡塔昌步兵与计谋扩展</title>
+<title>WARPFRONT 5.6 · 卡塔昌步兵与计谋扩展</title>
 <style id="card-detail-styles">
 body.card-detail-open{overflow:hidden}
 .detail-btn{width:100%;margin-top:8px;border-color:#566a78;background:linear-gradient(135deg,#243440,#17232c);color:#dbe6eb}
@@ -77,7 +77,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;ba
 @media(max-width:420px){body{padding-left:8px;padding-right:8px}.top-brand{gap:9px}.brand{font-size:19px;letter-spacing:.12em}.brand-sub{font-size:8px;letter-spacing:.15em}.brand-mark{width:35px;height:35px;border-radius:10px}.top-actions{gap:5px}.sound-toggle{padding:9px 10px;font-size:10px}.topstats{gap:5px}.stat{padding:9px 8px;border-radius:11px}.statlabel{font-size:9px}.statval{font-size:19px}.tabs{gap:4px;padding:4px}.tabs .btn{padding:10px 5px;font-size:10px}.cards{grid-template-columns:1fr}.leader-card{border-radius:15px}.leader-head{padding:14px 13px 10px}.leader-body,.leader-actions{padding-left:13px;padding-right:13px}.leader-name{font-size:17px}.panel{padding:12px}.unit{border-radius:13px}.battlefield-title{font-size:9px}.readout-box b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* WARPFRONT 5.5 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
+/* WARPFRONT 5.6 visual repair pass: preserve side-by-side battle columns and prevent header collisions. */
 .unit-heading{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start;gap:9px;min-width:0;padding-right:2px}
 .unit-heading .unitname{min-width:0;max-width:none;overflow-wrap:anywhere;word-break:break-word;line-height:1.28;padding:2px 0}
 .unit-heading .unit-mark{position:relative;inset:auto;width:32px;height:32px;min-width:32px;border-radius:10px;font-size:9px}
@@ -257,7 +257,7 @@ body{padding-bottom:112px}
 .unit.faction-catachan:before{background:linear-gradient(#b9d48a,#63864d)}
 
 
-/* WARPFRONT 5.5 faction-themed battlefield ornaments. Decorative only. */
+/* WARPFRONT 5.6 faction-themed battlefield ornaments. Decorative only. */
 .battlefield{isolation:isolate;background:radial-gradient(ellipse at 12% 0%,rgba(91,138,160,.14),transparent 40%),radial-gradient(ellipse at 88% 0%,rgba(157,84,99,.12),transparent 40%),linear-gradient(160deg,#111b24,#0c131a 76%)}
 .battlefield[data-player-faction="catachan"],.battlefield[data-enemy-faction="catachan"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(94,135,67,.23),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(65,105,57,.13),transparent 37%),linear-gradient(160deg,#111b20,#0b1517 76%)}
 .battlefield[data-player-faction="emperors"],.battlefield[data-enemy-faction="emperors"]{background-image:radial-gradient(ellipse at 0% 0%,rgba(139,70,153,.2),transparent 43%),radial-gradient(ellipse at 100% 100%,rgba(180,139,78,.11),transparent 36%),linear-gradient(160deg,#181321,#0d1119 76%)}
@@ -297,11 +297,11 @@ body{padding-bottom:112px}
 <div class="topstats" id="stats"></div>
 <nav class="tabs"><button class="btn primary" data-tab="battle">战场</button><button class="btn" data-tab="cards">卡牌区</button><button class="btn" data-tab="config">配置区</button></nav>
 <div id="view"></div><div id="notice" class="status" aria-live="polite"></div>
-<div class="footer">WARPFRONT 5.5 · 卡塔昌优化：新增7张步兵与5张计谋卡；保留原有特色卡与回合规则。</div>
+<div class="footer">WARPFRONT 5.6 · 卡塔昌优化：新增7张步兵与5张计谋卡；保留原有特色卡与回合规则。</div>
 <nav class="bottom-rule-nav" aria-label="规则入口">
   <button class="btn bottom-rule-button" type="button" data-tab="rules" aria-label="打开游戏规则">
     <span class="rule-book-mark" aria-hidden="true">§</span>
-    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.5</small></span>
+    <span class="rule-book-copy"><b>规则</b><small>FIELD MANUAL · 5.6</small></span>
     <span class="rule-book-arrow" aria-hidden="true">↗</span>
   </button>
 </nav>
@@ -2943,7 +2943,7 @@ return `
     <p>战场单位卡会另外显示当前生命、护甲、实时攻击值、待命/可行动状态，以及本回合技能使用情况。长篇技能说明收纳在详情面板中，战场保持简洁。</p>
     <div class="rules-callout">本规则页是玩法说明，不会改变战役配置、卡牌数据、伤害计算、AI 行动或任何胜负判定。需要查看某张卡的精确效果时，以卡牌区当前显示的数据为准。</div>
   </section>
-  <div class="rules-footnote">WARPFRONT 5.5 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
+  <div class="rules-footnote">WARPFRONT 5.6 · FIELD MANUAL · 规则说明以当前版本实际执行逻辑为准</div>
 </div>`;
 }
 
@@ -3002,8 +3002,8 @@ function applyConfiguration(){
   const valid=(f,k)=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k);
   const def=(f,side)=>f==='emperors'?'emperors':f==='catachan'?(side==='p'?'marbo':'straken'):(side==='p'?'steel':'cadia');
   const pc=valid(pfv,pl?.value)?pl.value:valid(pfv,pLeader)?pLeader:def(pfv,'p'),ec=valid(efv,el?.value)?el.value:valid(efv,eLeader)?eLeader:def(efv,'e');
-  const st=window.WARPFRONT_45.initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st),expected=f=>f==='cadia'?32:f==='emperors'?35:28;
-  for(const [side,f] of [['p',pfv],['e',efv]]){const hand=side==='p'?next.s.playerHand:next.s.enemyHand,deck=side==='p'?next.s.playerDeck:next.s.enemyDeck,hp=side==='p'?next.s.playerHP:next.s.enemyHP,max=side==='p'?next.s.playerMaxHP:next.s.enemyMaxHP,eh=f==='cadia'?45:f==='emperors'?40:LEADERS[side==='p'?pc:ec].hp;const opening=side==='p'?3:4;if(hand.length!==opening||deck.length!==expected(f)-opening||hp!==eh||max!==eh)throw new Error('派系卡组初始化校验失败');}
+  const st=window.WARPFRONT_45.initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st);
+  for(const [side,f] of [['p',pfv],['e',efv]]){const hand=side==='p'?next.s.playerHand:next.s.enemyHand,deck=side==='p'?next.s.playerDeck:next.s.enemyDeck,hp=side==='p'?next.s.playerHP:next.s.enemyHP,max=side==='p'?next.s.playerMaxHP:next.s.enemyMaxHP,eh=f==='cadia'?45:f==='emperors'?40:LEADERS[side==='p'?pc:ec].hp;const opening=side==='p'?3:4,pool=[...(hand||[]),...(deck||[])];if(!Array.isArray(hand)||!Array.isArray(deck)||hand.length!==opening||pool.some(id=>!Number.isInteger(id)||!CARDS[id])||new Set(pool).size!==pool.length||hp!==eh||max!==eh)throw new Error('派系卡组初始化校验失败：'+f+' / 手牌'+(hand?.length??'无')+' / 牌库'+(deck?.length??'无'));}
   engine=next;pFaction=pfv;eFaction=efv;pLeader=pc;eLeader=ec;page='battle';const label=f=>f==='emperors'?'帝皇之子':f==='catachan'?'卡塔昌丛林突击军':'星界军';notice='配置已应用：我方'+label(pFaction)+'，敌方'+label(eFaction)+'。新战役开始！';render();return true;
  }catch(err){notice='应用配置失败：'+(err&&err.message?err.message:'未知错误')+'。请检查选择后重试。';render();return false;}
 }
