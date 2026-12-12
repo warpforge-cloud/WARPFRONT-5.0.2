@@ -3002,7 +3002,7 @@ function applyConfiguration(){
   const valid=(f,k)=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k);
   const def=(f,side)=>f==='emperors'?'emperors':f==='catachan'?(side==='p'?'marbo':'straken'):(side==='p'?'steel':'cadia');
   const pc=valid(pfv,pl?.value)?pl.value:valid(pfv,pLeader)?pLeader:def(pfv,'p'),ec=valid(efv,el?.value)?el.value:valid(efv,eLeader)?eLeader:def(efv,'e');
-  const st=window.WARPFRONT_45.initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st),expected=f=>f==='cadia'?32:f==='emperors'?52:28;
+  const st=window.WARPFRONT_45.initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st),expected=f=>f==='cadia'?32:f==='emperors'?70:28;
   for(const [side,f] of [['p',pfv],['e',efv]]){const hand=side==='p'?next.s.playerHand:next.s.enemyHand,deck=side==='p'?next.s.playerDeck:next.s.enemyDeck,hp=side==='p'?next.s.playerHP:next.s.enemyHP,max=side==='p'?next.s.playerMaxHP:next.s.enemyMaxHP,eh=f==='cadia'?45:f==='emperors'?40:LEADERS[side==='p'?pc:ec].hp;const opening=side==='p'?3:4;if(hand.length!==opening||deck.length!==expected(f)-opening||hp!==eh||max!==eh)throw new Error('派系卡组初始化校验失败');}
   engine=next;pFaction=pfv;eFaction=efv;pLeader=pc;eLeader=ec;page='battle';const label=f=>f==='emperors'?'帝皇之子':f==='catachan'?'卡塔昌丛林突击军':'星界军';notice='配置已应用：我方'+label(pFaction)+'，敌方'+label(eFaction)+'。新战役开始！';render();return true;
  }catch(err){notice='应用配置失败：'+(err&&err.message?err.message:'未知错误')+'。请检查选择后重试。';render();return false;}
@@ -3480,44 +3480,171 @@ proto.aiUnitSkillPhase=function(){
 </script>
 
 <script>
-<script>
-(function installSafeEmperorCandidate(){
+(function installSafeEmperorExpansion(){
 'use strict';
 const api=window.WARPFRONT_45;
-if(!api||!api.CARDS||!api.EMPEROR_CARD_IDS||!api.WarpfrontGame)throw new Error('帝皇之子候选卡安装：游戏API不可用');
-if(api.__safeEmperorCandidate)return;
-if(api.CARDS.length!==76||api.EMPEROR_CARD_IDS.length!==16)throw new Error('帝皇之子候选卡基线校验失败');
-api.__safeEmperorCandidate=true;
-const C=api.CARDS;
-const id=C.length;
-C.push({
- name:'渴望者',cost:1,hp:2,m:1,r:1,inf:true,flank:true,faction:'emperors',
- passive:'侧翼：可以攻击敌方后排，但不能越过先锋护卫直接攻击指挥官。',
- skill:'无主动技能。',sc:0
-});
-api.EMPEROR_CARD_IDS.push(id);
-const classes=window.WARPFRONT_CARD_CLASSIFICATION||window.CARD_CLASSIFICATION;
-if(classes)classes[id]={type:'infantry',role:'assault'};
-const oldInit=api.initialGameForFaction;
+if(!api||!api.CARDS||!api.EMPEROR_CARD_IDS||!api.WarpfrontGame)throw new Error('帝皇之子扩充：游戏API不可用');
+if(api.__safeEmperorExpansion)return;
+const C=api.CARDS,proto=api.WarpfrontGame.prototype,classes=window.WARPFRONT_CARD_CLASSIFICATION||{};
+if(C.length!==76||api.EMPEROR_CARD_IDS.length!==16)throw new Error('帝皇之子扩充基线不符：'+C.length+'/'+api.EMPEROR_CARD_IDS.length);
+api.__safeEmperorExpansion=true;
+const desireId=C.length;
+C.push({name:'渴望者',cost:1,hp:2,m:1,r:1,inf:true,flank:true,faction:'emperors',passive:'侧翼：可以攻击敌方后排，但不能越过先锋护卫直接攻击指挥官。',skill:'无主动技能。',sc:0});
+api.EMPEROR_CARD_IDS.push(desireId);
+classes[desireId]={type:'infantry',role:'assault'};
+const first=C.length;
+const added=[
+{name:'凤凰卫队新兵',cost:2,hp:4,m:2,r:1,inf:true,faction:'emperors',passive:'受到的近战伤害-1。',skill:'凤凰冲锋：本回合近战攻击+2。',sc:1,skills:[{name:'凤凰冲锋',cost:1,target:'none',desc:'本回合近战攻击+2。'}]},
+{name:'色孽猎手',cost:3,hp:5,m:3,r:2,inf:true,faction:'emperors',passive:'无。',skill:'猎杀标记：对指定敌方单位造成2点技能伤害。',sc:1,skills:[{name:'猎杀标记',cost:1,target:'enemy',desc:'对指定敌方单位造成2点技能伤害。'}]},
+{name:'痛苦使徒',cost:3,hp:5,m:2,r:2,inf:true,faction:'emperors',passive:'无。',skill:'痛苦疗愈：指定友方单位恢复2点生命。',sc:1,skills:[{name:'痛苦疗愈',cost:1,target:'ally',desc:'指定友方单位恢复2点生命。'}]},
+{name:'噪音战士小队',cost:3,hp:5,m:2,r:3,inf:true,faction:'emperors',passive:'远程攻击无视护甲。',skill:'短促音爆：对指定敌方单位造成2点技能伤害。',sc:1,skills:[{name:'短促音爆',cost:1,target:'enemy',desc:'对指定敌方单位造成2点技能伤害。'}]},
+{name:'快乐追寻者',cost:2,hp:3,m:2,r:1,inf:true,flank:true,faction:'emperors',passive:'侧翼：可攻击敌方后排。',skill:'狂喜突进：本回合近战攻击+2。',sc:1,skills:[{name:'狂喜突进',cost:1,target:'none',desc:'本回合近战攻击+2。'}]},
+{name:'极乐狂信者',cost:2,hp:3,m:2,r:0,inf:true,faction:'emperors',passive:'每当友方单位支付献血生命代价，永久获得+1近战攻击。',skill:'无主动技能。',sc:0},
+{name:'色孽祭坛',cost:4,hp:6,m:0,r:0,faction:'emperors',passive:'只要存活，所有友方单位每回合每项主动技能可使用两次。',skill:'无主动技能。',sc:0},
+{name:'屠戮乐师',cost:3,hp:4,m:2,r:2,inf:true,faction:'emperors',passive:'每回合首次友方攻击成功后，对实际受击目标额外造成1点技能伤害。',skill:'无主动技能。',sc:0},
+{name:'感官超载',cost:3,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'ecstasyOverload',effectName:'感官超载',effectText:'敌方所有单位本回合攻击力-1。',passive:'计谋卡；结算后弃牌。',skill:'感官超载',sc:0},
+{name:'催眠麝香',cost:2,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'hypnoticMusk',effectName:'催眠麝香',effectText:'使当前攻击力最高的敌方单位眩晕一回合。',passive:'计谋卡；结算后弃牌。',skill:'催眠麝香',sc:0},
+{name:'折磨鞭笞',cost:2,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'lash',effectName:'折磨鞭笞',effectText:'随机对敌方单位造成两次1点技能伤害。',passive:'计谋卡；结算后弃牌。',skill:'折磨鞭笞',sc:0},
+{name:'完美主义',cost:3,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'perfection',effectName:'完美主义',effectText:'抽1张牌，并使一名友方单位本回合近战与远程攻击各+1。',passive:'计谋卡；结算后弃牌。',skill:'完美主义',sc:0},
+{name:'傲慢之罪',cost:4,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'pride',effectName:'傲慢之罪',effectText:'敌方指挥官受到2点伤害，敌方攻击力最高单位受到2点技能伤害。',passive:'计谋卡；结算后弃牌。',skill:'傲慢之罪',sc:0},
+{name:'战斗兴奋剂',cost:1,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'combatStim',effectName:'战斗兴奋剂',effectText:'指定友方单位本回合近战攻击+2。',passive:'计谋卡；结算后弃牌。',skill:'战斗兴奋剂',sc:0},
+{name:'过度残忍',cost:1,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'excessCruelty',effectName:'过度残忍',effectText:'对生命值最低的敌方单位造成2点技能伤害。',passive:'计谋卡；结算后弃牌。',skill:'过度残忍',sc:0},
+{name:'狂欢之舞',cost:2,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'dance',effectName:'狂欢之舞',effectText:'所有友方单位本回合近战攻击+1。',passive:'计谋卡；结算后弃牌。',skill:'狂欢之舞',sc:0},
+{name:'无尽渴望',cost:1,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'endlessWant',effectName:'无尽渴望',effectText:'抽取1张牌。',passive:'计谋卡；结算后弃牌。',skill:'无尽渴望',sc:0},
+{name:'毁灭交响曲',cost:4,hp:'—',m:'—',r:'—',kind:'tactic',faction:'emperors',effect:'symphony',effectName:'毁灭交响曲',effectText:'敌方所有单位受到1点技能伤害。',passive:'计谋卡；结算后弃牌。',skill:'毁灭交响曲',sc:0}
+];
+C.push(...added);
+for(let i=0;i<added.length;i++){
+ const id=first+i;api.EMPEROR_CARD_IDS.push(id);
+ classes[id]=added[i].kind==='tactic'?{type:'tactic',role:'command'}:{type:'infantry',role:i===1?'assault':i===7?'support':'support'};
+}
+const originalInit=api.initialGameForFaction;
 api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
- const st=oldInit(pc,ec,pf,ef);
- const add=(side)=>{
-  const hand=side==='p'?st.playerHand:st.enemyHand;
-  const deck=side==='p'?st.playerDeck:st.enemyDeck;
-  if(!hand.includes(id)&&!deck.includes(id))deck.push(id);
+ const st=originalInit(pc,ec,pf,ef);
+ const append=(side)=>{
+  const hk=side==='p'?'playerHand':'enemyHand',dk=side==='p'?'playerDeck':'enemyDeck';
+  const present=new Set([...(st[hk]||[]),...(st[dk]||[])]);
+  for(const id of api.EMPEROR_CARD_IDS)if(!present.has(id)){st[dk].push(id);present.add(id);}
  };
- if(pf==='emperors')add('p');
- if(ef==='emperors')add('e');
+ if(pf==='emperors')append('p');if(ef==='emperors')append('e');
  return st;
 };
-const init=api.initialGameForFaction('emperors','emperors','emperors','emperors');
-if(C.length!==77||api.EMPEROR_CARD_IDS.length!==17||new Set(api.EMPEROR_CARD_IDS).size!==17||
- !api.EMPEROR_CARD_IDS.includes(id)||C[id].faction!=='emperors'||
- init.playerHand.length!==3||init.enemyHand.length!==4||
- init.playerHand.includes(id)||!init.playerDeck.includes(id)||
- init.enemyHand.includes(id)||!init.enemyDeck.includes(id))throw new Error('帝皇之子渴望者卡牌注册／牌库自检失败');
-console.info('帝皇之子安全扩充自检通过：新增1张已有侧翼机制单位。');
+const oldCan=proto.canSkill;
+proto.canSkill=function(side,u,index=0,target=null){
+ const altar=this.units(side).some(x=>x.card===first+6);
+ if(altar&&u&&u.card>=20&&u.card<first+8&&!u.stunnedThisTurn&&!u.silencedThisTurn){
+  const sk=this.skillList(u)[index],counts=u.skillUsesByIndex||(u.skillUsesByIndex={});
+  if(!sk||(sk.passive&&!u.raptorBoostPending)||(sk.oncePerCard&&u.hpCapSkillUsed))return false;
+  if((counts[index]||0)>=2)return false;
+  if(u.card===30&&index===1&&this.s.turn<(u.bloodTransferReadyTurn||0))return false;
+  return this.s[this.energyKey(side)]>=this.skillCost(side,u,index,target);
+ }
+ return oldCan.call(this,side,u,index,target);
+};
+const oldUse=proto.useSkill;
+proto.useSkill=function(side,uid,target=null,index=0){
+ const u=this.find(side,uid);if(!u||u.card<first||u.card>=first+8)return oldUse.call(this,side,uid,target,index);
+ if(!this.canSkill(side,u,index,target))return false;
+ const enemy=side==='p'?'e':'p',skill=this.skillList(u)[index];let ok=true;
+ if(u.card===first){
+  u.tempM=(u.tempM||0)+2;
+ }else if(u.card===first+1){
+  const v=target===null?null:this.find(enemy,target);if(!v)ok=false;else this.damageUnit(enemy,v.uid,2,'技能',side);
+ }else if(u.card===first+2){
+  const v=target===null?null:this.find(side,target);if(!v)ok=false;else v.hp=Math.min(v.hpMax||C[v.card].hp,v.hp+2);
+ }else if(u.card===first+3){
+  const v=target===null?null:this.find(enemy,target);if(!v)ok=false;else this.damageUnit(enemy,v.uid,2,'技能',side,{ignoreArmor:true});
+ }else if(u.card===first+4){
+  u.tempM=(u.tempM||0)+2;
+ }
+ if(ok){
+  u.skillUsesByIndex=u.skillUsesByIndex||{};u.skillUsesByIndex[index]=(u.skillUsesByIndex[index]||0)+1;
+  u.skillUses=(u.skillUses||0)+1;const cost=this.skillCost(side,u,index,target);
+  this.s[this.energyKey(side)]-=cost;this.log((side==='p'?'我方':'敌方')+C[u.card].name+'使用主动技能：'+skill.name+'。');
+ }
+ return ok;
+};
+const oldLose=proto.loseUnitHealth;
+proto.loseUnitHealth=function(side,uid,amount,reason='生命代价'){
+ const paid=oldLose.call(this,side,uid,amount,reason);
+ if(paid>0&&String(reason).includes('献血')){
+  for(const zealot of this.units(side).filter(x=>x.card===first+5)){
+   zealot.permanentMelee=(zealot.permanentMelee||0)+1;
+   this.log('极乐狂信者触发献血狂热：永久近战攻击+1。');
+  }
+ }
+ return paid;
+};
+const oldAttack=proto.attack;
+proto.attack=function(side,actorId,targetId,mode){
+ const enemy=side==='p'?'e':'p',musician=this.units(side).find(x=>x.card===first+7&&x.musicianTriggerTurn!==this.s.turn);
+ const before={hp:this.s[enemy==='p'?'playerHP':'enemyHP'],units:this.units(enemy).map(x=>({uid:x.uid,hp:x.hp,armor:x.armor||0}))};
+ const result=oldAttack.call(this,side,actorId,targetId,mode);
+ if(result===''&&musician){
+  const after=this.units(enemy),changed=after.find(x=>{const b=before.units.find(v=>v.uid===x.uid);return b&&(x.hp<b.hp||(x.armor||0)<b.armor);});
+  const dead=before.units.find(b=>!after.some(x=>x.uid===b.uid));
+  if(changed){this.damageUnit(enemy,changed.uid,1,'技能',side);musician.musicianTriggerTurn=this.s.turn;this.log('屠戮乐师触发：对受击目标额外造成1点技能伤害。');}
+  else if(dead){musician.musicianTriggerTurn=this.s.turn;this.log('屠戮乐师触发：攻击目标已被击败，额外伤害不再结算。');}
+  else{
+   const hpKey=enemy==='p'?'playerHP':'enemyHP';
+   if(this.s[hpKey]<before.hp){this.damageCommander(enemy,1);musician.musicianTriggerTurn=this.s.turn;this.log('屠戮乐师触发：敌方指挥官额外受到1点技能伤害。');}
+  }
+ }
+ return result;
+};
+const oldTactic=proto.playTactic;
+proto.playTactic=function(side,index,targetId=null){
+ const hand=this.hand(side),i=Number(index),id=hand[i],c=C[id];
+ if(!c||c.faction!=='emperors'||!c.effect||!['ecstasyOverload','hypnoticMusk','lash','perfection','pride','combatStim','excessCruelty','dance','endlessWant','symphony'].includes(c.effect))return oldTactic.call(this,side,index,targetId);
+ if(!Number.isInteger(i)||i<0||i>=hand.length||this.s[this.energyKey(side)]<c.cost)return false;
+ const enemy=side==='p'?'e':'p',allies=this.units(side),foes=this.units(enemy);
+ const target=targetId===null?null:this.find(side,targetId);
+ if(c.effect==='combatStim'&&!target)return false;
+ if(c.effect==='perfection'&&!target&&allies.length)return false;
+ if(['hypnoticMusk','lash','pride','excessCruelty','symphony','ecstasyOverload'].includes(c.effect)&&!foes.length&&c.effect!=='pride')return false;
+ switch(c.effect){
+  case 'ecstasyOverload':foes.forEach(v=>{v.attackDown=1;v.attackDownTurns=1;});break;
+  case 'hypnoticMusk':{const v=foes.slice().sort((a,b)=>(C[b.card].m+C[b.card].r)-(C[a.card].m+C[a.card].r))[0];v.stunTurns=1;v.stunnedThisTurn=true;v.ready=false;break;}
+  case 'lash':for(let n=0;n<2;n++){const pool=this.units(enemy);if(!pool.length)break;const v=pool[Math.floor(Math.random()*pool.length)];this.damageUnit(enemy,v.uid,1,'技能',side);}break;
+  case 'perfection':if(target){target.tempM=(target.tempM||0)+1;target.tempR=(target.tempR||0)+1;}this.draw(side);break;
+  case 'pride':this.damageCommander(enemy,2);if(foes.length){const v=foes.slice().sort((a,b)=>(C[b.card].m+C[b.card].r)-(C[a.card].m+C[a.card].r))[0];this.damageUnit(enemy,v.uid,2,'技能',side);}break;
+  case 'combatStim':target.tempM=(target.tempM||0)+2;break;
+  case 'excessCruelty':{const v=foes.slice().sort((a,b)=>a.hp-b.hp)[0];if(v)this.damageUnit(enemy,v.uid,2,'技能',side);break;}
+  case 'dance':allies.forEach(v=>v.tempM=(v.tempM||0)+1);break;
+  case 'endlessWant':this.draw(side);break;
+  case 'symphony':foes.slice().forEach(v=>this.damageUnit(enemy,v.uid,1,'技能',side));break;
+ }
+ hand.splice(i,1);this.s[this.energyKey(side)]-=c.cost;this.discard(side).push(id);
+ this.log((side==='p'?'我方':'敌方')+'施展帝皇之子计谋：'+c.name+'。');return true;
+};
+const oldBegin=proto.beginSide;
+proto.beginSide=function(side){
+ for(const u of this.units(side))if(u.card===first+7)u.musicianTriggerTurn=null;
+ return oldBegin.call(this,side);
+};
+const oldAI=proto.aiUnitSkillPhase;
+proto.aiUnitSkillPhase=function(){
+ oldAI.call(this);
+ if(this.s.enemyFaction!=='emperors')return;
+ for(const u0 of this.units('e').slice()){
+  const u=this.find('e',u0.uid);if(!u||u.card<first||u.card>=first+8||u.stunnedThisTurn||u.silencedThisTurn)continue;
+  let target=null,should=false;
+  if(u.card===first+1){const v=this.units('p').slice().sort((a,b)=>a.hp-b.hp)[0];target=v?.uid??null;should=!!v;}
+  if(u.card===first+2){const v=this.units('e').filter(x=>x.hp<(x.hpMax||C[x.card].hp)).sort((a,b)=>(a.hp/a.hpMax)-(b.hp/b.hpMax))[0];target=v?.uid??null;should=!!v;}
+  if(u.card===first+3){const v=this.units('p').slice().sort((a,b)=>a.hp-b.hp)[0];target=v?.uid??null;should=!!v;}
+  if([first,first+4].includes(u.card))should=true;
+  if(should&&this.canSkill('e',u,0,target))this.useSkill('e',u.uid,target,0);
+ }
+};
+const test=api.initialGameForFaction('emperors','emperors','emperors','emperors');
+const expected=16+1+added.length;
+if(C.length!==95||api.EMPEROR_CARD_IDS.length!==expected||new Set(api.EMPEROR_CARD_IDS).size!==expected||
+ test.playerHand.length!==3||test.enemyHand.length!==4||test.playerDeck.length!==66||test.enemyDeck.length!==66||
+ !test.playerDeck.includes(desireId)||!test.enemyDeck.includes(desireId)||
+ !added.every((x,i)=>C[first+i]===x&&api.EMPEROR_CARD_IDS.includes(first+i)))throw new Error('帝皇之子扩充自检失败');
+console.info('帝皇之子扩充完成：新增渴望者及18张卡牌，双方开局手牌数量保持不变。');
 })();
 </script>
+
 </body>
 </html>
