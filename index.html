@@ -344,7 +344,7 @@ const LEADERS = {
 };
 
 
-const CARD_TYPE_LABELS = {
+const CARD_TYPE_LABELS = window.WARPFRONT_CARD_TYPE_LABELS = {
   infantry:'步兵',vehicle:'载具',walker:'步行机甲',aircraft:'飞行器',titan:'泰坦'
 };
 const CARD_ROLE_LABELS = {
@@ -353,7 +353,7 @@ const CARD_ROLE_LABELS = {
   elite:'精英近战',airstrike:'空中打击',command:'指挥支援',medical:'医疗支援',strategic:'战略重火力',demolition:'爆破',control:'控制',antiVehicle:'反载具',areaFire:'范围火力',heavyRanged:'重型远程'
 };
 // Presentation-only taxonomy. It does not alter card stats, AI weights, deployment, or damage.
-const CARD_CLASSIFICATION = {
+const CARD_CLASSIFICATION = window.WARPFRONT_CARD_CLASSIFICATION = {
   0:{type:'infantry',role:'defense'},1:{type:'infantry',role:'assault'},
   2:{type:'infantry',role:'ranged'},3:{type:'vehicle',role:'armor'},
   4:{type:'infantry',role:'support'},5:{type:'vehicle',role:'artillery'},
@@ -3511,11 +3511,11 @@ const additions=[
 const start=C.length,ids=additions.map((_,i)=>start+i);
 C.push(...additions);
 api.EMPEROR_CARD_IDS.push(...ids);
-Object.assign(api.CARD_TYPE_LABELS,{tactic:'计谋',building:'建筑'});
+Object.assign(window.WARPFRONT_CARD_TYPE_LABELS,{tactic:'计谋',building:'建筑'});
 const cls={};
 [0,1,2,3,4,5,6,7,8].forEach((id,i)=>cls[start+id]={type:i===8?'building':'infantry',role:['assault','support','defense','elite','assault','support','ranged','ranged','support'][i]});
 [9,10,11,12,13,14,15,16,17].forEach((id,i)=>cls[start+id]={type:'tactic',role:['assault','control','control','assault','support','assault','control','support','control'][i]});
-Object.assign(CARD_CLASSIFICATION,cls);
+Object.assign(window.WARPFRONT_CARD_CLASSIFICATION,cls);
 const oldInit=api.initialGameForFaction;
 api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
  const st=oldInit(pc,ec,pf,ef);
