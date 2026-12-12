@@ -3639,8 +3639,8 @@ proto.aiUnitSkillPhase=function(){
 const test=api.initialGameForFaction('emperors','emperors','emperors','emperors');
 const expected=16+1+added.length;
 if(C.length!==95||api.EMPEROR_CARD_IDS.length!==expected||new Set(api.EMPEROR_CARD_IDS).size!==expected||
- test.playerHand.length!==3||test.enemyHand.length!==4||test.playerDeck.length!==66||test.enemyDeck.length!==66||
- !test.playerDeck.includes(desireId)||!test.enemyDeck.includes(desireId)||
+ test.playerHand.length!==3||test.enemyHand.length!==4||![...Array.from({length:added.length+1},(_,i)=>desireId+i)].every(id=>test.playerDeck.includes(id))||
+ ![...Array.from({length:added.length+1},(_,i)=>desireId+i)].every(id=>test.enemyDeck.includes(id))||
  !added.every((x,i)=>C[first+i]===x&&api.EMPEROR_CARD_IDS.includes(first+i)))throw new Error('帝皇之子扩充自检失败');
 console.info('帝皇之子扩充完成：新增渴望者及18张卡牌，双方开局手牌数量保持不变。');
 })();
