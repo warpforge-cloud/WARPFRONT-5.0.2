@@ -3385,12 +3385,12 @@ api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
 
 // Phoenix Guard's third skill permanently trades its two existing attack skills for Vanguard.
 const phoenix=CARDS[24];
-phoenix.skills.push({name:'献身守护',cost:0,target:'none',oncePerCard:true,desc:'永久获得先锋护卫；永久失去主动技能一「献血狂热」和主动技能二「凤凰极限」，并永久损失3点生命上限。'});
+phoenix.skills.push({name:'献身守护',cost:0,target:'none',desc:'永久获得先锋护卫；永久失去主动技能一「献血狂热」和主动技能二「凤凰极限」，并永久损失3点生命上限。'});
 phoenix.skill='献血狂热、凤凰极限、献身守护：可选择牺牲攻击强化，永久转为先锋护卫。';
 phoenix.passive='受到的近战伤害-1。';
 const oldCan=proto.canSkill;
 proto.canSkill=function(side,u,index=0,target=null){
- if(u&&u.card===24&&u.phoenixVanguard&&index!==2)return false;
+ if(u&&u.card===24){if(u.phoenixVanguard&&index!==2)return false;if(index===2)return !u.phoenixVanguard&&!u.stunnedThisTurn&&!u.silencedThisTurn&&(u.skillUsesByIndex?.[2]||0)<1;}
  return oldCan.call(this,side,u,index,target);
 };
 const oldGuards=proto.guards;
@@ -3458,10 +3458,23 @@ proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options=
  if(target&&mode!=='部署'){
   const units=this.units(side),idx=units.findIndex(x=>x.uid===uid);
   const protectors=[idx-1,idx+1].filter(i=>i>=0&&i<units.length).map(i=>units[i]).filter(x=>x&&x.card===firstNewId+2);
-  const protector=protectors.find(x=>x.ogr​​ynGuardUsedTurn!==this.s.turn);
+  const protector=protectors.find(x=>x.ogrynGuardUsedTurn!==this.s.turn);
   if(protector&&n>0){n=Math.max(0,n-1);protector.ogrynGuardUsedTurn=this.s.turn;this.log('欧格林护卫班协防：相邻友军本次受到的伤害-1。');}
  }
  return oldDamage.call(this,side,uid,n,mode,sourceSide,options);
+};
+
+const oldAIUnitSkillPhase=proto.aiUnitSkillPhase;
+proto.aiUnitSkillPhase=function(){
+ oldAIUnitSkillPhase.call(this);
+ if(this.s.enemyFaction!=='emperors')return;
+ for(const u0 of this.units('e').slice()){
+  const u=this.find('e',u0.uid);if(!u||u.stunnedThisTurn||u.silencedThisTurn)continue;
+  let index=-1,should=false;
+  if((u.card===firstNewId+3||u.card===firstNewId+4)&&!u.permanentGuard&&!this.guards('e').length){index=0;should=true;}
+  if(u.card===24&&!u.phoenixVanguard&&!this.guards('e').length&&u.hp>3){index=2;should=true;}
+  if(should&&this.canSkill('e',u,index))this.useSkill('e',u.uid,null,index);
+ }
 };
 })();
 </script>
