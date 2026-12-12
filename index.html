@@ -3338,5 +3338,132 @@ render();
 
 
 </script>
+
+<script>
+(function installOgrynAndPhoenixVanguard(){
+'use strict';
+const api=window.WARPFRONT_45;
+if(!api||!api.CARDS||!api.WarpfrontGame)throw new Error('WARPFRONT engine unavailable for Ogryn/Phoenix update');
+if(api.__ogrPhoenixUpdate)return;
+api.__ogrPhoenixUpdate=true;
+const CARDS=api.CARDS,proto=api.WarpfrontGame.prototype;
+
+// Catachan Ogryns: deliberately low attack, high but cost-proportional health.
+const added=[
+ {name:'卡塔昌欧格林',cost:4,hp:8,m:2,r:1,inf:true,guard:true,faction:'catachan',passive:'先锋护卫。无额外防御技能。',skill:'无主动技能。',sc:0},
+ {name:'卡塔昌欧格林盾卫',cost:5,hp:10,m:2,r:1,inf:true,guard:true,faction:'catachan',passive:'先锋护卫；受到远程攻击时伤害-1，最低为0。',skill:'无主动技能。',sc:0},
+ {name:'欧格林护卫班',cost:5,hp:10,m:2,r:2,inf:true,guard:true,faction:'catachan',passive:'先锋护卫；相邻友方单位每回合首次受到伤害时，伤害-1，最低为0。',skill:'无主动技能。',sc:0},
+ {name:'极乐侍从',cost:4,hp:7,m:1,r:1,inf:true,faction:'emperors',passive:'无。',skill:'献祭：消耗2点能量，永久损失2点生命上限，近战+1、远程+1，并永久获得先锋护卫。',sc:0,skills:[{name:'献祭',cost:2,target:'none',reducesHpCap:true,desc:'永久损失2点生命上限，近战攻击+1、远程攻击+1，并永久获得先锋护卫。'}]},
+ {name:'紫金近卫',cost:5,hp:13,m:2,r:1,inf:true,faction:'emperors',passive:'无。',skill:'终极献祭：消耗3点能量，永久损失4点生命上限，并永久获得先锋护卫。',sc:0,skills:[{name:'终极献祭',cost:3,target:'none',reducesHpCap:true,desc:'永久损失4点生命上限，并永久获得先锋护卫。'}]}
+];
+const firstNewId=CARDS.length;
+CARDS.push(...added);
+const cataIds=api.CATACHAN_CARD_IDS;
+if(Array.isArray(cataIds))cataIds.push(firstNewId,firstNewId+1,firstNewId+2);
+if(typeof CARD_CLASSIFICATION!=='undefined'){
+ CARD_CLASSIFICATION[firstNewId]={type:'infantry',role:'defense'};
+ CARD_CLASSIFICATION[firstNewId+1]={type:'infantry',role:'defense'};
+ CARD_CLASSIFICATION[firstNewId+2]={type:'infantry',role:'defense'};
+ CARD_CLASSIFICATION[firstNewId+3]={type:'infantry',role:'support'};
+ CARD_CLASSIFICATION[firstNewId+4]={type:'infantry',role:'defense'};
+}
+
+// Append the new cards to the correct faction decks without changing opening hands.
+const oldInit=api.initialGameForFaction;
+api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
+ const st=oldInit(pc,ec,pf,ef);
+ const addToDeck=(side,ids)=>{
+  const hk=side==='p'?'playerHand':'enemyHand',dk=side==='p'?'playerDeck':'enemyDeck',x=new Set([...(st[hk]||[]),...(st[dk]||[])]);
+  for(const id of ids)if(!x.has(id)){st[dk].push(id);x.add(id);}
+ };
+ if(pf==='catachan')addToDeck('p',[firstNewId,firstNewId+1,firstNewId+2]);
+ if(ef==='catachan')addToDeck('e',[firstNewId,firstNewId+1,firstNewId+2]);
+ if(pf==='emperors')addToDeck('p',[firstNewId+3,firstNewId+4]);
+ if(ef==='emperors')addToDeck('e',[firstNewId+3,firstNewId+4]);
+ return st;
+};
+
+// Phoenix Guard's third skill permanently trades its two existing attack skills for Vanguard.
+const phoenix=CARDS[24];
+phoenix.skills.push({name:'献身守护',cost:0,target:'none',oncePerCard:true,desc:'永久获得先锋护卫；永久失去主动技能一「献血狂热」和主动技能二「凤凰极限」，并永久损失3点生命上限。'});
+phoenix.skill='献血狂热、凤凰极限、献身守护：可选择牺牲攻击强化，永久转为先锋护卫。';
+phoenix.passive='受到的近战伤害-1。';
+const oldCan=proto.canSkill;
+proto.canSkill=function(side,u,index=0,target=null){
+ if(u&&u.card===24&&u.phoenixVanguard&&index!==2)return false;
+ return oldCan.call(this,side,u,index,target);
+};
+const oldGuards=proto.guards;
+proto.guards=function(side){
+ const list=oldGuards.call(this,side);
+ for(const u of this.units(side)){
+  if(u.phoenixVanguard&&!list.some(x=>x.uid===u.uid))list.push(u);
+ }
+ return list;
+};
+const oldUse=proto.useSkill;
+proto.useSkill=function(side,uid,target=null,index=0){
+ const u=this.find(side,uid);
+ if(!u)return oldUse.call(this,side,uid,target,index);
+ if(u.card===24&&index===2){
+  if(u.phoenixVanguard||!this.canSkill(side,u,index,target))return false;
+  u.hpMax=Math.max(1,(u.hpMax||CARDS[24].hp)-3);
+  u.hp=Math.min(u.hp,u.hpMax);
+  u.phoenixVanguard=true;
+  u.skillUsesByIndex=u.skillUsesByIndex||{};
+  u.skillUsesByIndex[0]=1;u.skillUsesByIndex[1]=1;u.skillUsesByIndex[2]=1;
+  u.skillUses=(u.skillUses||0)+1;
+  this.log((side==='p'?'我方':'敌方')+'凤凰卫队发动献身守护：永久成为先锋护卫，失去前两个主动技能，生命上限-3。');
+  return true;
+ }
+ if(u.card===firstNewId+3||u.card===firstNewId+4){
+  if(!this.canSkill(side,u,index,target))return false;
+  const skill=this.skillList(u)[index];
+  if(!skill)return false;
+  if(u.card===firstNewId+3){
+   u.hpMax=Math.max(1,(u.hpMax||CARDS[u.card].hp)-2);u.hp=Math.min(u.hp,u.hpMax);
+   u.buff=(u.buff||0)+2;
+   u.permanentMelee=(u.permanentMelee||0)+1;u.permanentRanged=(u.permanentRanged||0)+1;
+   u.permanentGuard=true;
+  }else{
+   u.hpMax=Math.max(1,(u.hpMax||CARDS[u.card].hp)-4);u.hp=Math.min(u.hp,u.hpMax);
+   u.permanentGuard=true;
+  }
+  u.skillUsesByIndex=u.skillUsesByIndex||{};u.skillUsesByIndex[index]=(u.skillUsesByIndex[index]||0)+1;
+  u.skillUses=(u.skillUses||0)+1;
+  const cost=this.skillCost(side,u,index,target);this.s[this.energyKey(side)]-=cost;
+  this.log((side==='p'?'我方':'敌方')+CARDS[u.card].name+'使用'+skill.name+'：永久获得先锋护卫，生命上限降低。');
+  return true;
+ }
+ return oldUse.call(this,side,uid,target,index);
+};
+
+// The two sacrificial Emperor's Children units gain permanent Vanguard after activation.
+const oldGuards2=proto.guards;
+proto.guards=function(side){
+ const list=oldGuards2.call(this,side);
+ for(const u of this.units(side)){
+  if(u.permanentGuard&&!list.some(x=>x.uid===u.uid))list.push(u);
+ }
+ return list;
+};
+
+// Ogryn Shield: reduce incoming ranged-attack damage by one.
+// Ogryn Guard Squad: once per round, protect one adjacent ally from one damage.
+const oldDamage=proto.damageUnit;
+proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options={}){
+ const target=this.find(side,uid);
+ let n=amount;
+ if(target&&target.card===firstNewId+1&&mode==='远程')n=Math.max(0,n-1);
+ if(target&&mode!=='部署'){
+  const units=this.units(side),idx=units.findIndex(x=>x.uid===uid);
+  const protectors=[idx-1,idx+1].filter(i=>i>=0&&i<units.length).map(i=>units[i]).filter(x=>x&&x.card===firstNewId+2);
+  const protector=protectors.find(x=>x.ogr​​ynGuardUsedTurn!==this.s.turn);
+  if(protector&&n>0){n=Math.max(0,n-1);protector.ogrynGuardUsedTurn=this.s.turn;this.log('欧格林护卫班协防：相邻友军本次受到的伤害-1。');}
+ }
+ return oldDamage.call(this,side,uid,n,mode,sourceSide,options);
+};
+})();
+</script>
 </body>
 </html>
