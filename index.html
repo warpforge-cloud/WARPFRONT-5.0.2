@@ -3576,7 +3576,7 @@ if(C.length!==94||expected!==34||new Set(api.EMPEROR_CARD_IDS).size!==34||ids.so
 const api=window.WARPFRONT_45;
 if(!api||!api.CARDS||!api.EMPEROR_CARD_IDS||!api.WarpfrontGame)throw new Error('Emperor candidate card install: engine unavailable');
 if(api.__emperorCandidateCards)return;
-if(api.CARDS.length!==76||api.EMPEROR_CARD_IDS.length!==16)throw new Error('Emperor candidate card baseline mismatch');
+if(api.CARDS.length!==76||api.EMPEROR_CARD_IDS.length!==14)throw new Error('Emperor candidate card baseline mismatch');
 api.__emperorCandidateCards=true;
 const C=api.CARDS,proto=api.WarpfrontGame.prototype;
 const units=[
@@ -3604,6 +3604,7 @@ const tactics=[
 const first=C.length;
 C.push(...units,...tactics);
 const ids=Array.from({length:18},(_,i)=>first+i);
+for(const id of [74,75])if(!api.EMPEROR_CARD_IDS.includes(id))api.EMPEROR_CARD_IDS.push(id);
 api.EMPEROR_CARD_IDS.push(...ids);
 const oldInit=api.initialGameForFaction;
 api.initialGameForFaction=function(pc='steel',ec='cadia',pf='cadia',ef='cadia'){
