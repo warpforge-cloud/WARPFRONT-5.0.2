@@ -56,7 +56,7 @@ body.card-detail-open{overflow:hidden}
  .card-detail-close{right:9px;top:9px}
 }
 </style>
-<link rel="stylesheet" href="assets/field-themes.css">
+
 </head>
 <body>
 <style>
@@ -3082,6 +3082,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 })();
 </script>
 
+<link rel="stylesheet" href="assets/field-themes.css?v=2">
 <script src="assets/field-orders.js"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
@@ -3206,8 +3207,8 @@ function battleView(){const s=state();let left=leaderPanel('p')+`<div class="sec
 let actor=s.selectedActor===null?'尚未选择':s.selectedActor==='commander'?'我方指挥官':CARDS[engine.find('p',s.selectedActor)?.card??0].name+' · '+s.selectedMode;
 let target=s.selectedTarget===null?'尚未选择':s.selectedTarget==='commander'?'敌方指挥官':CARDS[engine.find('e',s.selectedTarget)?.card??0].name;
 const factionLabel=f=>f==='emperors'?'帝皇之子':f==='catachan'?'卡塔昌丛林突击军':'星界军';
-return `<section class="battlefield" data-player-faction="${s.playerFaction}" data-enemy-faction="${s.enemyFaction}"><div class="battlefield-head"><div><div class="battlefield-title">TACTICAL HOLO-LINK · 战区态势</div><div class="muted" style="margin-top:4px">${factionLabel(s.playerFaction)} VS ${factionLabel(s.enemyFaction)}</div></div><span class="battlefield-turn">TURN ${s.turn.toString().padStart(2,'0')} · ${s.turnBusy?'ENEMY PHASE':'PLAYER PHASE'}</span></div>
-<div class="twocol battle-columns"><div class="side-column player-column">${battlefieldFactionOrnament(s.playerFaction,"player")}<div class="side-label">我方阵线 · FRIENDLY</div>${left}</div><div class="side-column enemy-column">${battlefieldFactionOrnament(s.enemyFaction,"enemy")}<div class="side-label enemy">敌方阵线 · HOSTILE</div>${right}</div></div>
+return `<section class="battlefield" data-player-faction="${s.playerFaction}" data-enemy-faction="${s.enemyFaction}"><div class="battlefield-head"><div><div class="battlefield-title">${s.playerFaction==='emperors'?'紫金远征 · 战区态势':s.playerFaction==='catachan'?'死亡世界 · 战区态势':'卡迪亚防线 · 战区态势'}</div><div class="muted" style="margin-top:4px">${factionLabel(s.playerFaction)} VS ${factionLabel(s.enemyFaction)}</div></div><span class="battlefield-turn">TURN ${s.turn.toString().padStart(2,'0')} · ${s.turnBusy?'ENEMY PHASE':'PLAYER PHASE'}</span></div>
+<div class="twocol battle-columns"><div class="side-column player-column" data-faction="${s.playerFaction}">${battlefieldFactionOrnament(s.playerFaction,"player")}<div class="side-label">我方阵线 · FRIENDLY</div>${left}</div><div class="side-column enemy-column" data-faction="${s.enemyFaction}">${battlefieldFactionOrnament(s.enemyFaction,"enemy")}<div class="side-label enemy">敌方阵线 · HOSTILE</div>${right}</div></div>
 <div class="combat-toast" id="combatToast" aria-live="polite"></div></section>
 <section class="engagement-console"><div class="row"><b class="console-title">ENGAGEMENT CONTROL · 攻击控制台</b><span class="pill">能量 ${s.energy}/${s.maxEnergy}</span></div><div class="console-readout"><div class="readout-box"><span>ATTACKER / 攻击者</span><b>${esc(actor)}</b></div><div class="readout-box"><span>TARGET / 目标</span><b>${esc(target)}</b></div></div><div class="status">${s.pendingTacticIndex!==null?'已选择计谋，请选择左侧友方目标。':s.skillUser!==null?'已选择主动技能，请选择'+(s.skillTargetMode==='enemy'?'右侧敌方目标。':'左侧友方目标。'):notice}</div><div class="twobtn"><button class="btn" data-act="clear">清除选择</button><button class="btn primary" data-act="end" ${s.turnBusy||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.turnBusy?'敌方行动中…':'结束回合 · 敌方行动'}</button></div></section>
 <section class="panel" style="margin-top:12px"><div class="row"><b class="console-title">COMBAT LOG · 战斗记录</b><span class="muted">${s.logs.length} 条 · 滚动查看</span></div><div class="logbox">${s.logs.map((x,i)=>`<div class="logline">${s.logs.length-i}. ${esc(x)}</div>`).join('')}</div></section>${s.playerHP<=0||s.enemyHP<=0?`<section class="panel" style="margin-top:12px"><b>${s.playerHP<=0?'战役失败':'战役胜利'}</b><button class="btn primary" style="width:100%;margin-top:8px" data-act="reset">重新开始战役</button></section>`:''}`;}
@@ -3464,7 +3465,7 @@ function installCatachanImageFallback(){
   if(img.complete&&img.naturalWidth===0)fallback();
  });
 }
-function render(){const s=state();document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
+function render(){const s=state();const factionSub=document.querySelector(".brand-sub");if(factionSub)factionSub.textContent=s.playerFaction==="emperors"?"帝皇之子 · 完美与狂欢":s.playerFaction==="catachan"?"卡塔昌 · 死亡世界生存者":"星界军 · 卡迪亚屹立不倒";document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?battleView():page==='cards'?cardsView():page==='config'?configView():rulesView();installCatachanImageFallback();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null,ambient:null};
 const musicState={enabled:false,timer:null,nextBar:0,barIndex:0,master:null};
 const MUSIC_BPM=78,MUSIC_BEAT=60/MUSIC_BPM,MUSIC_BAR=MUSIC_BEAT*4;
