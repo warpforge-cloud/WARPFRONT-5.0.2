@@ -497,7 +497,8 @@ class WarpfrontGame {
       const baseWeight=weights[card.cost]||1;
       const tacticMultiplier=card.kind==='tactic'?2:1;
       const vanguardMultiplier=enemyNeedsVanguard&&card.guard?2.5:1;
-      const weight=baseWeight*tacticMultiplier*vanguardMultiplier;
+      const apothecaryMultiplier=d[i]===30?3:1;
+      const weight=baseWeight*tacticMultiplier*vanguardMultiplier*apothecaryMultiplier;
       eligible.push({index:i,weight});
       totalWeight+=weight;
     }
@@ -3644,6 +3645,87 @@ if(C.length!==95||api.EMPEROR_CARD_IDS.length!==expected||new Set(api.EMPEROR_CA
  ![...Array.from({length:added.length+1},(_,i)=>desireId+i)].every(id=>test.enemyDeck.includes(id))||
  !added.every((x,i)=>C[first+i]===x&&api.EMPEROR_CARD_IDS.includes(first+i)))throw new Error('帝皇之子扩充自检失败');
 console.info('帝皇之子扩充完成：新增渴望者及18张卡牌，双方开局手牌数量保持不变。');
+})();
+</script>
+
+
+<script>
+(function installEmperorBalance56(){
+'use strict';
+const api=window.WARPFRONT_45;
+if(!api||api.__emperorBalance56)return;
+api.__emperorBalance56=true;
+const C=api.CARDS,proto=api.WarpfrontGame.prototype;
+const servant=C.findIndex(x=>x.name==='极乐侍从');
+const guard=C.findIndex(x=>x.name==='紫金近卫');
+const titan=C.findIndex(x=>x.name==='声波骑士泰坦');
+const apothecary=C.findIndex(x=>x.name==='药剂师');
+if([servant,guard,titan,apothecary].some(x=>x<0))throw new Error('帝皇之子平衡补丁：目标卡牌缺失');
+C[servant].skills=[{name:'献祭',cost:1,target:'none',reducesHpCap:true,desc:'消耗1点能量；永久损失2点生命上限，永久获得先锋护卫，并使之后受到的所有伤害-1。不再增加攻击力。'}];
+C[servant].skill='献祭：消耗1点能量，永久损失2点生命上限，永久获得先锋护卫；之后受到的伤害-1。';
+C[guard].skills=[{name:'终极献祭',cost:3,target:'none',reducesHpCap:true,desc:'消耗3点能量；永久损失4点生命上限，永久获得先锋护卫，之后受到的伤害-2，且每个己方回合开始时恢复1点生命。'}];
+C[guard].skill='终极献祭：消耗3点能量，永久损失4点生命上限，永久获得先锋护卫；之后受到的伤害-2，每个己方回合开始时恢复1点生命。';
+C[titan].skills=[
+ {name:'毁灭音浪',cost:5,target:'none',desc:'消耗5点能量，摧毁敌方所有单位的护甲及减伤效果，并对敌方所有单位和指挥官各造成5点伤害。'},
+ {name:'终极过载',cost:3,target:'none',desc:'消耗3点能量，永久远程攻击+13。'}
+];
+C[titan].skill='毁灭音浪：5费，清除敌方护甲与减伤并造成伤害；终极过载：3费，永久远程攻击+13。';
+const prevUse=proto.useSkill;
+proto.useSkill=function(side,uid,target=null,index=0){
+ const u=this.find(side,uid);
+ if(!u)return prevUse.call(this,side,uid,target,index);
+ if(u.card===servant||u.card===guard){
+  if(index!==0||!this.canSkill(side,u,index,target))return false;
+  const cost=this.skillCost(side,u,index),skill=this.skillList(u)[index];
+  const loss=u.card===servant?2:4;
+  u.hpMax=Math.max(1,(u.hpMax||C[u.card].hp)-loss);
+  u.hp=Math.min(u.hp,u.hpMax);
+  u.permanentGuard=true;
+  u.permanentDamageReduction=(u.permanentDamageReduction||0)+(u.card===servant?1:2);
+  if(u.card===guard)u.permanentTurnHeal=true;
+  u.skillUsesByIndex=u.skillUsesByIndex||{};
+  u.skillUsesByIndex[index]=(u.skillUsesByIndex[index]||0)+1;
+  u.skillUses=(u.skillUses||0)+1;
+  this.s[this.energyKey(side)]-=cost;
+  this.log((side==='p'?'我方':'敌方')+C[u.card].name+'发动'+skill.name+'：永久获得先锋护卫及防护强化。');
+  return true;
+ }
+ if(u.card===titan&&index===1){
+  if(!this.canSkill(side,u,index,target))return false;
+  const cost=this.skillCost(side,u,index),skill=this.skillList(u)[index];
+  u.permanentRanged=(u.permanentRanged||0)+13;
+  u.skillUsesByIndex=u.skillUsesByIndex||{};
+  u.skillUsesByIndex[index]=(u.skillUsesByIndex[index]||0)+1;
+  u.skillUses=(u.skillUses||0)+1;
+  this.s[this.energyKey(side)]-=cost;
+  this.log((side==='p'?'我方':'敌方')+'声波骑士泰坦发动'+skill.name+'：永久远程攻击+13。');
+  return true;
+ }
+ return prevUse.call(this,side,uid,target,index);
+};
+const prevDamage=proto.damageUnit;
+proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options={}){
+ const target=this.find(side,uid);
+ const reduced=target&&mode!=='部署'?(target.permanentDamageReduction||0):0;
+ return prevDamage.call(this,side,uid,Math.max(0,amount-reduced),mode,sourceSide,options);
+};
+const prevPower=proto.unitPower;
+proto.unitPower=function(u,side,mode){
+ const value=prevPower.call(this,u,side,mode);
+ return u&&mode==='远程'?value+(u.permanentRanged||0):value;
+};
+const prevBegin=proto.beginSide;
+proto.beginSide=function(side){
+ const result=prevBegin.call(this,side);
+ for(const u of this.units(side)){
+  if(u.permanentTurnHeal&&u.hp<(u.hpMax||C[u.card].hp)){
+   u.hp=Math.min(u.hpMax||C[u.card].hp,u.hp+1);
+   this.log(C[u.card].name+'的持续恢复生效：恢复1点生命。');
+  }
+ }
+ return result;
+};
+console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 })();
 </script>
 
