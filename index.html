@@ -3582,13 +3582,13 @@ const C=api.CARDS,proto=api.WarpfrontGame.prototype;
 const units=[
 {name:'渴望者',cost:1,hp:2,m:1,r:1,inf:true,flank:true,faction:'emperors',passive:'侧翼：可以攻击敌方后排，但不能越过先锋护卫攻击指挥官。',skill:'无主动技能。',sc:0},
 {name:'新人类造物',cost:2,hp:2,m:2,r:2,inf:true,faction:'emperors',passive:'集结：本回合己方施展过计谋时，部署后永久获得+1近战、+1远程。',skill:'无主动技能。',sc:0},
-{name:'凤凰卫队新兵',cost:3,hp:3,m:2,r:3,inf:true,guard:true,faction:'emperors',passive:'先锋护卫；部署时获得1点护甲。',skill:'狂喜：获得1点护甲。',sc:1,skills:[{name:'狂喜',cost:1,target:'none',desc:'获得1点护甲。'}]},
+{name:'凤凰卫队新兵',cost:3,hp:3,m:2,r:2,inf:true,guard:true,faction:'emperors',passive:'先锋护卫；部署时获得1点护甲。',skill:'狂喜：获得1点护甲。',sc:1,skills:[{name:'狂喜',cost:1,target:'none',desc:'获得1点护甲。'}]},
 {name:'基因改造体',cost:4,hp:4,m:3,r:3,inf:true,faction:'emperors',passive:'集结：部署时随机获得+1近战或+1远程。',skill:'无主动技能。',sc:0},
-{name:'色孽猎手',cost:5,hp:3,m:4,r:1,inf:true,flank:true,faction:'emperors',passive:'侧翼；攻击命中后使目标本回合受到的下一次伤害+1。',skill:'无主动技能。',sc:0},
+{name:'色孽猎手',cost:5,hp:4,m:1,r:4,inf:true,flank:true,faction:'emperors',passive:'侧翼；攻击命中后使目标本回合受到的下一次伤害+1。',skill:'无主动技能。',sc:0},
 {name:'色孽祭坛',cost:5,hp:5,m:0,r:0,faction:'emperors',passive:'建筑：友方单位在场时获得+1近战攻击。',skill:'狂喜：本回合友方全体远程攻击+1。',sc:1,skills:[{name:'狂喜',cost:1,target:'none',desc:'本回合所有友方单位远程攻击+1。'}]},
-{name:'痛苦使徒',cost:2,hp:2,m:2,r:1,inf:true,faction:'emperors',passive:'己方指挥官每次受到伤害后，本单位永久获得+1近战。',skill:'无主动技能。',sc:0},
+{name:'痛苦使徒',cost:2,hp:2,m:1,r:2,inf:true,faction:'emperors',passive:'己方指挥官每次受到伤害后，本单位永久获得+1近战。',skill:'无主动技能。',sc:0},
 {name:'噪音战士小队',cost:3,hp:3,m:2,r:3,inf:true,faction:'emperors',passive:'无。',skill:'狂喜：对敌方指挥官造成2点技能伤害。',sc:1,skills:[{name:'狂喜',cost:1,target:'none',desc:'对敌方指挥官造成2点技能伤害。'}]},
-{name:'快乐追寻者',cost:4,hp:3,m:3,r:2,inf:true,flank:true,faction:'emperors',passive:'侧翼。',skill:'狂喜：本回合近战攻击+1。',sc:1,skills:[{name:'狂喜',cost:1,target:'none',desc:'本回合近战攻击+1。'}]}
+{name:'快乐追寻者',cost:4,hp:3,m:2,r:3,inf:true,flank:true,faction:'emperors',passive:'侧翼。',skill:'狂喜：本回合近战攻击+1。',sc:1,skills:[{name:'狂喜',cost:1,target:'none',desc:'本回合近战攻击+1。'}]}
 ];
 const tactics=[
 {name:'战斗兴奋剂',cost:1,kind:'tactic',faction:'emperors',target:'ally',effect:'ecStimms',effectName:'战斗兴奋剂',effectText:'指定友方单位本回合近战攻击+2，并受到1点伤害。',passive:'计谋卡；结算后弃牌。',skill:'战斗兴奋剂',sc:0},
@@ -3647,7 +3647,7 @@ proto.playTactic=function(side,index,targetId=null){
  else if(c.effect==='ecCruelty'){const before=this.units(enemy).some(u=>u.uid===t.uid);this.damageUnit(enemy,t.uid,2,'技能',side);if(before&&!this.units(enemy).some(u=>u.uid===t.uid))this.damageCommander(side,1);}
  else if(c.effect==='ecOverload'){t.attackDown=(t.attackDown||0)+2;t.attackDownTurns=Math.max(t.attackDownTurns||0,1);}
  else if(c.effect==='ecLash'){this.damageUnit(enemy,t.uid,t.hp<(t.hpMax||C[t.card].hp)?3:1,'技能',side);}
- else if(c.effect==='ecMusk'){t.stunnedThisTurn=true;t.stunTurns=Math.max(t.stunTurns||0,1);}
+ else if(c.effect==='ecMusk'){t.stunTurns=Math.max(t.stunTurns||0,1);}
  else if(c.effect==='ecPerfect'){t.tempM=(t.tempM||0)+3;t.tempR=(t.tempR||0)+3;if(this.units(side).length===1)t.armor=(t.armor||0)+1;}
  else if(c.effect==='ecPride')this.damageUnit(enemy,t.uid,999,'技能',side);
  else if(c.effect==='ecDance')for(const u of this.units(side))u.tempM=(u.tempM||0)+1;
