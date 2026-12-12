@@ -384,7 +384,7 @@ const FACTION_REGISTRY = {
     commanders:[
       {
         id:'marbo',name:'斯莱·马博',doctrine:'孤狼斩首流',status:'active',
-        hp:36,m:4,r:2,skillCost:2,
+        hp:36,m:3,r:2,skillCost:2,
         passive:'己方回合结束时，马博恢复1点生命。',
         skill:'致命伏击：消耗2点能量，本回合无视前排；若己方场上单位不超过2个，额外获得近战+1。冷却：2回合。'
       },
@@ -1450,7 +1450,7 @@ const newCards=[
 ];
 if(CARDS.length===31)CARDS.push(...newCards);else if(CARDS.length!==44)throw new Error('Unexpected card catalogue size: '+CARDS.length);
 for(const id of [3,5,16,17,18,19,27])CARDS[id].vehicle=true;
-LEADERS.marbo={name:'斯莱·马博',m:4,r:2,hp:36,cost:2,passive:'己方回合结束时，马博恢复1点生命。',skill:'致命伏击：消耗2点能量，本回合无视前排；若己方单位不超过2个，额外近战+1。冷却：2回合。'};
+LEADERS.marbo={name:'斯莱·马博',m:3,r:2,hp:36,cost:2,passive:'己方回合结束时，马博恢复1点生命。',skill:'致命伏击：消耗2点能量，本回合无视前排；若己方单位不超过2个，额外近战+1。冷却：2回合。'};
 LEADERS.straken={name:'“铁手”斯特拉肯上校',m:3,r:2,hp:40,cost:2,passive:'友方单位在部署回合近战+1；该单位在部署回合首次受到敌方直接攻击时，受到伤害减少1点，最低为0。',skill:'刺刀冲锋：消耗2点能量，使发动时已在场的所有友军本回合近战+1并获得无视前排。'};
 const IDS=Array.from({length:13},(_,i)=>31+i);api.CATACHAN_CARD_IDS=IDS;
 const baseInit=api.initialGameForFaction;
