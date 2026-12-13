@@ -1,5 +1,5 @@
 # Media sources
-Official unit photographs and artwork are from Games Workshop / Warhammer Community. Copyright belongs to their respective rights holders. Each card detail links to its source. Reference images for custom units are labelled as such.
+Official unit photographs and artwork are from Games Workshop / Warhammer Community. Copyright belongs to their respective rights holders. Each card detail links to its source. Only manually verified unit matches are displayed. Custom and unmatched units use their original illustrations. Images are not reused between different cards.
 
 - Astra Militarum public datasheets: https://assets.warhammer-community.com/eng_warhammer40000_astra_militarum_dec24-opqyscxb6d-om7f8dcfaf.pdf
 - Cadian unit photographs: https://www.warhammer-community.com/en-gb/articles/6xrbjxd6/sunday-preview-your-emperor-needs-you-join-the-astra-militarum/
