@@ -18,8 +18,8 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   return '<div class="wf-art" style="--hue:'+(i*31%60-30)+'deg">'+cache.get(i).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key)+'</div>';
  }
  function seal(f,leader){
-  if(['marbo','straken'].includes(leader))return '<span class="wf-portrait '+leader+'"></span>';
-  return f==='catachan'?'<svg viewBox="0 0 100 90" fill="#d1c78d"><path d="M8 8L32 21 83 76 75 81 17 27ZM92 8L68 21 17 76 25 81 83 27ZM50 8Q10 10 35 49L40 65H60L65 49Q90 10 50 8"/><path fill="#191911" d="M31 29L47 34 44 43 34 40ZM69 29L53 34 56 43 66 40ZM50 43L46 52H54Z"/></svg>':`<img alt="" src="assets/${f==='emperors'?'chaos-star.svg':'aquila.webp'}">`;
+  if(['marbo','straken'].includes(leader))return '<span class="wf-portrait '+leader+'" aria-hidden="true"></span>';
+  return f==='catachan'?'<svg viewBox="0 0 100 90" fill="#d1c78d"><path d="M8 8L32 21 83 76 75 81 17 27ZM92 8L68 21 17 76 25 81 83 27ZM50 8Q10 10 35 49L40 65H60L65 49Q90 10 50 8"/><path fill="#191911" d="M31 29L47 34 44 43 34 40ZM69 29L53 34 56 43 66 40ZM50 43L46 52H54Z"/></svg>':`<img alt="" src="assets/${f==='emperors'?'chaos-star-mark.webp':'aquila.webp'}">`;
  }
  const stats=(m,r,h)=>`<span class="wf-stats"><b title="近战">${m}</b><b title="远程">${r}</b><b title="生命">${h}</b></span>`;
  function status(u,s){

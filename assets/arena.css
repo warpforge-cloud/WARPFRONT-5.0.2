@@ -41,7 +41,7 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
 #arena .wf-chief:before{border-radius:40% 40% 5% 5%;background:radial-gradient(ellipse at top,var(--trim),#141313 70%);clip-path:none}
 #arena .wf-chief[data-side=e]{bottom:60%}#arena .wf-chief[data-side=p]{top:47%}
 .wf-seal{position:absolute;inset:5% 5% 37%;display:grid;place-items:center;filter:drop-shadow(0 3px 4px #000)}
-.wf-seal>*{position:absolute;width:87%;height:95%;object-fit:contain}
+.wf-seal>*{position:absolute;inset:0;margin:auto;width:87%;height:90%;object-fit:contain}
 .wf-bar{position:absolute;bottom:-12%;left:0;width:100%;height:4%;background:linear-gradient(90deg,#a3cf88 var(--hp),#121512 var(--hp));box-shadow:0 0 0 1px #000}
 [data-side=e] .wf-bar{background:linear-gradient(90deg,#e17861 var(--hp),#190e09 var(--hp))}
 .wf-callsign{position:absolute;left:var(--edge);font-size:clamp(10px,min(1.38cqw,3cqh),18px);letter-spacing:.05em;text-shadow:1px 2px 4px #000}
@@ -116,7 +116,7 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
 .wf-grain{position:absolute;inset:0;background:url(deck-grain.svg);mix-blend-mode:overlay;opacity:.54;pointer-events:none;z-index:-2}
 .wf-ground:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0a0b0b70 20%,#f7c6721f 40%,transparent 55%),repeating-linear-gradient(0deg,#100b0414 1px,transparent 4px)}
 #arena .wf-chief[data-faction=cadia] .wf-seal img{filter:invert(1) sepia(1);mix-blend-mode:screen}
-.wf-portrait{background:url(characters.webp) 0% 100%/300% 200%;border-radius:50%;width:auto;aspect-ratio:1;filter:sepia(.3)}
+.wf-portrait{background:url(characters.webp) 0% 100%/300% 200%;border-radius:35%;filter:sepia(.3)}
 .wf-portrait.straken{background-position:50% 100%}
 .wf-hand{bottom:2.8%}
 #arena .wf-card{height:min(24.2cqh,14.1cqw);transform:translateY(calc(var(--abs)*.13cqh)) rotate(calc(var(--i)*1.75deg))}
@@ -160,3 +160,8 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
 @media(orientation:landscape) and (max-height:370px){.wf-callsign.p{display:none}#arena .wf-mode button{min-height:28px}}
 @media(orientation:landscape) and (max-width:750px){.wf-hand{--space:min(.3cqw,calc((60cqw / var(--n) - var(--w)) / 2))}}
 @media(orientation:landscape){.wf-hand{bottom:max(3.2%,calc(2.7% + env(safe-area-inset-bottom) * .25))}}
+
+/* The original emblem remains visible if an illustration cannot load. */
+.wf-illustration{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.wf-illustration-image{position:absolute;inset:0;background-position:center 45%;background-size:cover;background-repeat:no-repeat}
+.wf-illustration svg{display:block}

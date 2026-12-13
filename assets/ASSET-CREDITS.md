@@ -1,5 +1,5 @@
 # Media sources
-Official unit photographs and artwork are from Games Workshop / Warhammer Community. Copyright belongs to their respective rights holders. Each card detail links to its source. Only manually verified unit matches are displayed. Custom and unmatched units use their original illustrations. Images are not reused between different cards.
+Official unit photographs and artwork are from Games Workshop / Warhammer Community. Copyright belongs to their respective rights holders. Each card detail links to its source. Only manually verified unit matches are displayed. Cards without suitable illustrations keep their existing emblem artwork. Images are not reused between different cards.
 
 - Astra Militarum public datasheets: https://assets.warhammer-community.com/eng_warhammer40000_astra_militarum_dec24-opqyscxb6d-om7f8dcfaf.pdf
 - Cadian unit photographs: https://www.warhammer-community.com/en-gb/articles/6xrbjxd6/sunday-preview-your-emperor-needs-you-join-the-astra-militarum/
@@ -8,6 +8,10 @@ Official unit photographs and artwork are from Games Workshop / Warhammer Commun
 - Emperor's Children reference artwork: https://www.warhammer-community.com/en-gb/articles/hsqlxqbs/starting-an-emperors-children-army-in-warhammer-40000-everything-you-need-to-know-from-painting-to-lore/
 - The eight-pointed Chaos star is a vector redraw of the established faction symbol.
 - The existing Fabius portrait is retained from the project's original supplied image atlas.
+
+# WARPFRONT card illustrations
+
+The card-specific illustrations in card-art/ are original generated images made for this project. Each is assigned to one card by card-illustrations.js. chaos-star-mark.webp is a raster export of the project’s existing chaos-star.svg.
 
 # Combat audio
 From The Battle for Wesnoth, https://github.com/wesnoth/wesnoth/tree/master/data/core/sounds.
