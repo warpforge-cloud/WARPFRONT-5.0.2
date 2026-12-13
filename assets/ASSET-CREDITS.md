@@ -13,6 +13,8 @@ Official unit photographs and artwork are from Games Workshop / Warhammer Commun
 
 The card-specific illustrations in card-art/ are original generated images made for this project. Each is assigned to one card by card-illustrations.js. chaos-star-mark.webp is a raster export of the project’s existing chaos-star.svg.
 
+The Emperor's Children equipment illustrations consult Warhammer Community's range design articles, the official Phoenix Terminator model and the Horus Heresy Apothecarion article. The Guard equipment illustrations consult the Astra Militarum datasheets. Those links describe the equipment reference for an original composition. The Flawless Blade and Kasrkin close-ups are cropped from the existing official-unit atlas.
+
 # Commander portraits
 
 The images in commander-art/ are crops of Games Workshop model photography already included in the project’s official-units.webp. The three unnamed Imperial Guard commanders use official models as representations of their roles. The source page for each model is available from its commander panel.

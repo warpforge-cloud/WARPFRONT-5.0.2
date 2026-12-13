@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="preload" href="assets/faction-theatres.webp" as="image">
-<link rel="preload" href="assets/arena.css?v=3" as="style">
+<link rel="preload" href="assets/arena.css?v=4" as="style">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
 <title>WARPFRONT 5.6 · 卡塔昌步兵与计谋扩展</title>
@@ -3095,11 +3095,11 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
 <script src="assets/field-orders.js?v=2"></script>
 <script src="assets/tactical-planner.js?v=4"></script>
-<script src="assets/official-media.js?v=2"></script>
+<script src="assets/official-media.js?v=3"></script>
 <script src="assets/combat-samples.js?v=2"></script>
 
-<link rel="stylesheet" href="assets/arena.css?v=3">
-<script src="assets/card-illustrations.js?v=2"></script>
+<link rel="stylesheet" href="assets/arena.css?v=4">
+<script src="assets/card-illustrations.js?v=3"></script>
 <script src="assets/commander-art.js?v=1"></script>
 <script src="assets/arena.js?v=3"></script>
 <script>(()=>{
@@ -3138,16 +3138,27 @@ function legacyCardArtwork(ci){
 }
 function cardArtwork(ci){
  const c=CARDS[ci];
- const illustration=window.WFCardIllustrations?.get(c);
- if(illustration){
-  const {path,size,position}=illustration;
-  const css='background-image:url('+path+');background-size:'+size+';background-position:'+position;
-  return '<div class="wf-illustration" role="img" aria-label="'+esc(c.name)+'原创插画">'+legacyCardArtwork(ci)+'<div class="wf-illustration-image" style="'+css+'" aria-hidden="true"></div></div>';
- }
  const official=window.WFOfficialMedia.get(c,ci);
- if(!official)return legacyCardArtwork(ci);
- if(official.provided)return '<div class="provided-portrait" role="img" aria-label="'+esc(c.name)+'角色肖像"></div>';
- return '<div class="official-unit-art" role="img" aria-label="'+esc(c.name)+' · '+esc(official.label)+'" style="background-size:'+(window.WFOfficialMedia.cols*100)+'% '+(window.WFOfficialMedia.rows*100)+'%;background-position:'+official.x+'% '+official.y+'%"></div>';
+ if(official?.provided)return '<div class="provided-portrait" role="img" aria-label="'+esc(c.name)+'角色肖像"></div>';
+ if(official){
+  const styling=official.path
+    ? 'background-image:url('+official.path+');background-size:cover;background-position:center 35%'
+    : 'background-size:'+(window.WFOfficialMedia.cols*100)+'% '+(window.WFOfficialMedia.rows*100)+'%;background-position:'+official.x+'% '+official.y+'%';
+  return '<div class="official-unit-art'+(official.path?' official-closeup':'')+'" role="img" aria-label="'+esc(c.name)+' · '+esc(official.label)+'" style="'+styling+'"></div>';
+ }
+ const illustration=window.WFCardIllustrations?.get(c);
+ if(!illustration)return legacyCardArtwork(ci);
+ const {path,size,position}=illustration;
+ const css='background-image:url('+path+');background-size:'+size+';background-position:'+position;
+ return '<div class="wf-illustration" role="img" aria-label="'+esc(c.name)+'原创插画">'+legacyCardArtwork(ci)+'<div class="wf-illustration-image" style="'+css+'" aria-hidden="true"></div></div>';
+}
+
+function cardArtworkCredit(card,official){
+ if(official?.source)return '<a href="'+esc(official.source)+'" target="_blank" rel="noopener noreferrer">'+esc(official.label)+' · Games Workshop / Warhammer Community</a>';
+ if(official?.label)return esc(official.label);
+ const illustration=window.WFCardIllustrations?.get(card);
+ const credit=illustration?'WARPFRONT 原创卡牌插画':'原创阵营／兵种插画';
+ return credit+(illustration?.reference?' · <a href="'+esc(illustration.reference)+'" target="_blank" rel="noopener noreferrer">官方设定参考</a>':'');
 }
 
 function cardDetailModal(ci){
@@ -3164,7 +3175,7 @@ function cardDetailModal(ci){
  const passiveText=c.kind==='tactic'?esc(c.effectText||c.skill):(c.passive&&c.passive!=='无。'&&c.passive!=='无')?esc(c.passive):'无额外被动效果。';
  const passiveMarkup=passiveText+(extraPassive.length?'<div class="card-detail-skill">'+extraPassive.map(x=>'<p><b>'+esc(x.name)+'：</b>'+esc(x.desc||'触发型被动效果。')+'</p>').join('')+'</div>':'');
  const factionLabel=faction==='catachan'?'卡塔昌丛林突击军':faction==='emperors'?'帝皇之子':'星界军';
- return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork '+(official?'official-photo':'')+'">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>主动技能</h3>'+skillMarkup+'</section><details class="card-detail-note"><summary>素材来源</summary>'+(official?.source?'<a href="'+esc(official.source)+'" target="_blank" rel="noopener noreferrer">'+esc(official.label)+' · Games Workshop / Warhammer Community</a>':esc(official?.label||(window.WFCardIllustrations?.get(c)?'WARPFRONT 原创卡牌插画':'原创阵营／兵种插画')))+'</details></div></section></div>';
+ return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork '+(official?'official-photo':'')+'">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>主动技能</h3>'+skillMarkup+'</section><details class="card-detail-note"><summary>素材来源</summary>'+cardArtworkCredit(c,official)+'</details></div></section></div>';
 }
 
 function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/9</div></div>`;}
