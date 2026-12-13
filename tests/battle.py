@@ -1,0 +1,132 @@
+"""Run via python tests/battle.py with Playwright and Chromium installed."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from shutil import which
+import mimetypes
+
+
+root = Path(__file__).resolve().parents[1]
+
+def route(req):
+    path = root / (req.request.url.split('wf.test/')[1].split('?')[0] or 'index.html')
+    if not path.is_file():
+        return req.fulfill(status=404)
+    body = path.read_bytes()
+    if path.name == 'index.html':
+        body = body.replace(b'const arena=window.createArena', b'window.current=()=>engine;window.refresh=render;const arena=window.createArena')
+    req.fulfill(body=body, content_type=mimetypes.guess_type(str(path))[0])
+
+def touch_regression(page):
+    """Use real Chromium touch input, including a rejected drop and a guarded target."""
+    page.goto('https://wf.test/')
+    cdp = page.context.new_cdp_session(page)
+    def center(selector):
+        r = page.locator(selector).first.bounding_box()
+        return dict(x=r['x']+r['width']/2, y=r['y']+r['height']/2)
+
+    def drag(src, dst):
+        start, stop = center(src), center(dst)
+        def send(event, points):
+            cdp.send('Input.dispatchTouchEvent', dict(type='touch'+event, touchPoints=points))
+        send('Start', [start])
+        for step in range(1, 6):
+            send('Move', [{k: start[k]+(stop[k]-start[k])*step/5 for k in start}])
+        send('End', [])
+        page.wait_for_function("!document.querySelector('#arena.playing')")
+
+    page.evaluate("""()=>{
+        const g=current();
+        g.s.energy=g.s.maxEnergy=6;
+        g.s.playerHand=[0,53,2];
+        refresh();
+    }""")
+    drag('[data-hand="0"]', '.wf-row.e')
+    assert page.evaluate('current().s.energy===6')
+    drag('[data-hand="0"]', '.wf-row.p')
+    assert page.evaluate('current().s.energy===4')
+    drag('[data-hand="0"]', '[data-piece=p1]')
+    assert page.evaluate('current().s.energy===3')
+    page.evaluate("current().spawn('e',0,true);refresh()")
+    drag('[data-piece=pcommander]', '[data-piece=ecommander]')
+    assert page.evaluate('!current().s.cmdUsed')
+    page.locator('[data-mode=远程]').tap()
+    drag('[data-piece=pcommander]', '[data-piece=e2]')
+    assert page.evaluate('current().s.cmdUsed')
+    assert page.evaluate("""()=>{
+        const g=current(), instructor=g.spawn('p',65,true), unit=g.spawn('p',31,true);
+        unit.ready=unit.hidden=true;
+        return g.attack('p',unit.uid,2,'近战')===''&&instructor.instructorPassiveUsed;
+    }""")
+    print('Touch and hidden infantry regression passed')
+
+
+def play(page, pf, ef):
+    page.goto('https://wf.test/')
+    page.locator('.wf-menu').tap()
+    page.locator('#arena [data-tab=config]').tap()
+    page.select_option('#pf', pf)
+    page.select_option('#ef', ef)
+    page.locator('[data-act=apply]').tap()
+    assert page.evaluate("current().s.playerFaction") == pf
+    result = page.evaluate("""async ()=>{
+      const g=current(),s=g.s,Q=sel=>document.querySelector(sel);
+      const wait=async()=>{
+        for(let i=0;i<500;i++){
+          if(!Q('#arena.playing'))return;
+          await new Promise(resolve=>setTimeout(resolve,15));
+        }
+        throw Error('stuck replay');
+      };
+      let skills=0, attacks=0, deploys=0;
+      const over=()=>s.playerHP<=0||s.enemyHP<=0;
+      for(let t=1;t<=35&&!over();t++){
+        if(t!==s.turn)throw Error('turn mismatch');
+        for(let n=0;n<6&&s.playerUnits.length<6;n++){
+          const i=s.playerHand.findIndex(id=>CARDS[id].kind!=='tactic'&&CARDS[id].cost<=s.energy);
+          if(i<0)break;
+          Q('[data-hand="'+i+'"]').click();Q('[data-ui=play]').click();
+          await wait();deploys++;
+        }
+        for(const key of ['commander',...s.playerUnits.map(u=>u.uid)]){
+          if(over())break;
+          const el=Q('[data-piece=p'+key+']');
+          if(!el?.querySelector('.wf-skill'))continue;
+          el.click();
+          const sk=Q('.wf-cast:enabled');
+          if(!sk){Q('.wf-x').click();continue}
+          const before=s.energy;
+          sk.click();Q('.legal')?.click();await wait();
+          if(s.energy<before)skills++;
+        }
+        for(const key of [...s.playerUnits.map(u=>u.uid),'commander']){
+          if(over())break;
+          const el=Q('[data-piece=p'+key+'].ready');if(!el)continue;
+          el.click();Q('[data-ui=attack][data-mode="近战"]').click();
+          const target=Q('.wf-chief.legal')||Q('.legal');
+          if(target){target.click();attacks++;await wait()}
+        }
+        if(!over()){Q('[data-ui=end]').click();await wait()}
+        if(s.logs.some(l=>l.includes('异常')))throw Error('AI exception');
+      }
+      return {turn:s.turn,deploys,skills,attacks,result:Q('.wf-cover h2')?.textContent};
+    }""")
+    print(pf, ef, result, flush=True)
+    assert result.get('result') in ['战役胜利','战役失败']
+    assert min(result[k] for k in ['deploys','skills','attacks']) > 0
+    page.locator('[data-act=reset]').tap()
+    assert page.evaluate("current().s.turn===1&&current().s.playerHand.length===3")
+
+if __name__ == '__main__':
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=which('chromium'))
+        page = browser.new_page(viewport={'width':844,'height':390},has_touch=True,reduced_motion='reduce')
+        page.set_default_timeout(4000)
+        errors=[]
+        page.on('pageerror',lambda e: (print(e,flush=True), errors.append(str(e))))
+        page.route('https://wf.test/**',route)
+        page.add_init_script("let seed=54321; Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)")
+        for pf,ef in [('cadia','emperors'),('emperors','catachan'),('catachan','cadia')]:
+            play(page,pf,ef)
+        touch_regression(page)
+        assert not errors, errors
+        browser.close()
