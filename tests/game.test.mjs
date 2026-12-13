@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Game,init,apply,snapshot,other,CARDS,leaders} from '../server/game.mjs';
+
+function setup(side,id,unit=false){
+  const f=CARDS[id].faction||'cadia',l=leaders[f][0];
+  const g=new Game(init(l,l,f,f));
+  g.s.turn=g.s.maxEnergy=g.s.energy=g.s.enemyEnergy=12;
+  const actor=unit?g.spawn(side,id,true):null;
+  const ally=g.spawn(side,0,true),second=g.spawn(side,32,true);
+  ally.hp=1;
+  const enemy=g.spawn(other(side),id===39?3:0,true);
+  g.spawn(other(side),10,true);
+  enemy.hp=1;
+  if(id===59||id===31)enemy.hidden=true;
+  if(actor){actor.ready=true;actor.raptorBoostPending=true}
+  g.hand(side).splice(0,9,id);
+  const target=t=>t==='enemy'?enemy.uid:t==='allyInfPair'?[ally.uid,second.uid]:t?.startsWith('ally')?ally.uid:null;
+  return {match:{state:g.s,active:side,rev:0},actor,target,g};
+}
+function exercise(side,match,action){
+  apply(match,side,{...action,rev:0});
+  const [a,b]=[side,other(side)].map(s=>JSON.parse(JSON.stringify(snapshot(match,s))).state);
+  assert.equal(a.energy,b.enemyEnergy);
+  assert.ok(a.energy>=0);
+  for(const [x,y] of [[a,b],[b,a]]){
+    assert.equal(x.playerHP,y.enemyHP);
+    for(const k of ['Deck','Hand','Discard'])assert.deepEqual(x['enemy'+k],y['player'+k].map(()=>null));
+    assert.deepEqual(x.playerUnits,y.enemyUnits.map(u=>u.tempArmorSide?{...u,tempArmorSide:side===match.active?'p':'e'}:u));
+  }
+}
+for(const side of ['p','e'])test('card and skill matrix '+side,()=>{
+  let skills=0;
+  for(const [id,c] of CARDS.entries()){
+    const {match,g,target}=setup(side,id);
+    try{
+      exercise(side,match,{type:'play',index:0,target:target(c.target)});
+      if(c.kind==='tactic')continue;
+      for(const [index,sk] of g.skillList({card:id}).entries()){
+        const fixture=setup(side,id,true);
+        exercise(side,fixture.match,{type:'skill',actor:fixture.actor.uid,index,target:fixture.target(sk.target)});
+        skills++;
+      }
+    }catch(e){throw Error(id+' '+c.name,{cause:e})}
+  }
+  console.log(side,CARDS.length,'cards',skills,'skill slots');
+});
+test('turn hooks, draw cap, guard, rejection and private log',()=>{
+  const g=new Game(init('emperors','marbo','emperors','catachan'));
+  const m={state:g.s,active:'p',rev:0};
+  g.spawn('e',10,true);
+  g.s.enemySkipEnergy=true;
+  g.s.logs.unshift('敌方抽到测试卡，但手牌已满（9张），该卡被销毁。');
+  assert.ok(!snapshot(m,'p').state.logs[0].includes('测试卡'));
+  assert.ok(snapshot(m,'e').state.logs[0].includes('测试卡'));
+  const before=JSON.stringify(m);
+  for(const action of [{type:'attack',actor:'commander',target:'commander',mode:'近战'},
+     {type:'skill',actor:'commander',index:1},{type:'play',index:-1},{type:'end',rev:3}]){
+    assert.throws(()=>apply(m,'p',{rev:0,...action}));
+    assert.equal(JSON.stringify(m),before);
+  }
+  for(let rev=0;rev<10;rev++){
+    apply(m,m.active,{type:'end',rev});
+    if(!rev)assert.equal(m.state.enemyEnergy,0);
+    assert.equal(m.state.turn,1+Math.floor((rev+1)/2));
+  }
+  assert.equal(m.state.playerHand.length,9);
+});
+
+test('six commanders, both seats, use limits, Marbo cooldown and Fulgrim health cost',()=>{
+  for(const [f,list] of Object.entries(leaders))for(const leader of list)for(const side of ['p','e']){
+    const g=new Game(init(leader,leader,f,f));
+    g.s.turn=g.s.maxEnergy=g.s.energy=g.s.enemyEnergy=5;
+    const u=g.spawn(side,24,true);
+    g.spawn(other(side),0,true);
+    const m={active:side,state:g.s,rev:0};
+    const cast={type:'skill',actor:'commander',index:0};
+    exercise(side,m,cast);
+    const s=snapshot(m,side).state;
+    assert.equal(s.playerCmdSkillUsed,true);
+    assert.throws(()=>apply(m,side,{...cast,rev:1}));
+    if(leader==='emperors'){
+      assert.equal(s.playerUnits[0].hp,u.hp-2);
+      assert.equal(s.playerFulgrimMeleeBonus,4);
+    }
+    if(leader==='marbo'){
+      for(let rev=1;rev<=2;rev++)apply(m,m.active,{type:'end',rev});
+      assert.throws(()=>apply(m,side,{...cast,rev:3}));
+      for(let rev=3;rev<=4;rev++)apply(m,m.active,{type:'end',rev});
+      apply(m,side,{...cast,rev:5});
+    }
+  }
+});

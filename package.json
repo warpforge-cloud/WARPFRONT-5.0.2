@@ -1,0 +1,7 @@
+{
+  "name": "warpfront-rooms",
+  "private": true,
+  "engines": {"node": ">=22.13"},
+  "scripts": {"start":"node server/main.mjs","test":"node --test tests/*.test.mjs"},
+  "dependencies": {"ws":"8.23.2"}
+}

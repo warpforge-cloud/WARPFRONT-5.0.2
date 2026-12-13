@@ -1,8 +1,9 @@
 /* One viewport, one live game. Replay snapshots are presentation-only. */
-window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impactNoise,redraw,detail,toggle}){
+window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,toneFx,impactNoise,redraw,detail,toggle}){
  const {CARDS:C,WarpfrontGame:Game}=window.WARPFRONT_45;
  const viewRoot=document.getElementById('view'), q=s=>viewRoot.querySelector(s);
  const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌'};
+ const online=()=>network().active(), allowed=()=>network().allowed();
  const cmd='commander', id=v=>v===cmd?cmd:Number(v);
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const sleep=ms=>new Promise(done=>setTimeout(done,reduced()?12:ms));
@@ -89,8 +90,8 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   const power=t=>u?g.unitPower(u,side,t):g.leaderPower(side,t);
   const guard=u&&g.guards(side).some(x=>x.uid===u.uid);
   const states=u?status(u,s):[s[p?'playerMarboHidden':'enemyMarboHidden']&&'隐身'].filter(Boolean);
-  const ready=p&&(u?u.ready&&!u.stunnedThisTurn:!s.cmdUsed);
-  const skill=p&&(u?g.skillList(u).some((sk,i)=>g.canSkill(side,u,i)):s.energy>=c.cost&&!s.playerCmdSkillUsed&&(s.playerCommander!=='emperors'||g.units('p').some(x=>x.hp>=3))&&s.turn>=(s.playerMarboCooldownUntil||0));
+  const ready=p&&allowed()&&(u?u.ready&&!u.stunnedThisTurn:!s.cmdUsed);
+  const skill=p&&allowed()&&(u?g.skillList(u).some((sk,i)=>g.canSkill(side,u,i)):s.energy>=c.cost&&!s.playerCmdSkillUsed&&(s.playerCommander!=='emperors'||g.units('p').some(x=>x.hp>=3))&&s.turn>=(s.playerMarboCooldownUntil||0));
   return `<button data-piece="${key}" data-side="${side}" data-faction="${f}" aria-label="${esc(c.name)} 生命${hp}" class="wf-piece ${u?'wf-unit':'wf-chief'} ${guard?'guard':''} ${ready?'ready':''}">
    ${u?artBox(u.card):`<div class="wf-seal">${seal(f,p?s.playerCommander:s.enemyCommander)}</div>`}
    <strong>${esc(c.name)}</strong>${stats(power('近战'),power('远程'),hp)}
@@ -112,19 +113,21 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
    <div class="wf-callsign e">敌方　${factions[s.enemyFaction]}</div>${piece(g,'e')}
    <div class="wf-callsign p">我方　${factions[s.playerFaction]}</div>${piece(g,'p')}
    <div class="wf-backs">${s.enemyHand.map(()=>'<i></i>').join('')}</div>
-   <button data-ui="landscape" class="wf-rotate">${landscapeRequested?'退出横屏':'横屏'}</button>
+   ${online()?'':'<button class="wf-online" data-room="open">在线联机</button>'}
+   <button data-ui="landscape"  class="wf-rotate">${landscapeRequested?'退出横屏':'横屏'}</button>
    <button data-ui="menu" class="wf-menu" aria-label="战场菜单">☰</button>
    <button data-ui="log" class="wf-turn">回合 <b>${String(s.turn).padStart(2,'0')}</b></button>
    ${row('e')}${row('p')}
-   <aside class="wf-rail">${energy(s.enemyEnergy,'e')}<button data-ui="end" ${busy||end(s)?'disabled':''}>${busy?'结算中':'结束回合'}</button>${energy(s.energy,'p')}</aside>
+   <aside class="wf-rail">${energy(s.enemyEnergy,'e')}<button data-ui="end" ${busy||end(s)||!allowed()?'disabled':''}>${busy?'结算中':online()?network().status():'结束回合'}</button>${energy(s.energy,'p')}</aside>
    <div class="wf-mode">${['近战','远程'].map((m,i)=>`<button data-ui="mode" data-mode="${m}" aria-pressed="${m===mode}">${i?'◎':'⚔'} ${m}</button>`).join('')}</div>
    <div class="wf-hand" style="--n:${Math.max(1,n)}">${s.playerHand.map((i,j)=>handCard(i,j,n,s)).join('')}</div>
    <button data-ui="deck" class="wf-deck">牌库 <b>${s.playerDeck.length}</b></button>
    <div class="wf-toast" role="status"></div><div class="wf-fx"></div>
-   ${end(s)&&!busy?`<div class="wf-cover"><div class="wf-box"><h2>${s.playerHP<=0?'战役失败':'战役胜利'}</h2>第 ${s.turn} 回合　${s.playerHP} / ${s.enemyHP}<p><button data-act="reset">再战</button><button data-tab="config">配置</button><button data-ui="log">战报</button></p></div></div>`:''}
+   ${end(s)&&!busy?`<div class="wf-cover"><div class="wf-box"><h2>${s.playerHP<=0?'战役失败':'战役胜利'}</h2>第 ${s.turn} 回合　${s.playerHP} / ${s.enemyHP}<p>${online()?'<button data-room="leave">返回人机对战</button>':'<button data-act="reset">再战</button><button data-tab="config">配置</button>'}<button data-ui="log">战报</button></p></div></div>`:''}
    </div>`;
  }
  function view(){
+  if(drag)release();
   if(last!==game().s){mode='近战';last=game().s}
   pending=focus=null;
   return markup(game());
@@ -149,9 +152,9 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   const u=hand||leader?null:g.find(side,uid),i=hand?s.playerHand[uid]:u?.card;
   const c=leader?g.leader(side):C[i];
   const more=leader?'':`<button data-ui="detail" data-card="${i}">卡牌详情</button>`;
-  if(side==='e'&&!leader)return detail(i);
+  if((side==='e'||!allowed())&&!leader)return detail(i);
   const skills=leader?[{name:c.skill,cost:c.cost}]:hand?[]:g.skillList(u);
-  const actions=side!=='p'?'':`<div>${['近战','远程'].map(m=>`<button data-ui="attack" data-mode="${m}" ${node(key).classList.contains('ready')?'':'disabled'}>${m} ${u?g.unitPower(u,side,m):g.leaderPower(side,m)}</button>`).join('')}${more}</div>`+
+  const actions=side!=='p'||!allowed()?'':`<div>${['近战','远程'].map(m=>`<button data-ui="attack" data-mode="${m}" ${node(key).classList.contains('ready')?'':'disabled'}>${m} ${u?g.unitPower(u,side,m):g.leaderPower(side,m)}</button>`).join('')}${more}</div>`+
    skills.map((sk,j)=>`<button class="wf-cast" data-ui="skill" data-index="${j}" ${(leader?node(key).querySelector('.wf-skill'):g.canSkill(side,u,j))?'':'disabled'}>✦ ${esc(sk.name.split(/[：:]/)[0])} · ${sk.dynamicCost?'动态':sk.cost} 能量</button>`).join('');
   const portrait=leader?window.WFCommanderArt?.get(side==='p'?s.playerCommander:s.enemyCommander):null;
   popup(`<h3>${esc(c.name)}${u?'　'+status(u,s).join(' '):''}</h3>
@@ -159,28 +162,7 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
     ${hand?`<p>${esc(c.effectText||c.passive||c.desc||c.skill||'')}</p><button data-ui="play">${c.kind==='tactic'?'施展':'部署'} · ${c.cost}</button>${more}`:`<p>${esc(c.passive||'')}</p>${skills.map(sk=>'<p>'+esc(sk.name)+(sk.desc&&sk.desc!==sk.name?' '+esc(sk.desc):'')+'</p>').join('')}${actions}`}`);
  }
 
- function legal(a,key){
-  const g=game(),side=key[0],target=id(key.slice(1)),v=target===cmd?null:g.find(side,target);
-  const u=a.actor===cmd?null:g.find('p',a.actor);
-  if(a.type==='attack'){
-   if(side!=='e'||v?.hidden||v?.card===36||(!v&&g.s.enemyMarboHidden))return false;
-   const guards=g.guards('e');
-   return !guards.length||guards.some(x=>x.uid===target)||(u?g.canBypass(u,mode):g.s.playerMarboBypass);
-  }
-  if(side!==(a.target==='enemy'?'e':'p')||(!v&&u?.card!==19))return false;
-  if(a.type==='skill'&&v){
-   const cap=v.hpMax||C[v.card].hp;
-   if(u.card===31&&!v.hidden&&!g.guards('e').some(x=>x.uid===v.uid))return false;
-   if(u.card===36&&v.hp>cap/2)return false;
-   if(u.card===39&&!C[v.card].vehicle)return false;
-   if(u.card===59&&!v.hidden)return false;
-   if(u.card===64&&v.hp>=cap)return false;
-   if([29,43].includes(u.card)&&!C[v.card].inf)return false;
-  }
-  if(a.target.startsWith('allyInf')&&!C[v.card].inf)return false;
-  if(a.target==='allyAdjacent'&&Math.abs(g.units('p').indexOf(v)-g.units('p').indexOf(u))!==1)return false;
-  return !a.chosen?.includes(target)&&(a.type!=='skill'||g.canSkill('p',u,a.index,target));
- }
+ const legal=(a,key)=>window.wfLegal(game(),a,key,mode);
  function aim(a){
   clear();pending=a;
   (a.type==='play'?q(`[data-hand="${a.index}"]`):node('p'+a.actor))?.classList.add('selected');
@@ -191,6 +173,7 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   return true;
  }
  function play(index,key){
+  if(!allowed())return toast(network().status());
   const g=game(),card=C[g.s.playerHand[index]];
   clear();
   if(g.s.energy<card.cost)return toast('能量不足 · 需要 '+card.cost);
@@ -212,6 +195,10 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
  const clone=g=>new Game(g.s);
  function execute(a,target=null){
   if(busy||end(game().s))return;
+  if(online()){
+   clear();
+   return network().command({type:a.type,actor:a.actor,index:a.index,target,mode});
+  }
   const g=game(),old=clone(g);
   let ok=false,error='',kind='skill',label='';
   clear();
@@ -371,7 +358,11 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   }finally{
    busy=false;
    if(end(game().s))redraw();
-   else {q('#arena').classList.remove('playing');const btn=q('[data-ui=end]');btn.disabled=false;btn.textContent='结束回合'}
+   else if(q('#arena')){
+    q('#arena').classList.remove('playing');
+    const btn=q('[data-ui=end]');btn.disabled=false;btn.textContent='结束回合';
+    network().refresh();
+   }
   }
  }
 
@@ -385,7 +376,7 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   switch(d.ui){
    case 'cancel':return clear();
    case 'landscape':return toggleLandscape();
-   case 'menu':return popup(`<h3>战场菜单</h3><button data-tab="config">配置区</button><button data-tab="cards">卡牌区</button><button data-tab="rules">规则</button><button data-ui="log">战报</button><p><button data-ui="soundToggle">${esc(document.getElementById('soundLabel').textContent)}</button><button data-ui="musicToggle">${esc(document.getElementById('musicLabel').textContent)}</button><button data-ui="restart">重置战局</button></p><p>拖手牌部署，切换近战或远程后拖向亮起的敌军。点己方单位使用技能，长按查看详情。红为近战，紫为远程，绿为生命，⬡ 为护甲。</p>`);
+   case 'menu':return popup(`<h3>战场菜单</h3>${online()?'<button data-room="leave">离开房间</button>':'<button data-room="open">在线联机</button><button data-tab="config">配置区</button>'}<button data-tab="cards">卡牌区</button><button data-tab="rules">规则</button><button data-ui="log">战报</button><p><button data-ui="soundToggle">${esc(document.getElementById('soundLabel').textContent)}</button><button data-ui="musicToggle">${esc(document.getElementById('musicLabel').textContent)}</button>${online()?'':'<button data-ui="restart">重置战局</button>'}</p><p>拖手牌部署，切换近战或远程后拖向亮起的敌军。点己方单位使用技能，长按查看详情。红为近战，紫为远程，绿为生命，⬡ 为护甲。</p>`);
    case 'restart':return popup('<h3>重新开始本局？</h3><button data-act="reset">确认重置</button>');
    case 'musicToggle':case 'soundToggle':toggle(d.ui);return act({ui:'menu'});
    case 'log':return popup('<h3>战斗记录</h3>'+s.logs.map(x=>'<p>'+esc(x)+'</p>').join(''));
@@ -399,12 +390,13 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
    }
    case 'detail':clear();return detail(+d.card);
    case 'play':return play(actor);
-   case 'end':clear();return replay(clone(g));
+   case 'end':clear();if(online())return network().command({type:'end'});return replay(clone(g));
   }
  }
  const keyOf=el=>el.dataset.piece||'h'+el.dataset.hand;
  viewRoot.addEventListener('click',e=>{
   if(!e.target.closest('#arena')||busy)return;
+  if(e.target.closest('[data-room=open]'))clear();
   const b=e.target.closest('[data-ui]');
   if(b){primeAudio();toneFx(560,250,.04,'triangle',.034);act(b.dataset);return}
   if(e.target.matches('.wf-popup'))clear();
@@ -464,7 +456,7 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   if(!d.moved){
    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
    clearTimeout(d.timer);
-   if(d.tapOnly||d.key[0]==='e')return release();
+   if(!allowed()||d.tapOnly||d.key[0]==='e')return release();
    if(d.hand){
     const ghost=d.ghost=d.el.cloneNode(true);
     ghost.className='wf-card floating';
@@ -504,5 +496,9 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   if(drag?.pointer===e.pointerId){release();clear()}
  });
  window.addEventListener('blur',()=>{if(drag){release();clear()}});
- return {view,play};
+ function onlineFrame(old,event){
+  release();clear();last=event.g.s;
+  return replay(old,[event]);
+ }
+ return {view,play,onlineFrame,toast};
 };

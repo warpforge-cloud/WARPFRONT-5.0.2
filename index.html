@@ -309,7 +309,7 @@ body{padding-bottom:112px}
   </button>
 </nav>
 </main>
-<script>
+<script data-rules>
 
 /* WARPFRONT 4.5.2 - vanguard protection + UI color build
  * Core game logic. The UI is in ../index.html.
@@ -886,13 +886,14 @@ class WarpfrontGame {
   drawCountForTurn() {
     return this.s.turn>=5?2:1;
   }
-  enemyTurn() {
+  prepareEnemy() {
     this.s.rangedBonusSide=null;this.s.enemyEnergy=this.s.maxEnergy;this.s.enemyCmdUsed=false;this.s.enemyCmdSkillUsed=false;
-    this.aiSafe('回合准备',()=>{
-      this.beginSide('e');
-      const drawCount=this.drawCountForTurn();
-      for(let i=0;i<drawCount;i++)if(!this.draw('e'))break;
-    });
+    this.beginSide('e');
+    const drawCount=this.drawCountForTurn();
+    for(let i=0;i<drawCount;i++)if(!this.draw('e'))break;
+  }
+  enemyTurn() {
+    this.aiSafe('回合准备',()=>this.prepareEnemy());
     this.aiSafe('部署',()=>this.aiDeployPhase());
     this.aiSafe('指挥官技能',()=>this.aiCommanderSkillPhase());
     this.aiUnitSkillPhase();this.aiAttackPhase();this.aiCommanderAttackPhase();
@@ -909,6 +910,14 @@ class WarpfrontGame {
   }
   endTurn() {
     if(this.s.turnBusy||this.s.playerHP<=0||this.s.enemyHP<=0)return;
+    if(this.online){
+      const skip=this.s.enemySkipEnergy,cap=this.s.maxEnergy;
+      if(skip)this.s.maxEnergy=0;
+      this.prepareEnemy();
+      this.s.maxEnergy=cap;
+      if(skip){this.s.enemySkipEnergy=false;this.log('敌方声波骑士泰坦部署惩罚结算：本回合未获得能量。')}
+      return;
+    }
     this.s.turnBusy=true;
     try{this.enemyTurn();}catch(err){this.log('敌方回合发生未预期异常，已跳过剩余行动。');this.s.rangedBonusSide=null;}
     if(this.s.playerHP>0&&this.s.enemyHP>0)this.playerNextRound();
@@ -1184,6 +1193,9 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     if (skip) this.s.maxEnergy=0;
     try { baseEnemyTurn.call(this); }
     finally { if (skip) { this.s.maxEnergy=oldMax; this.s.enemySkipEnergy=false; this.log('敌方声波骑士泰坦部署惩罚结算：本回合未获得能量。'); } }
+    this.finishEnemyEffects();
+  };
+  proto.finishEnemyEffects=function(){
     for (const u of this.units('e')) { u.stunnedThisTurn=false;u.silencedThisTurn=false;if((u.attackDownTurns||0)===0)u.attackDown=0; }if((this.s.enemyCommanderAttackDownTurns||0)===0)this.s.enemyCommanderAttackDown=0;
   };
 
@@ -1501,7 +1513,8 @@ const oldDamage=proto.damageUnit;proto.damageUnit=function(side,uid,amount,mode=
 const oldBegin=proto.beginSide;proto.beginSide=function(side){for(const u of this.units(side).slice())if(u.poisonPending>0&&(u.poisonDueTurn||0)<=this.s.turn){u.poisonPending=0;u.poisonDueTurn=0;this.log(CARDS[u.card].name+'受到毒藤陷阱影响：损失1点生命。');this.damageUnit(side,u.uid,1,'技能',side==='p'?'e':'p');}this.s[key(side,'CatachanStealthAuraUsed')]=false;this.s[key(side,'CatachanCaptainPassiveUsed')]=false;this.s[key(side,'MarboMeleeBonus')]=0;this.s[key(side,'MarboBypass')]=false;oldBegin.call(this,side);for(const u of this.units(side))if(u.card>=31)u.harkerBonusUsed=false;};
 const oldNext=proto.playerNextRound;proto.playerNextRound=function(){for(const u of this.units('p')){u.hidden=false;u.strakenFirstHit=false;}this.s.playerMarboHidden=false;oldNext.call(this);};
 const oldEnd=proto.endTurn;proto.endTurn=function(){this.s.playerMarboBypass=false;this.s.playerMarboMeleeBonus=0;for(const u of this.units('e')){u.hidden=false;u.strakenFirstHit=false;}this.s.enemyMarboHidden=false;if(this.s.playerCommander==='marbo'){const before=this.s.playerHP;this.s.playerHP=Math.min(this.s.playerMaxHP||36,this.s.playerHP+1);if(this.s.playerHP>before)this.log('斯莱·马博被动触发：恢复1点生命。');}return oldEnd.call(this);};
-const oldEnemy=proto.enemyTurn;proto.enemyTurn=function(){const out=oldEnemy.call(this);if(this.s.enemyCommander==='marbo'){const before=this.s.enemyHP;this.s.enemyHP=Math.min(this.s.enemyMaxHP||36,this.s.enemyHP+1);if(this.s.enemyHP>before)this.log('敌方斯莱·马博被动触发：恢复1点生命。');}return out;};
+const oldEnemy=proto.enemyTurn;proto.enemyTurn=function(){const out=oldEnemy.call(this);this.finishMarbo();return out;};
+proto.finishMarbo=function(){if(this.s.enemyCommander==='marbo'){const before=this.s.enemyHP;this.s.enemyHP=Math.min(this.s.enemyMaxHP||36,this.s.enemyHP+1);if(this.s.enemyHP>before)this.log('敌方斯莱·马博被动触发：恢复1点生命。');}};
 const oldCmd=proto.commanderSkill;proto.commanderSkill=function(side){const cmd=this.s[side==='p'?'playerCommander':'enemyCommander'];if(cmd!=='marbo'&&cmd!=='straken')return oldCmd.call(this,side);const e=this.energyKey(side),used=this.cmdSkillKey(side),units=this.units(side);if(this.s[used]||this.s[e]<2||(cmd==='marbo'&&this.s.turn<(this.s[key(side,'MarboCooldownUntil')]||0)))return false;this.s[e]-=2;this.s[used]=true;if(cmd==='marbo'){this.s[key(side,'MarboCooldownUntil')]=this.s.turn+2;}if(cmd==='marbo'){this.s[key(side,'MarboHidden')]=false;this.s[key(side,'MarboBypass')]=true;this.s[key(side,'MarboMeleeBonus')]=units.length<=2?1:0;this.log((side==='p'?'我方':'敌方')+'斯莱·马博发动致命伏击：本回合无视前排'+(units.length<=2?'、近战+1':'')+'；不获得隐身。');}else{units.forEach(u=>{u.tempM=(u.tempM||0)+1;u.breakthroughActive=true;});this.log((side==='p'?'我方':'敌方')+'斯特拉肯发动刺刀冲锋：当前友军本回合近战+1并无视前排。');}return true;};
 const oldUse=proto.useSkill;proto.useSkill=function(side,uid,target=null,idx=0){const u=this.find(side,uid);if(!u||u.card<31)return oldUse.call(this,side,uid,target,idx);if(!this.canSkill(side,u,idx,target))return false;const skill=this.skillList(u)[idx],enemy=side==='p'?'e':'p',v=target===null?null:(skill.target==='ally'||skill.target==='allyInf'?this.find(side,target):this.find(enemy,target));let ok=true;
 switch(u.card){
@@ -2702,7 +2715,7 @@ proto.aiSkillReserve=function(){
 
 </script>
 
-<script>
+<script data-rules>
 (function installOgrynAndPhoenixVanguard(){
 'use strict';
 const api=window.WARPFRONT_45;
@@ -2843,7 +2856,7 @@ proto.aiUnitSkillPhase=function(){
 })();
 </script>
 
-<script>
+<script data-rules>
 (function installSafeEmperorExpansion(){
 'use strict';
 const api=window.WARPFRONT_45;
@@ -3012,7 +3025,7 @@ console.info('帝皇之子扩充完成：新增渴望者及18张卡牌，双方�
 </script>
 
 
-<script>
+<script data-rules>
 (function installEmperorBalance56(){
 'use strict';
 const api=window.WARPFRONT_45;
@@ -3101,7 +3114,10 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <link rel="stylesheet" href="assets/arena.css?v=5">
 <script src="assets/card-illustrations.js?v=3"></script>
 <script src="assets/commander-art.js?v=1"></script>
-<script src="assets/arena.js?v=4"></script>
+<link rel="stylesheet" href="assets/online.css">
+<script src="assets/online.js"></script>
+<script src="assets/targets.js"></script>
+<script src="assets/arena.js?v=5"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
 const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS}=window.WARPFRONT_45;
@@ -3331,7 +3347,7 @@ for(let i=0;i<s.playerHand.length;i++){
  const ci=s.playerHand[i],c=CARDS[ci],f=c.faction||'cadia';
  const skills=(f!=='cadia'||!!c.skills)?engine.skillList({card:ci}):null;
  const skillLine=skills?skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）'+esc(sk.desc)).join('；'):esc(c.skill)+' · '+c.sc+' 能量';
- html+=`<div class="card faction-${f}"><div class="row"><b class="card-title">${esc(c.name)}</b><span class="badge ${f==='emperors'?'new':''}">${c.cost} 费</span></div><div class="card-stats"><span class="card-stat">${c.kind==='tactic'?'计谋卡':'HP '+c.hp}</span><span class="card-stat">${c.kind==='tactic'?esc(c.effectName):'近战 '+c.m}</span><span class="card-stat">${c.kind==='tactic'?'不占位':'远程 '+c.r}</span></div>${c.kind==='tactic'?'<div class="small muted">'+esc(c.effectText)+'</div>':''}<div class="class-tags">${cardClassificationBadges(ci)}</div><button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · ${c.kind==='tactic'?'TACTIC':'UNIT'} DOSSIER</button><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${(c.kind!=='tactic'&&s.playerUnits.length>=6)||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=c.cost?(c.kind==='tactic'?'施展计谋':'部署部队'):`需要 ${c.cost} 能量（当前 ${s.energy}）`}</button></div>`;
+ html+=`<div class="card faction-${f}"><div class="row"><b class="card-title">${esc(c.name)}</b><span class="badge ${f==='emperors'?'new':''}">${c.cost} 费</span></div><div class="card-stats"><span class="card-stat">${c.kind==='tactic'?'计谋卡':'HP '+c.hp}</span><span class="card-stat">${c.kind==='tactic'?esc(c.effectName):'近战 '+c.m}</span><span class="card-stat">${c.kind==='tactic'?'不占位':'远程 '+c.r}</span></div>${c.kind==='tactic'?'<div class="small muted">'+esc(c.effectText)+'</div>':''}<div class="class-tags">${cardClassificationBadges(ci)}</div><button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · ${c.kind==='tactic'?'TACTIC':'UNIT'} DOSSIER</button><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${!online.allowed()||(c.kind!=='tactic'&&s.playerUnits.length>=6)||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=c.cost?(c.kind==='tactic'?'施展计谋':'部署部队'):`需要 ${c.cost} 能量（当前 ${s.energy}）`}</button></div>`;
 }
 html+='</div><div class="sectionhead" style="margin-top:18px">阵营完整名册 <em>'+deckIds.length+' 张卡牌档案 · 单位与计谋分类</em></div>';
 const groupOrder=['tactic','infantry','vehicle','walker','aircraft','titan'];
@@ -3569,8 +3585,8 @@ function playCombatSound(kind,faction='cadia',weight=1){
 }
 function soundToggle(){const b=$('soundToggle'),label=$('soundLabel');if(soundState.enabled&&(!soundState.ctx||soundState.ctx.state!=='running')){primeAudio();if(label)label.textContent='音效 · 已解锁';return;}soundState.enabled=!soundState.enabled;if(b)b.setAttribute('aria-pressed',String(soundState.enabled));if(label)label.textContent='音效 · '+(soundState.enabled?'开启':'静音');if(soundState.enabled){primeAudio();toneFx(520,760,.12,'sine',.045);}else stopBattleAmbience();}
 
-function reset(){engine.reset();page='battle';notice='战局已重置。';render();}
-function click(e){if(activeCardDetail!==null&&e.target.classList&&e.target.classList.contains('card-detail-overlay')){activeCardDetail=null;render();return;}if(e.target.closest('#soundToggle')){soundToggle();return;}if(e.target.closest('#musicToggle')){musicToggle();return;}if(e.target.closest('[data-act]'))primeAudio();const tab=e.target.closest('[data-tab]');if(tab){page=tab.dataset.tab;render();return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,s=state();
+function reset(){if(online.active())return;engine.reset();page='battle';notice='战局已重置。';render();}
+function click(e){if(activeCardDetail!==null&&e.target.classList&&e.target.classList.contains('card-detail-overlay')){activeCardDetail=null;render();return;}if(e.target.closest('#soundToggle')){soundToggle();return;}if(e.target.closest('#musicToggle')){musicToggle();return;}if(e.target.closest('[data-act]'))primeAudio();const tab=e.target.closest('[data-tab]');if(tab){if(online.active()&&tab.dataset.tab==='config')return;page=tab.dataset.tab;render();return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,s=state();
  if(a==='detail'){const ci=Number(b.dataset.card);if(CARDS[ci]){activeCardDetail=ci;render();}return;}
  if(a==='detail-close'){activeCardDetail=null;render();return;}
  if(a==='reset'){reset();return;}
@@ -3588,9 +3604,18 @@ $('app').addEventListener('change',e=>{
  if(e.target.id==='ef'){eFaction=e.target.value;const sel=$('el'),val=eFaction==='emperors'?'emperors':eFaction==='catachan'?'straken':'cadia';if(sel)sel.innerHTML=Object.entries(LEADERS).filter(([k])=>eFaction==='emperors'?k==='emperors':eFaction==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>'<option value="'+k+'"'+(k===val?' selected':'')+'>'+esc(v.name)+'</option>').join('');}
 });
 $('resetBtn').addEventListener('click',reset);
-const arena=window.createArena({game:()=>engine,art:cardArtwork,esc,primeAudio,playCombatSound,
+const arena=window.createArena({network:()=>online,game:()=>engine,art:cardArtwork,esc,primeAudio,playCombatSound,
  toneFx,impactNoise,redraw:render,detail(id){activeCardDetail=id; render();},
  toggle(id){$(id).click();return $(id).textContent.trim();}});
+const online=window.createOnline({
+ arena,getGame:()=>engine,render,primeAudio,onBoard:()=>page==='battle'&&activeCardDetail===null,
+ setGame(g,update){
+  engine=g;
+  if(!update){page='battle';activeCardDetail=null}
+  $('resetBtn').hidden=online.active();
+  document.querySelector('.tabs [data-tab=config]').hidden=online.active();
+ }
+});
 const soundButton=$('soundToggle');if(soundButton){soundButton.setAttribute('aria-pressed','true');}
 const musicButton=$('musicToggle');if(musicButton)musicButton.setAttribute('aria-pressed','false');
 render();

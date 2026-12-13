@@ -1,0 +1,11 @@
+#wf-room{width:min(92vw,430px);max-height:90dvh;margin:auto;padding:clamp(14px,4vh,30px);color:#f4ead1;background:linear-gradient(135deg,#293532,#10191d 60%);border:1px solid #ac9062;box-shadow:inset 0 0 0 4px #101414,0 12px 50px #000c;color-scheme:dark}
+#wf-room::backdrop{background:#020609dc}
+#wf-room .room-title{color:#c7ae7d;letter-spacing:.14em;font-size:12px}
+#wf-room h2{font-size:clamp(24px,6vh,36px);letter-spacing:.12em;margin:.3em 0}
+#wf-room button,#wf-room input,#wf-room select,#arena .wf-online{color:#eee4c8;font:inherit;font-size:16px;background:#141d20;border:1px solid #837357;border-radius:2px;min-height:42px;padding:6px 12px}
+#wf-room button:first-of-type:not([data-room=back]),#arena .wf-online{background:linear-gradient(#285048,#132e2e);border-color:#b9a573;cursor:pointer}
+#wf-room .room-join{display:flex;gap:8px;margin:12px 0}
+#wf-room :is(select,input){min-width:0;flex:1}
+#wf-room p{font-size:14px;color:#d7dfd9;margin:12px 0}
+#arena .wf-online{position:absolute;top:2%;left:23%;font-size:clamp(11px,2.7cqh,16px);min-height:29px;z-index:6;padding:4px 8px}
+@container (orientation:portrait){#arena .wf-online{left:26%;top:10%}}
