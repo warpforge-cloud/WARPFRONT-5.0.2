@@ -17,9 +17,14 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   const key='wf'+(++serial)+'-';
   return '<div class="wf-art" style="--hue:'+(i*31%60-30)+'deg">'+cache.get(i).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key)+'</div>';
  }
- function seal(f,leader){
+ function factionSeal(f,leader){
   if(['marbo','straken'].includes(leader))return '<span class="wf-portrait '+leader+'" aria-hidden="true"></span>';
   return f==='catachan'?'<svg viewBox="0 0 100 90" fill="#d1c78d"><path d="M8 8L32 21 83 76 75 81 17 27ZM92 8L68 21 17 76 25 81 83 27ZM50 8Q10 10 35 49L40 65H60L65 49Q90 10 50 8"/><path fill="#191911" d="M31 29L47 34 44 43 34 40ZM69 29L53 34 56 43 66 40ZM50 43L46 52H54Z"/></svg>':`<img alt="" src="assets/${f==='emperors'?'chaos-star-mark.webp':'aquila.webp'}">`;
+ }
+ function seal(faction,leader){
+  const portrait=window.WFCommanderArt?.get(leader);
+  const image=portrait?'<span class="wf-chief-photo" role="img" aria-label="'+esc(portrait.label)+'" style="background-image:url('+portrait.path+')"></span>':'';
+  return factionSeal(faction,leader)+image;
  }
  const stats=(m,r,h)=>`<span class="wf-stats"><b title="近战">${m}</b><b title="远程">${r}</b><b title="生命">${h}</b></span>`;
  function status(u,s){
@@ -99,7 +104,9 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   const skills=leader?[{name:c.skill,cost:c.cost}]:hand?[]:g.skillList(u);
   const actions=side!=='p'?'':`<div>${['近战','远程'].map(m=>`<button data-ui="attack" data-mode="${m}" ${node(key).classList.contains('ready')?'':'disabled'}>${m} ${u?g.unitPower(u,side,m):g.leaderPower(side,m)}</button>`).join('')}${more}</div>`+
    skills.map((sk,j)=>`<button class="wf-cast" data-ui="skill" data-index="${j}" ${(leader?node(key).querySelector('.wf-skill'):g.canSkill(side,u,j))?'':'disabled'}>✦ ${esc(sk.name.split(/[：:]/)[0])} · ${sk.dynamicCost?'动态':sk.cost} 能量</button>`).join('');
+  const portrait=leader?window.WFCommanderArt?.get(side==='p'?s.playerCommander:s.enemyCommander):null;
   popup(`<h3>${esc(c.name)}${u?'　'+status(u,s).join(' '):''}</h3>
+    ${portrait?'<a class="wf-chief-credit" href="'+esc(portrait.source)+'" target="_blank" rel="noopener noreferrer">'+esc(portrait.label)+'</a>':''}
     ${hand?`<p>${esc(c.effectText||c.passive||c.desc||c.skill||'')}</p><button data-ui="play">${c.kind==='tactic'?'施展':'部署'} · ${c.cost}</button>${more}`:`<p>${esc(c.passive||'')}</p>${skills.map(sk=>'<p>'+esc(sk.name)+(sk.desc&&sk.desc!==sk.name?' '+esc(sk.desc):'')+'</p>').join('')}${actions}`}`);
  }
 

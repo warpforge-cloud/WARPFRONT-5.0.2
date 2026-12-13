@@ -13,6 +13,10 @@ Official unit photographs and artwork are from Games Workshop / Warhammer Commun
 
 The card-specific illustrations in card-art/ are original generated images made for this project. Each is assigned to one card by card-illustrations.js. chaos-star-mark.webp is a raster export of the project’s existing chaos-star.svg.
 
+# Commander portraits
+
+The images in commander-art/ are crops of Games Workshop model photography already included in the project’s official-units.webp. The three unnamed Imperial Guard commanders use official models as representations of their roles. The source page for each model is available from its commander panel.
+
 # Combat audio
 From The Battle for Wesnoth, https://github.com/wesnoth/wesnoth/tree/master/data/core/sounds.
 These sound assets are GNU GPL v2 or later. Original files, attribution catalogue and license are provided under assets/audio/.
