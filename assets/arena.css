@@ -96,7 +96,7 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
  body.in-match .card-detail-section{padding:8px;margin-top:6px}
  body.in-match .card-detail-close{top:5px;right:5px}
 }
-@media(orientation:portrait){
+@container (orientation:portrait){
  .wf-row{left:2%;width:96%;height:18%;gap:1.4cqw}
  #arena .wf-unit{width:14.5cqw;height:20cqw}
  #arena .wf-chief{width:22cqw;height:27cqw;left:5%}
@@ -131,7 +131,7 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
 #arena .wf-unit[data-side=e]:not(.guard){border-color:#9e6551}
 #arena .wf-unit:after,#arena .wf-card:after{content:"";position:absolute;inset:0;background:linear-gradient(124deg,#fff7d112,transparent 28%,#fff2d00d 37%,transparent 48%);pointer-events:none;border-radius:inherit}
 #arena:has(.wf-cover){touch-action:pan-y}
-@media(orientation:portrait){#arena .wf-card{height:27cqw}}
+@container (orientation:portrait){#arena .wf-card{height:27cqw}}
 #arena img{pointer-events:none;-webkit-user-drag:none}
 .wf-effect.slash{height:4px;width:29vh;rotate:-44deg;background:linear-gradient(90deg,transparent,#ffd9a3,#fff,#ffc78a,transparent);box-shadow:0 0 14px #fc8e56;animation:wf-spark .24s both}
 #arena .wf-piece.ready:after{content:"";position:absolute;width:20%;height:5%;top:-3%;left:40%;background:#d8efae;box-shadow:0 0 8px #aff199;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -143,23 +143,23 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
 #arena .wf-unit strong,#arena .wf-card strong{background:linear-gradient(90deg,transparent,#090b0cd9 18% 82%,transparent);padding-bottom:.08em}
 #arena .wf-menu{min-width:39px;min-height:32px}
 #arena .wf-rail button:active,#arena .wf-box button:active{transform:scale(.95)}
-@media(orientation:landscape) and (min-aspect-ratio:21/10){
+@container (orientation:landscape) and (min-aspect-ratio:21/10){
  #arena .wf-unit{width:18.9cqh}
  .wf-row{gap:3.1cqh}
 }
-@media(orientation:landscape) and (max-aspect-ratio:3/2){
+@container (orientation:landscape) and (max-aspect-ratio:3/2){
  #arena .wf-unit{height:14cqw}
  #arena .wf-card{height:16cqw}
  .wf-row.e{align-items:end;padding-bottom:2cqh}.wf-row.p{align-items:start;padding-top:2cqh}
 }
-@media(orientation:landscape) and (max-height:420px){
+@container (orientation:landscape) and (max-height:420px){
  #arena .wf-mode button{min-height:30px}
  .wf-hand{bottom:3.2%}
  #arena .wf-card strong{font-size:clamp(9px,1.39cqw,11px)}
 }
-@media(orientation:landscape) and (max-height:370px){.wf-callsign.p{display:none}#arena .wf-mode button{min-height:28px}}
-@media(orientation:landscape) and (max-width:750px){.wf-hand{--space:min(.3cqw,calc((60cqw / var(--n) - var(--w)) / 2))}}
-@media(orientation:landscape){.wf-hand{bottom:max(3.2%,calc(2.7% + env(safe-area-inset-bottom) * .25))}}
+@container (orientation:landscape) and (max-height:370px){.wf-callsign.p{display:none}#arena .wf-mode button{min-height:28px}}
+@container (orientation:landscape) and (max-width:750px){.wf-hand{--space:min(.3cqw,calc((60cqw / var(--n) - var(--w)) / 2))}}
+@container (orientation:landscape){.wf-hand{bottom:max(3.2%,calc(2.7% + env(safe-area-inset-bottom) * .25))}}
 
 /* The original emblem remains visible if an illustration cannot load. */
 .wf-illustration{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
@@ -178,3 +178,33 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
  filter:brightness(1.08) contrast(1.07) saturate(1.14);
 }
 body[data-player-faction] .card-artwork .official-closeup{aspect-ratio:1;mix-blend-mode:normal}
+
+#arena .wf-rotate {
+ position:absolute;top:2%;right:calc(var(--right) + 47px);z-index:7;
+ min-height:32px;padding:.3em .65em;border:1px solid #9a835e;
+ background:#192120;color:#fff2cc;border-radius:2px;
+}
+@media (orientation:landscape) {
+ #view:not(.wf-landscape) .wf-rotate{display:none}
+}
+@media (orientation:portrait) {
+ body.in-match #view.wf-landscape {
+  position:fixed;left:0;top:0;width:100dvh;height:100dvw;
+  transform-origin:top left;
+  transform:translateX(100dvw) rotate(90deg);
+ }
+ #view.wf-landscape #arena{
+  --edge:max(env(safe-area-inset-top),1.8cqw);
+  --right:max(env(safe-area-inset-bottom),1.8cqw);
+ }
+ body.in-match #view.wf-landscape .card-detail-overlay {
+  align-items:center;justify-content:center;
+ }
+ body.in-match #view.wf-landscape .card-detail-dialog {
+  width:min(760px,90dvh);max-height:90dvw;
+  display:grid;grid-template-columns:38% 62%;
+ }
+ body.in-match #view.wf-landscape .card-artwork {
+  position:sticky;top:0;height:100%;min-height:52dvw;
+ }
+}

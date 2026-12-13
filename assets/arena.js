@@ -8,7 +8,55 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
  const sleep=ms=>new Promise(done=>setTimeout(done,reduced()?12:ms));
  const end=s=>s.playerHP<=0||s.enemyHP<=0;
  const node=k=>q(`[data-piece="${k}"]`);
- const mid=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
+ const portrait=matchMedia('(orientation: portrait)');
+ let landscapeRequested=false;
+ let ownsFullscreen=false;
+ let switchingOrientation=false;
+ const rotated=()=>landscapeRequested&&portrait.matches&&document.body.classList.contains('in-match');
+ function boardPoint(x,y){
+  if(!rotated())return {x,y};
+  const bounds=viewRoot.getBoundingClientRect();
+  return {x:y-bounds.top,y:bounds.right-x};
+ }
+ function setLandscape(enabled){
+  landscapeRequested=enabled;
+  viewRoot.classList.toggle('wf-landscape',enabled);
+  const button=q('[data-ui="landscape"]');
+  if(button)button.textContent=enabled?'退出横屏':'横屏';
+ }
+ async function toggleLandscape(){
+  if(switchingOrientation)return;
+  release();clear();
+  switchingOrientation=true;
+  try{
+   if(landscapeRequested){
+    if(ownsFullscreen&&document.fullscreenElement)await document.exitFullscreen();
+    setLandscape(false);
+    return;
+   }
+   // Fullscreen and orientation lock require a direct user gesture.
+   try{
+    if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+     await document.documentElement.requestFullscreen();
+     ownsFullscreen=true;
+    }
+    if(ownsFullscreen)await screen.orientation?.lock?.('landscape');
+   }catch{
+    // Embedded browsers may block either API. The rotated layout works in a normal tab.
+   }
+   setLandscape(true);
+  }finally{switchingOrientation=false}
+ }
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&ownsFullscreen){
+   ownsFullscreen=false;
+   setLandscape(false);
+  }
+ });
+ window.addEventListener('resize',()=>{
+  if(drag){release();clear()}
+ });
+ const mid=el=>{const r=el.getBoundingClientRect();return boardPoint(r.left+r.width/2,r.top+r.height/2)};
  const cache=new Map();
  let mode='近战',busy=false,drag=null,pending=null,focus=null,last,serial=0;
  function artBox(i){
@@ -64,6 +112,7 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
    <div class="wf-callsign e">敌方　${factions[s.enemyFaction]}</div>${piece(g,'e')}
    <div class="wf-callsign p">我方　${factions[s.playerFaction]}</div>${piece(g,'p')}
    <div class="wf-backs">${s.enemyHand.map(()=>'<i></i>').join('')}</div>
+   <button data-ui="landscape" class="wf-rotate">${landscapeRequested?'退出横屏':'横屏'}</button>
    <button data-ui="menu" class="wf-menu" aria-label="战场菜单">☰</button>
    <button data-ui="log" class="wf-turn">回合 <b>${String(s.turn).padStart(2,'0')}</b></button>
    ${row('e')}${row('p')}
@@ -225,7 +274,7 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
  function fx(className,pos,text=''){
   const el=document.createElement('span');if(reduced()&&!text)return el;el.className='wf-effect '+className;el.textContent=text;
   Object.assign(el.style,{left:pos.x+'px',top:pos.y+'px'});
-  document.body.appendChild(el);setTimeout(()=>el.remove(),reduced()?260:800);return el;
+  (rotated()?viewRoot:document.body).appendChild(el);setTimeout(()=>el.remove(),reduced()?260:800);return el;
  }
  function values(g){
   const out={};
@@ -268,14 +317,17 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
    positions[k]=mid(el);
    if(!next[k]){
     const r=el.getBoundingClientRect();
-    Object.assign(el.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:28});
+    const origin=rotated()?boardPoint(r.right,r.top):{x:r.left,y:r.top};
+    Object.assign(el.style,{position:'fixed',left:origin.x+'px',top:origin.y+'px',width:(rotated()?r.height:r.width)+'px',height:(rotated()?r.width:r.height)+'px',zIndex:28});
     q('#arena').append(el);
     animate(el,[{opacity:1,filter:'brightness(2)'},{opacity:0,transform:'translateY(18px) scale(.62) rotate(12deg)',filter:'grayscale(1)'}],210);
     fx('loss',positions[k],'−'+prev[k][0]);
    }
   }
   if(Object.keys(prev).some(k=>!next[k]))await sleep(205);
+  const effects=[...viewRoot.querySelectorAll(':scope > .wf-effect')];
   viewRoot.innerHTML=markup(g);
+  viewRoot.append(...effects);
   if(label)toast(label);
   for(const [key,v] of Object.entries(next)){
    const el=node(key),p=prev[key],pos=mid(el);
@@ -332,6 +384,7 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   const g=game(),s=g.s,k=focus,actor=k&&id(k.slice(1));
   switch(d.ui){
    case 'cancel':return clear();
+   case 'landscape':return toggleLandscape();
    case 'menu':return popup(`<h3>战场菜单</h3><button data-tab="config">配置区</button><button data-tab="cards">卡牌区</button><button data-tab="rules">规则</button><button data-ui="log">战报</button><p><button data-ui="soundToggle">${esc(document.getElementById('soundLabel').textContent)}</button><button data-ui="musicToggle">${esc(document.getElementById('musicLabel').textContent)}</button><button data-ui="restart">重置战局</button></p><p>拖手牌部署，切换近战或远程后拖向亮起的敌军。点己方单位使用技能，长按查看详情。红为近战，紫为远程，绿为生命，⬡ 为护甲。</p>`);
    case 'restart':return popup('<h3>重新开始本局？</h3><button data-act="reset">确认重置</button>');
    case 'musicToggle':case 'soundToggle':toggle(d.ui);return act({ui:'menu'});
@@ -388,8 +441,8 @@ window.createArena=function({game,art,esc,primeAudio,playCombatSound,toneFx,impa
   },480);
  });
  function update(e,d){
-  const x=e.clientX,y=e.clientY;
-  const hit=document.elementFromPoint(x,y);
+  const {x,y}=boardPoint(e.clientX,e.clientY);
+  const hit=document.elementFromPoint(e.clientX,e.clientY);
   const piece=hit?.closest('[data-piece]');
   d.target=piece?.dataset.piece;
   if(d.hand){
