@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="preload" href="assets/faction-theatres.webp" as="image">
-<link rel="preload" href="assets/arena.css?v=2" as="style">
+<link rel="preload" href="assets/arena.css?v=3" as="style">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
 <title>WARPFRONT 5.6 · 卡塔昌步兵与计谋扩展</title>
@@ -3098,9 +3098,10 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <script src="assets/official-media.js?v=2"></script>
 <script src="assets/combat-samples.js?v=2"></script>
 
-<link rel="stylesheet" href="assets/arena.css?v=2">
-<script src="assets/card-illustrations.js?v=1"></script>
-<script src="assets/arena.js?v=2"></script>
+<link rel="stylesheet" href="assets/arena.css?v=3">
+<script src="assets/card-illustrations.js?v=2"></script>
+<script src="assets/commander-art.js?v=1"></script>
+<script src="assets/arena.js?v=3"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
 const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS}=window.WARPFRONT_45;
@@ -3138,7 +3139,11 @@ function legacyCardArtwork(ci){
 function cardArtwork(ci){
  const c=CARDS[ci];
  const illustration=window.WFCardIllustrations?.get(c);
- if(illustration)return '<div class="wf-illustration" role="img" aria-label="'+esc(c.name)+'原创插画">'+legacyCardArtwork(ci)+'<div class="wf-illustration-image" style="background-image:url(assets/card-art/'+illustration+'.webp)" aria-hidden="true"></div></div>';
+ if(illustration){
+  const {path,size,position}=illustration;
+  const css='background-image:url('+path+');background-size:'+size+';background-position:'+position;
+  return '<div class="wf-illustration" role="img" aria-label="'+esc(c.name)+'原创插画">'+legacyCardArtwork(ci)+'<div class="wf-illustration-image" style="'+css+'" aria-hidden="true"></div></div>';
+ }
  const official=window.WFOfficialMedia.get(c,ci);
  if(!official)return legacyCardArtwork(ci);
  if(official.provided)return '<div class="provided-portrait" role="img" aria-label="'+esc(c.name)+'角色肖像"></div>';
