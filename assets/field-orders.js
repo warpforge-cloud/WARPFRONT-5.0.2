@@ -23,7 +23,14 @@
    const deck=s[side+'Deck'], present=new Set([...deck,...s[side+'Hand']]);
    for(const id of pools[s[side+'Faction']])if(!present.has(id))deck.push(id);
   }
-  return s;
+  const opening = new api.WarpfrontGame(s);
+  for (const side of ['p','e']) {
+   const hand = opening.hand(side);
+   const count = hand.length;
+   opening.deck(side).push(...hand.splice(1));
+   while (hand.length < count && opening.draw(side)) {}
+  }
+  return opening.s;
  };
  function targetFor(g,side,k){
   if(k==='screen')return side;
