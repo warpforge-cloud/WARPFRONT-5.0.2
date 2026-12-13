@@ -16,6 +16,10 @@
         result += side === 'e' ? value : -value;
       }
     }
+    if (g.guards('e').length && g.units('p').length) {
+      const threat=g.units('p').reduce((sum,u)=>sum+Math.max(g.unitPower(u,'p','近战'),g.unitPower(u,'p','远程')),0);
+      result += 6 + Math.min(16,threat) * .6;
+    }
     return result;
   }
   function moves(g, side, limit = 7) {
@@ -76,6 +80,52 @@
   };
   // The commander is included in the same search, avoiding an extra suicidal attack.
   proto.aiCommanderAttackPhase = function() {};
+  const guardSkills = {
+    '极乐侍从': 0,
+    '紫金近卫': 0,
+    '凤凰卫队': 2
+  };
+  function activateGuard(g) {
+    if (g.guards('e').length) return;
+    for (const unit of g.units('e')) {
+      const index = guardSkills[CARDS[unit.card].name];
+      if (index === undefined || (unit.card === 24 && unit.hp <= 3)) continue;
+      if (g.canSkill('e', unit, index) && g.useSkill('e', unit.uid, null, index) && g.guards('e').length) return;
+    }
+  }
+  const deployPhase = proto.aiDeployPhase;
+  proto.aiDeployPhase = function() {
+    activateGuard(this);
+    if (!this.guards('e').length && this.units('e').length < 6) {
+      const plans = [];
+      for (let index = 0; index < this.hand('e').length; index++) {
+        const card = CARDS[this.hand('e')[index]];
+        const skill = guardSkills[card.name];
+        if (!card.guard && skill === undefined) continue;
+        const trial = new Game(this.s);
+        const uid = trial.s.nextId;
+        const energy = trial.s.enemyEnergy;
+        if (!trial.deploy('e', index)) continue;
+        const unit = trial.find('e', uid);
+        if (!unit) continue;
+        if (!card.guard && !trial.useSkill('e', unit.uid, null, skill)) continue;
+        if (!trial.guards('e').some(g => g.uid === unit.uid)) continue;
+        const cost = energy - trial.s.enemyEnergy;
+        plans.push({index, skill, native:!!card.guard, value:(unit.hp + (unit.armor || 0) + 3) / Math.max(1,cost)});
+      }
+      plans.sort((a,b) => b.value - a.value);
+      if (plans.length) {
+        const plan = plans[0], uid = this.s.nextId;
+        if (this.deploy('e', plan.index) && !plan.native) this.useSkill('e', uid, null, plan.skill);
+      }
+    }
+    return deployPhase.call(this);
+  };
+  const unitSkillPhase = proto.aiUnitSkillPhase;
+  proto.aiUnitSkillPhase = function() {
+    activateGuard(this);
+    return unitSkillPhase.call(this);
+  };
   const deployScore = proto.aiDeployScore;
   proto.aiDeployScore = function(id) {
     const c = CARDS[id];
