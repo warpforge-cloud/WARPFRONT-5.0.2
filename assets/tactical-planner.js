@@ -73,10 +73,17 @@
       let best = null, bestValue = base;
       for (const option of options) {
         let value = option.score;
+        if (value <= -1000000) continue;
         if (value < 1000000 && performance.now() - started < 180) {
           // Consider a second attack with a different actor or target.
-          for (const follow of moves(option.game, 'e', 4)) value = Math.max(value, follow.score);
-          value = value * .7 + replyValue(option.game) * .3;
+          const [follow] = moves(option.game, 'e', 1);
+          const reply = replyValue(option.game);
+          // A forced win with the next attacker outranks an exchange.
+          // Otherwise score passing at this point as well as continuing.
+          if (follow?.score === 1000000) value = 990000;
+          else if (reply === -1000000) {
+            value = follow && follow.score > -1000000 ? replyValue(follow.game) : reply;
+          } else value = Math.max(value, follow?.score ?? value) * .7 + reply * .3;
         }
         if (value > bestValue + .05) {
           best = option;
