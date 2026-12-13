@@ -13,7 +13,14 @@
         const value = u.hp * .85 + (u.armor || 0) * .5 + strength * 1.4 +
           CARDS[u.card].cost * .7 + g.skillList(u).length * 1.4 +
           (g.guards(side).some(v => v.uid === u.uid) ? 3 : 0);
-        result += side === 'e' ? value : -value;
+        let adjusted = value;
+        if (u.stunTurns || u.stunnedThisTurn) adjusted -= strength * 1.3;
+        if (u.silenceTurns || u.silencedThisTurn) adjusted -= g.skillList(u).length * 1.2;
+        for (const [kind, order] of Object.entries(u.orders || {})) {
+          if (order.turn < g.s.turn) continue;
+          adjusted -= kind === 'mute' ? g.skillList(u).length * 1.2 : order.amount * .7;
+        }
+        result += side === 'e' ? adjusted : -adjusted;
       }
     }
     if (g.guards('e').length && g.units('p').length) {
@@ -40,6 +47,8 @@
         for (const target of legalTargets) {
           const next = new Game(g.s);
           if (next.attack(side, actor, target, mode) !== '') continue;
+          // A player may deploy after attacking; the AI must also use a freed slot.
+          if (side === 'e') deployGuard(next);
           choices.push({actor, target, mode, game: next, score: score(next)});
         }
       }
@@ -76,6 +85,7 @@
       }
       if (!best) break;
       this.attack('e', best.actor, best.target, best.mode);
+      deployGuard(this);
     }
   };
   // The commander is included in the same search, avoiding an extra suicidal attack.
@@ -85,6 +95,53 @@
     '紫金近卫': 0,
     '凤凰卫队': 2
   };
+  for (const card of CARDS) {
+    const index = guardSkills[card.name];
+    if (index !== undefined) {
+      card.vanguardSkillIndex = index;
+      card.vanguardSkillCost = card.skills[index].cost;
+    }
+  }
+  function isVanguardCard(card) {
+    return !!card.guard || Number.isInteger(card.vanguardSkillIndex);
+  }
+  function guardPlan(g, allowFull = false) {
+    if (g.guards('e').length) return null;
+    const plans = [];
+    for (let index = 0; index < g.hand('e').length; index++) {
+      const card = CARDS[g.hand('e')[index]];
+      if (!isVanguardCard(card)) continue;
+      const trial = new Game(g.s);
+      if (trial.units('e').length >= 6) {
+        if (!allowFull) continue;
+        trial.units('e').pop();
+      }
+      const uid = trial.s.nextId, energy = trial.s.enemyEnergy;
+      if (!trial.deploy('e', index)) continue;
+      if (!card.guard && !trial.useSkill('e', uid, null, card.vanguardSkillIndex)) continue;
+      const unit = trial.find('e', uid);
+      if (!unit || !trial.guards('e').some(u => u.uid === uid)) continue;
+      const cost = energy - trial.s.enemyEnergy;
+      plans.push({index, native:!!card.guard, skill:card.vanguardSkillIndex, cost,
+        value:(unit.hp + (unit.armor || 0) + 3) / Math.max(1,cost)});
+    }
+    plans.sort((a,b)=>b.value-a.value);
+    return plans[0] || null;
+  }
+  function deployGuard(g) {
+    if (g.units('e').length >= 6) return;
+    const plan = guardPlan(g);
+    if (!plan) return;
+    const uid = g.s.nextId;
+    if (g.deploy('e', plan.index) && !plan.native) g.useSkill('e', uid, null, plan.skill);
+  }
+  function protectGuardBudget(g, action) {
+    const plan = g.units('e').length >= 6 ? guardPlan(g, true) : null;
+    const reserve = plan ? plan.cost : 0;
+    g.s.enemyEnergy -= reserve;
+    try { return action(); }
+    finally { g.s.enemyEnergy += reserve; }
+  }
   function activateGuard(g) {
     if (g.guards('e').length) return;
     for (const unit of g.units('e')) {
@@ -96,35 +153,50 @@
   const deployPhase = proto.aiDeployPhase;
   proto.aiDeployPhase = function() {
     activateGuard(this);
-    if (!this.guards('e').length && this.units('e').length < 6) {
-      const plans = [];
-      for (let index = 0; index < this.hand('e').length; index++) {
-        const card = CARDS[this.hand('e')[index]];
-        const skill = guardSkills[card.name];
-        if (!card.guard && skill === undefined) continue;
-        const trial = new Game(this.s);
-        const uid = trial.s.nextId;
-        const energy = trial.s.enemyEnergy;
-        if (!trial.deploy('e', index)) continue;
-        const unit = trial.find('e', uid);
-        if (!unit) continue;
-        if (!card.guard && !trial.useSkill('e', unit.uid, null, skill)) continue;
-        if (!trial.guards('e').some(g => g.uid === unit.uid)) continue;
-        const cost = energy - trial.s.enemyEnergy;
-        plans.push({index, skill, native:!!card.guard, value:(unit.hp + (unit.armor || 0) + 3) / Math.max(1,cost)});
-      }
-      plans.sort((a,b) => b.value - a.value);
-      if (plans.length) {
-        const plan = plans[0], uid = this.s.nextId;
-        if (this.deploy('e', plan.index) && !plan.native) this.useSkill('e', uid, null, plan.skill);
-      }
-    }
+    deployGuard(this);
     return deployPhase.call(this);
   };
   const unitSkillPhase = proto.aiUnitSkillPhase;
   proto.aiUnitSkillPhase = function() {
     activateGuard(this);
     return unitSkillPhase.call(this);
+  };
+  function reserveSlot(g, action) {
+    const old = g._reserveVanguardSlot;
+    g._reserveVanguardSlot = true;
+    try { return action(); }
+    finally { g._reserveVanguardSlot = old; }
+  }
+  const spawn = proto.spawn;
+  proto.spawn = function(side, id, token) {
+    if (side === 'e' && this._reserveVanguardSlot && this.units(side).length >= 5 &&
+        !this.guards(side).length && !isVanguardCard(CARDS[id])) return null;
+    return spawn.call(this, side, id, token);
+  };
+  const deploy = proto.deploy;
+  proto.deploy = function(side, index) {
+    const card = CARDS[this.hand(side)[Number(index)]];
+    if (side === 'e' && this._reserveVanguardSlot && card && card.kind !== 'tactic' &&
+        this.units(side).length >= 5 && !this.guards(side).length && !isVanguardCard(card)) return false;
+    return deploy.call(this, side, index);
+  };
+  const reserveDeploy = proto.aiDeployPhase;
+  proto.aiDeployPhase = function() {
+    activateGuard(this);
+    return reserveSlot(this, () => protectGuardBudget(this, () => reserveDeploy.call(this)));
+  };
+  const reserveSkills = proto.aiUnitSkillPhase;
+  proto.aiUnitSkillPhase = function() {
+    activateGuard(this);
+    return reserveSlot(this, () => protectGuardBudget(this, () => reserveSkills.call(this)));
+  };
+  const commanderSkills = proto.aiCommanderSkillPhase;
+  proto.aiCommanderSkillPhase = function() {
+    const guard = this.guards('e');
+    const lethal = !this.guards('p').length && this.s.playerHP <= this.leaderPower('e','近战') + 4;
+    if (this.s.enemyCommander === 'emperors' && guard.length === 1 &&
+        guard[0].hp === 3 && this.units('p').length && !lethal) return;
+    return protectGuardBudget(this, () => commanderSkills.call(this));
   };
   const deployScore = proto.aiDeployScore;
   proto.aiDeployScore = function(id) {
@@ -134,10 +206,18 @@
       const incoming = this.units('p').reduce((n, u) => n + Math.max(this.unitPower(u, 'p', '近战'), this.unitPower(u, 'p', '远程')), 0);
       value += this.s.enemyHP < incoming + 5 ? 15 : 3;
     }
-    // Poorly placed healing and shields should not displace a useful deployment.
-    if (c.order === 'heal') {
-      const missing = this.units('e').reduce((n, u) => Math.max(n, (u.hpMax || CARDS[u.card].hp) - u.hp), 0);
-      value = missing ? 3 + Math.min(missing, c.amount) * 1.5 : -100;
+    if (c.kind === 'tactic') {
+      const index = this.hand('e').indexOf(id);
+      if (index < 0) return value;
+      const trial = new Game(this.s);
+      const target = c.target ? trial.chooseTacticTarget('e', c) : null;
+      if (!trial.playTactic('e', index, target)) return -100;
+      const gain = score(trial) - score(this);
+      const draws = Math.max(0, trial.hand('e').length - this.hand('e').length + 1);
+      const drawValue = draws * (this.hand('e').length <= 5 ? 5 : 2);
+      value = gain * 1.5 + drawValue + 3;
+      // Preserve cards whose board effect is currently unusable.
+      if (gain <= 0 && drawValue === 0) return -100;
     }
     return value;
   };

@@ -492,13 +492,19 @@ class WarpfrontGame {
     const eligible=[];
     let totalWeight=0;
     const faction=this.s[side==='p'?'playerFaction':'enemyFaction'];
-    const needsVanguard=!this.guards(side).length&&!h.some(id=>CARDS[id]?.guard);
+    const isVanguard=card=>card.guard||Number.isInteger(card.vanguardSkillIndex);
+    const nearBudget=Math.min(12,this.s.maxEnergy+1);
+    const needsVanguard=!this.guards(side).length&&!h.some(id=>{
+      const card=CARDS[id];
+      return isVanguard(card)&&card.cost+(card.vanguardSkillCost||0)<=nearBudget;
+    });
     for(let i=0;i<d.length;i++){
       const card=CARDS[d[i]];
       if(!card||card.cost>maxCost)continue;
       const baseWeight=weights[card.cost]||1;
       const tacticMultiplier=card.kind==='tactic'?2:1;
-      const vanguardMultiplier=card.guard?(faction==='cadia'?(needsVanguard?2.8:1.3):(side==='e'&&needsVanguard?2.5:1)):1;
+      const vanguardMultiplier=isVanguard(card)?
+        (needsVanguard?3.2:faction==='cadia'?1.3:1):1;
       const apothecaryMultiplier=d[i]===30?3:1;
       const weight=baseWeight*tacticMultiplier*vanguardMultiplier*apothecaryMultiplier;
       eligible.push({index:i,weight});
@@ -3085,7 +3091,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
 <script src="assets/field-orders.js?v=2"></script>
-<script src="assets/tactical-planner.js?v=2"></script>
+<script src="assets/tactical-planner.js?v=3"></script>
 <script src="assets/official-media.js?v=2"></script>
 <script src="assets/combat-samples.js"></script>
 <script>(()=>{
