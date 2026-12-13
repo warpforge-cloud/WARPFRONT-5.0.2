@@ -172,3 +172,9 @@ body.in-match{padding:0;overflow:hidden;overscroll-behavior:none;background:#090
  box-shadow:inset 0 0 0 1px #ffebb14d,inset 0 0 10px #1a140d85;
 }
 #arena .wf-chief-credit{font-size:.84em;color:#ebca88;text-underline-offset:3px}
+
+#arena .wf-art .official-closeup{
+ width:100%;height:100%;aspect-ratio:auto;mix-blend-mode:normal;
+ filter:brightness(1.08) contrast(1.07) saturate(1.14);
+}
+body[data-player-faction] .card-artwork .official-closeup{aspect-ratio:1;mix-blend-mode:normal}
