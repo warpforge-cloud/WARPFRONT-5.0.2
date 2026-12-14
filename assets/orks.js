@@ -47,7 +47,7 @@
   inf('grot','屁精',1,2,1,1,'狂潮',[],{tide:true});
   inf('makari','屁精马卡里',2,3,1,0,'友方兽人单位部署时，自身恢复1点生命',
     [skill('幸运旗帜',1,'指定友军获得2点护甲',(g,s,u,v)=>armor(v,2),{target:'ally',worth:(g,u,v)=>v.hp<=3||g.guards('e').includes(v)?4:1})]);
-  inf('slugga','手枪小子',2,5,3,1,'先锋',[buff('砍砍',1,'近战',1)],{guard:true});
+  inf('slugga','手枪小子',2,4,3,1,'先锋',[buff('砍砍',1,'近战',1)],{guard:true});
   inf('boy','兽人小子',2,4,3,2,'狂潮',[],{tide:true});
   inf('shoota','突突枪小子',3,5,2,4,'无',[buff('更多突突',1,'远程',2)]);
   inf('storm','风暴小子',3,4,4,1,'部署回合即可攻击',[buff('火箭冲锋',1,'近战',1)],{rush:true});
@@ -65,8 +65,8 @@
     [skill('举起旗帜',2,'所有友方步兵获得1点护甲',(g,s)=>g.units(s).filter(infantry).forEach(u=>armor(u,1)),
       {valid:(g,s)=>g.units(s).some(infantry),worth:g=>g.units('e').filter(infantry).length*1.6})]);
   inf('loota','掠夺小子',4,6,2,5,'群聚：本回合远程+1',[],{mob:'ranged'});
-  inf('skar','伤疤老大',5,10,4,2,'先锋；群聚：自身永久近战+1',[buff('老兵之怒',1,'近战',2)],{mob:'growth',guard:true});
-  inf('nob','兽人老大',6,13,5,3,'先锋；受到的伤害-1，最低为1',[buff('狠狠地砍',2,'近战',3)],{guard:true,reduction:true});
+  inf('skar','伤疤老大',5,9,4,2,'先锋；群聚：自身永久近战+1',[buff('老兵之怒',1,'近战',2)],{mob:'growth',guard:true});
+  inf('nob','兽人老大',6,11,5,3,'先锋；受到的伤害-1，最低为1',[buff('狠狠地砍',2,'近战',3)],{guard:true,reduction:true});
   inf('kommando','特战小子',4,6,4,2,'部署时获得隐身，首次攻击后解除',[buff('偷袭',1,'近战',2)]);
   inf('painboy','疯医斯尼克劳',5,8,3,1,'己方回合结束时，随机受伤友方步兵恢复2点生命',[mend('疯狂治疗',2,4,'allyInf',infantry)]);
   inf('mek','技师加兹梅克',5,8,2,4,'友方载具部署时获得2点护甲',
@@ -75,10 +75,10 @@
       {target:'allyVehicle',valid:(g,s,u,v)=>!!v&&vehicle(v)&&!v.orkModified,worth:()=>7})]);
   add('bike','战争摩托',3,6,3,3,'vehicle','部署回合即可攻击',[buff('油门到底',1,'近战',2)],{rush:true});
   add('tank','屁精坦克',3,7,1,3,'vehicle','先锋',[],{guard:true});
-  add('kan','杀戮罐头',4,10,4,2,'walker','先锋',[buff('机械重击',1,'近战',2)],{guard:true});
+  add('kan','杀戮罐头',4,8,4,2,'walker','先锋',[buff('机械重击',1,'近战',2)],{guard:true});
   add('dread','死亡无畏',6,15,7,3,'walker','受到的伤害-1，最低为1',[buff('疯狂切割',2,'近战',4)],{reduction:true});
   add('kopta','死亡直升机',5,9,1,6,'aircraft','50%概率闪避普通近战攻击',[strike('火箭齐射',2,4)]);
-  add('wagon','战斗堡垒车',7,18,4,5,'vehicle','先锋；下个己方回合开始时获得2点护甲，此后每隔一个己方回合触发',
+  add('wagon','战斗堡垒车',7,15,4,5,'vehicle','先锋；下个己方回合开始时获得2点护甲，此后每隔一个己方回合触发',
     [skill('兽人大军',2,'召唤1名兽人小子',(g,s)=>g.spawn(s,ids.boy,true),{valid:(g,s)=>slots(g,s)>0,worth:()=>6})],{guard:true,turnArmor:2,armorInterval:2});
   add('gork','搞哥巨像',9,22,9,7,'walker','群聚：自身永久近战+1',
     [skill('巨像咆哮',3,'所有其他友方单位本回合近战+2',(g,s,u)=>g.units(s).filter(v=>v!==u).forEach(v=>melee(v,2)),
