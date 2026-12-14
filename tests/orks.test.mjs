@@ -31,7 +31,7 @@ test('36 audited base cards, exact order and seven intrinsic Vanguard units',()=
     [6,13,5,3],[4,6,4,2],[5,8,3,1],[5,8,2,4],[3,6,3,3],[3,7,1,3],[4,10,4,2],
     [6,15,7,3],[5,9,1,6],[7,18,4,5],[9,22,9,7],[12,28,9,8],
   ]);
-  assert.deepEqual(cards.slice(26).map(c=>c.cost),[2,1,2,2,3,3,4,4,4,5]);
+  assert.deepEqual(cards.slice(26).map(c=>c.cost),[2,1,2,2,3,3,4,4,6,5]);
   assert.deepEqual(cards.filter(c=>c.guard).map(c=>c.name),['手枪小子','伤疤老大','兽人老大','屁精坦克','杀戮罐头','战斗堡垒车','践踏者']);
   assert.equal(cards.filter(c=>c.inf).length,18);
   assert.equal(cards.filter(c=>c.vehicle).length,8);
@@ -198,4 +198,38 @@ test('Stompa lifetime restriction follows its recycled card, Mob and guard growt
   assert.equal(g.canSkill('p',g.units('p')[1],1),false);
   g.beginSide('p');
   assert.equal(first.armor,3);
+});
+
+test('Pyromaniaks requires and spends six energy on either seat',()=>{
+  for(const side of ['p','e']){
+    const g=fixture(side);
+    const victim=spawn(g,other(side),'兽人小子');
+    hand(g,side,'纵火狂');
+    g.s[g.energyKey(side)]=5;
+    const m=match(g,side);
+    assert.throws(()=>use(m,'play',{index:0}));
+    assert.equal(m.rev,0);
+    g.s[g.energyKey(side)]=6;
+    use(m,'play',{index:0});
+    assert.equal(m.state[g.energyKey(side)],0);
+    assert.equal(new Game(m.state).find(other(side),victim.uid).hp,1);
+  }
+});
+
+test('Battlewagon gains armour every other own turn, including on resumed matches',()=>{
+  for(const side of ['p','e']){
+    const g=fixture(side);
+    const wagon=spawn(g,side,'战斗堡垒车');
+    const stompa=spawn(g,side,'践踏者');
+    const m=match(g,side);
+    const opponent=other(side);
+    // Each pair of ends brings the match back to the tested player's turn.
+    for(let i=0;i<4;i++){
+      use(m,'end');use(m,'end');
+      const saved=new Game(JSON.parse(JSON.stringify(m.state)));
+      assert.equal(saved.find(side,wagon.uid).armor,i<2?2:4);
+      assert.equal(saved.find(side,stompa.uid).armor,(i+1)*3);
+      assert.equal(saved.find(opponent,wagon.uid),undefined);
+    }
+  }
 });

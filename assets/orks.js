@@ -78,8 +78,8 @@
   add('kan','杀戮罐头',4,10,4,2,'walker','先锋',[buff('机械重击',1,'近战',2)],{guard:true});
   add('dread','死亡无畏',6,15,7,3,'walker','受到的伤害-1，最低为1',[buff('疯狂切割',2,'近战',4)],{reduction:true});
   add('kopta','死亡直升机',5,9,1,6,'aircraft','50%概率闪避普通近战攻击',[strike('火箭齐射',2,4)]);
-  add('wagon','战斗堡垒车',7,18,4,5,'vehicle','先锋；己方回合开始时获得2点护甲',
-    [skill('兽人大军',2,'召唤1名兽人小子',(g,s)=>g.spawn(s,ids.boy,true),{valid:(g,s)=>slots(g,s)>0,worth:()=>6})],{guard:true,turnArmor:2});
+  add('wagon','战斗堡垒车',7,18,4,5,'vehicle','先锋；下个己方回合开始时获得2点护甲，此后每隔一个己方回合触发',
+    [skill('兽人大军',2,'召唤1名兽人小子',(g,s)=>g.spawn(s,ids.boy,true),{valid:(g,s)=>slots(g,s)>0,worth:()=>6})],{guard:true,turnArmor:2,armorInterval:2});
   add('gork','搞哥巨像',9,22,9,7,'walker','群聚：自身永久近战+1',
     [skill('巨像咆哮',3,'所有其他友方单位本回合近战+2',(g,s,u)=>g.units(s).filter(v=>v!==u).forEach(v=>melee(v,2)),
       {valid:(g,s)=>g.units(s).length>1,worth:(g,u)=>g.units('e').filter(v=>v!==u&&v.ready).length*3})],{mob:'growth'});
@@ -113,7 +113,7 @@
     (g,s)=>{for(let n=0;n<2;n++)if(!g.draw(s,{unitsOnly:true,meleeBonus:1}))break;},g=>g.hand('e').length<=7?7:1);
   tactic('mob','屁精大军',4,'召唤2名拥有先锋的屁精',null,(g,s)=>slots(g,s)>0,
     (g,s)=>{for(let n=0;n<2&&slots(g,s)>0;n++)g.spawn(s,ids.grot,true).orkTokenGuard=true;},g=>!g.guards('e').length?8:2);
-  tactic('pyro','纵火狂',4,'所有敌方战场单位受到3点技能伤害',null,hasEnemies,
+  tactic('pyro','纵火狂',6,'所有敌方战场单位受到3点技能伤害',null,hasEnemies,
     (g,s)=>allDamage(g,s,3),g=>g.units('p').length*3);
   tactic('camp','兽人营地',5,'所有友方单位获得2点护甲，并恢复2点生命',null,hasUnits,
     (g,s)=>g.units(s).forEach(u=>{armor(u,2);heal(u,2);}),g=>g.units('e').reduce((n,u)=>n+1+Math.min(2,wound(u)),0));
@@ -355,7 +355,11 @@
     for(const u of this.units(side)){
       u.orkMobUsed=false;
       u.skillUsesByIndex={};
-      if(CARDS[u.card].turnArmor)armor(u,CARDS[u.card].turnArmor);
+      const card=CARDS[u.card];
+      if(card.turnArmor&&this.s.turn>=(u.orkArmorNextTurn??0)){
+        armor(u,card.turnArmor);
+        if(card.armorInterval)u.orkArmorNextTurn=this.s.turn+card.armorInterval;
+      }
     }
   };
   proto.finishOrkSide=function(side){
