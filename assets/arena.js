@@ -2,7 +2,7 @@
 window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,toneFx,impactNoise,redraw,detail,toggle}){
  const {CARDS:C,WarpfrontGame:Game}=window.WARPFRONT_45;
  const viewRoot=document.getElementById('view'), q=s=>viewRoot.querySelector(s);
- const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌'};
+ const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人'};
  const online=()=>network().active(), allowed=()=>network().allowed();
  const cmd='commander', id=v=>v===cmd?cmd:Number(v);
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,11 +67,12 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   return '<div class="wf-art" style="--hue:'+(i*31%60-30)+'deg">'+cache.get(i).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key)+'</div>';
  }
  function factionSeal(f,leader){
+  if(f==='orks')return '<span class="wf-ork-mark" aria-hidden="true"></span>';
   if(['marbo','straken'].includes(leader))return '<span class="wf-portrait '+leader+'" aria-hidden="true"></span>';
   return f==='catachan'?'<svg viewBox="0 0 100 90" fill="#d1c78d"><path d="M8 8L32 21 83 76 75 81 17 27ZM92 8L68 21 17 76 25 81 83 27ZM50 8Q10 10 35 49L40 65H60L65 49Q90 10 50 8"/><path fill="#191911" d="M31 29L47 34 44 43 34 40ZM69 29L53 34 56 43 66 40ZM50 43L46 52H54Z"/></svg>':`<img alt="" src="assets/${f==='emperors'?'chaos-star-mark.webp':'aquila.webp'}">`;
  }
  function seal(faction,leader){
-  const portrait=window.WFCommanderArt?.get(leader);
+  const portrait=window.WFOrkArt?.commander(leader)||window.WFCommanderArt?.get(leader);
   const image=portrait?'<span class="wf-chief-photo" role="img" aria-label="'+esc(portrait.label)+'" style="background-image:url('+portrait.path+')"></span>':'';
   return factionSeal(faction,leader)+image;
  }
@@ -81,7 +82,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
    (u.silenceTurns||u.silencedThisTurn)&&'封锁',u.poisonPending&&'中毒',u.blastActive&&'爆炸',
    u.blastPending&&'蓄能',(u.breakthroughActive||u.card===39)&&'突破',u.flank&&'侧翼',
    u.raptorBoostPending&&'献血',u.phoenixLimitUsed&&'极限已用',
-   u.guardDisabledThroughTurn>=s.turn&&'失守',...Object.entries(u.orders||{}).map(([k,v])=>v.turn>=s.turn&&(k==='mute'?'干扰':'压制'))].filter(Boolean);
+   C[u.card].mob&&!u.orkMobUsed&&'群聚',u.guardDisabledThroughTurn>=s.turn&&'失守',...Object.entries(u.orders||{}).map(([k,v])=>v.turn>=s.turn&&(k==='mute'?'干扰':'压制'))].filter(Boolean);
  }
  function piece(g,side,u){
   const s=g.s,p=side==='p',f=p?s.playerFaction:s.enemyFaction;
@@ -91,7 +92,8 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   const guard=u&&g.guards(side).some(x=>x.uid===u.uid);
   const states=u?status(u,s):[s[p?'playerMarboHidden':'enemyMarboHidden']&&'隐身'].filter(Boolean);
   const ready=p&&allowed()&&(u?u.ready&&!u.stunnedThisTurn:!s.cmdUsed);
-  const skill=p&&allowed()&&(u?g.skillList(u).some((sk,i)=>g.canSkill(side,u,i)):s.energy>=c.cost&&!s.playerCmdSkillUsed&&(s.playerCommander!=='emperors'||g.units('p').some(x=>x.hp>=3))&&s.turn>=(s.playerMarboCooldownUntil||0));
+  const orkSkill=g.canOrkCommanderSkill?.(side);
+  const skill=p&&allowed()&&(u?g.skillList(u).some((sk,i)=>g.canSkill(side,u,i)):(orkSkill??(s.energy>=c.cost&&!s.playerCmdSkillUsed&&(s.playerCommander!=='emperors'||g.units('p').some(x=>x.hp>=3))&&s.turn>=(s.playerMarboCooldownUntil||0))));
   return `<button data-piece="${key}" data-side="${side}" data-faction="${f}" aria-label="${esc(c.name)} 生命${hp}" class="wf-piece ${u?'wf-unit':'wf-chief'} ${guard?'guard':''} ${ready?'ready':''}">
    ${u?artBox(u.card):`<div class="wf-seal">${seal(f,p?s.playerCommander:s.enemyCommander)}</div>`}
    <strong>${esc(c.name)}</strong>${stats(power('近战'),power('远程'),hp)}
@@ -100,9 +102,11 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
    ${skill?'<i class="wf-skill">✦</i>':''}</button>`;
  }
  function handCard(i,j,n,s){
-  const c=C[i],t=c.kind==='tactic';
-  return `<button data-hand="${j}" aria-label="${esc(c.name)} ${c.cost}能量" class="wf-card ${s.energy>=c.cost&&(t||s.playerUnits.length<6)?'payable':''}" style="--i:${j-(n-1)/2};--abs:${Math.abs(j-(n-1)/2)}">
-  ${artBox(i)}<i>${c.cost}</i><strong>${esc(c.name)}</strong>${t?'<small>计 谋</small>':stats(c.m,c.r,c.hp)}</button>`;
+  const g=game(),c=C[i],t=c.kind==='tactic',cost=g.handCardCost?.('p',j)??c.cost;
+  const melee=g.handCardMelee?.('p',j)??c.m;
+  const tide=c.tide&&!g.s.playerOrkCards?.hand[j]?.spent;
+  return `<button data-faction="${c.faction||'cadia'}" data-hand="${j}" aria-label="${esc(c.name)} ${cost}能量" class="wf-card ${s.energy>=cost&&(t||s.playerUnits.length<6)?'payable':''}" style="--i:${j-(n-1)/2};--abs:${Math.abs(j-(n-1)/2)}">
+  ${artBox(i)}<i>${cost}</i>${tide?'<span class="wf-tide">狂潮</span>':''}<strong>${esc(c.name)}</strong>${t?'<small>计 谋</small>':stats(melee,c.r,c.hp)}</button>`;
  }
  function markup(g){
   const s=g.s, n=s.playerHand.length;
@@ -156,10 +160,11 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   const skills=leader?[{name:c.skill,cost:c.cost}]:hand?[]:g.skillList(u);
   const actions=side!=='p'||!allowed()?'':`<div>${['近战','远程'].map(m=>`<button data-ui="attack" data-mode="${m}" ${node(key).classList.contains('ready')?'':'disabled'}>${m} ${u?g.unitPower(u,side,m):g.leaderPower(side,m)}</button>`).join('')}${more}</div>`+
    skills.map((sk,j)=>`<button class="wf-cast" data-ui="skill" data-index="${j}" ${(leader?node(key).querySelector('.wf-skill'):g.canSkill(side,u,j))?'':'disabled'}>✦ ${esc(sk.name.split(/[：:]/)[0])} · ${sk.dynamicCost?'动态':sk.cost} 能量</button>`).join('');
-  const portrait=leader?window.WFCommanderArt?.get(side==='p'?s.playerCommander:s.enemyCommander):null;
+  const leaderId=side==='p'?s.playerCommander:s.enemyCommander;
+  const portrait=leader?(window.WFOrkArt?.commander(leaderId)||window.WFCommanderArt?.get(leaderId)):null;
   popup(`<h3>${esc(c.name)}${u?'　'+status(u,s).join(' '):''}</h3>
     ${portrait?'<a class="wf-chief-credit" href="'+esc(portrait.source)+'" target="_blank" rel="noopener noreferrer">'+esc(portrait.label)+'</a>':''}
-    ${hand?`<p>${esc(c.effectText||c.passive||c.desc||c.skill||'')}</p><button data-ui="play">${c.kind==='tactic'?'施展':'部署'} · ${c.cost}</button>${more}`:`<p>${esc(c.passive||'')}</p>${skills.map(sk=>'<p>'+esc(sk.name)+(sk.desc&&sk.desc!==sk.name?' '+esc(sk.desc):'')+'</p>').join('')}${actions}`}`);
+    ${hand?`<p>${esc(c.effectText||c.passive||c.desc||c.skill||'')}</p><button data-ui="play">${c.kind==='tactic'?'施展':'部署'} · ${g.handCardCost?.('p',uid)??c.cost}</button>${more}`:`<p>${esc(c.passive||'')}</p>${skills.map(sk=>'<p>'+esc(sk.name)+(sk.desc&&sk.desc!==sk.name?' '+esc(sk.desc):'')+'</p>').join('')}${actions}`}`);
  }
 
  const legal=(a,key)=>window.wfLegal(game(),a,key,mode);
@@ -176,7 +181,8 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   if(!allowed())return toast(network().status());
   const g=game(),card=C[g.s.playerHand[index]];
   clear();
-  if(g.s.energy<card.cost)return toast('能量不足 · 需要 '+card.cost);
+  const cost=g.handCardCost?.('p',index)??card.cost;
+  if(g.s.energy<cost)return toast('能量不足 · 需要 '+cost);
   const a={type:'play',index,target:card.target,chosen:[]};
   if(card.target){
    if(aim(a)&&key&&legal(a,key))select(key);
@@ -476,11 +482,12 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   const d=drag;if(!d||e.pointerId!==d.pointer)return;
   if(d.moved)update(e,d);
   const card=d.hand&&C[game().s.playerHand[+d.el.dataset.hand]];
-  if(d.ghost&&(!d.drop||card.cost>game().s.energy||(card.kind!=='tactic'&&game().units('p').length>=6))){
+  const cost=d.hand?(game().handCardCost?.('p',+d.el.dataset.hand)??card?.cost):0;
+  if(d.ghost&&(!d.drop||cost>game().s.energy||(card.kind!=='tactic'&&game().units('p').length>=6))){
    const ghost=d.ghost;d.ghost=null;
    animate(ghost,[{translate:ghost.style.translate},{translate:'0px 0px'}],190);
    setTimeout(()=>ghost.remove(),190);
-   if(d.drop)toast(card.cost>game().s.energy?'能量不足':'我方阵线已满');
+   if(d.drop)toast(cost>game().s.energy?'能量不足':'我方阵线已满');
    return release();
   }
   release();

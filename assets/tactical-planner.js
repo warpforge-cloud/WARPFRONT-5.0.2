@@ -13,7 +13,7 @@
         const value = u.hp * .85 + (u.armor || 0) * .5 + strength * 1.4 +
           CARDS[u.card].cost * .7 + g.skillList(u).length * 1.4 +
           (g.guards(side).some(v => v.uid === u.uid) ? 3 : 0);
-        let adjusted = value;
+        let adjusted = value + (g.orkThreat?.(side,u)||0);
         if (u.stunTurns || u.stunnedThisTurn) adjusted -= strength * 1.3;
         if (u.silenceTurns || u.silencedThisTurn) adjusted -= g.skillList(u).length * 1.2;
         for (const [kind, order] of Object.entries(u.orders || {})) {
@@ -67,7 +67,7 @@
   }
   proto.aiAttackPhase = function() {
     const started = performance.now();
-    for (let step = 0; step < 7 && this.s.enemyHP > 0 && this.s.playerHP > 0; step++) {
+    for (let step = 0; step < (this.s.enemyOrkExtraAttack?8:7) && this.s.enemyHP > 0 && this.s.playerHP > 0; step++) {
       const base = score(this);
       const options = moves(this, 'e');
       let best = null, bestValue = base;

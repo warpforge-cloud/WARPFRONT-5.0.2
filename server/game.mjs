@@ -8,10 +8,10 @@ const rules = [...source('index.html').matchAll(/<script data-rules>([\s\S]*?)<\
 if (rules.length !== 4) throw Error('Check engine script boundaries');
 const context=vm.createContext({window:{}});
 for(const [,code] of rules) vm.runInContext(code,context);
-for(const file of ['field-orders','tactical-planner','targets'])
+for(const file of ['field-orders','tactical-planner','orks','targets'])
   vm.runInContext(source('assets/'+file+'.js'),context,{filename:file});
 export const {CARDS, WarpfrontGame:Game, initialGameForFaction:init}=context.window.WARPFRONT_45;
-export const leaders={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken']};
+export const leaders={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:['ghazghkull','zagstruk','grukk']};
 export const other=s=>s==='p'?'e':'p';
 export const over=s=>s.playerHP<=0||s.enemyHP<=0;
 
@@ -38,6 +38,8 @@ export function perspective(state,side){
 export function snapshot(match,side){
   const s=perspective(match.state,side);
   for(const key of ['enemyDeck','enemyHand','enemyDiscard'])s[key].fill(null);
+  delete s.enemyOrkCards;
+  delete s.enemyOrkSpentInstances;
   s.logs=s.logs.map(l=>l.replace(/^敌方抽到.*，但手牌已满/,'敌方抽到一张牌，但手牌已满'));
   return {state:s,rev:match.rev,mine:side===match.active&&!over(s)};
 }
@@ -47,6 +49,7 @@ function advance(g,side){
     g.endTurn(); // includes all pre-enemy faction hooks
     g.log('敌方回合开始。');
   }else{
+    g.finishOrkSide?.('e');
     for(const u of g.units('e'))u.ready=false;
     g.s.rangedBonusSide=null;
     g.finishEnemyEffects();

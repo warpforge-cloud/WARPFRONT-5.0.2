@@ -477,9 +477,13 @@ class WarpfrontGame {
     const sentinel=mode==='远程'&&u.card===15?(u.sentinelGrowth||0):0;
     return Math.max(0,base+(u.buff||0)+(u.meleeGrowth||0)+temp+(u.tempAll||0)+artillery+sentinel);
   }
-  draw(side) {
+  draw(side,{unitsOnly=false,meleeBonus=0}={}) {
+    const meta=this.orkCardMeta?.(side);
     const h=this.hand(side),d=this.deck(side),pool=this.discard(side);
-    if(!d.length&&pool.length)d.push(...pool.splice(0,pool.length));
+    if(!d.length&&pool.length){
+      d.push(...pool.splice(0,pool.length));
+      if(meta)meta.deck.push(...meta.discard.splice(0));
+    }
     if(!d.length)return false;
 
     // Draws are weighted by battle stage. Cards above the current cost ceiling
@@ -502,7 +506,7 @@ class WarpfrontGame {
     });
     for(let i=0;i<d.length;i++){
       const card=CARDS[d[i]];
-      if(!card||card.cost>maxCost)continue;
+      if(!card||card.cost>maxCost||(unitsOnly&&card.kind==='tactic'))continue;
       const baseWeight=weights[card.cost]||1;
       const tacticMultiplier=card.kind==='tactic'?2:1;
       const vanguardMultiplier=isVanguard(card)?
@@ -520,12 +524,14 @@ class WarpfrontGame {
     let roll=Math.random()*totalWeight,selected=eligible[eligible.length-1];
     for(const item of eligible){roll-=item.weight;if(roll<0){selected=item;break;}}
     const drawn=d.splice(selected.index,1)[0];
+    const entry=meta?.deck.splice(selected.index,1)[0];
 
     if(h.length>=9){
       this.log((side==='p'?'我方':'敌方')+'抽到'+(CARDS[drawn]?.name||'未知卡牌')+'，但手牌已满（9张），该卡被销毁。');
       return true;
     }
     h.push(drawn);
+    if(meta)meta.hand.push(meleeBonus?{...entry,meleeBonus:(entry?.meleeBonus||0)+meleeBonus}:entry);
     return true;
   }
   damageCommander(side,amount) {
@@ -540,11 +546,13 @@ class WarpfrontGame {
     if(CARDS[u.card].inf&&arr.some(v=>v.card===16)&&!u.damageReductionDisabled)d=Math.max(0,d-1);
     if(u.card===3&&u.firstGuard&&!u.damageReductionDisabled){d=Math.max(0,d-2);u.firstGuard=false;}
     if(u.card===14&&!u.damageReductionDisabled)d=Math.max(1,d-1);
+    if(CARDS[u.card].reduction&&d>0&&!u.damageReductionDisabled)d=Math.max(1,d-1);
     const absorbed=Math.min(u.armor,d);u.armor-=absorbed;
     const lost=Math.min(u.hp,Math.max(0,d-absorbed));u.hp-=lost;
     if(u.card===13&&lost>0)u.meleeGrowth+=lost;
     if(u.hp<=0){
       arr.splice(i,1);this.log(CARDS[u.card].name+'阵亡。');
+      this.orkDeath?.(side);
       if(u.card===12){const enemy=side==='p'?'e':'p',victims=this.units(enemy);
         if(victims.length){const v=[...victims].sort((a,b)=>a.hp+a.armor-b.hp-b.armor)[0];this.log('克里格死亡兵团触发亡语。');this.damageUnit(enemy,v.uid,1);}
       }
@@ -644,14 +652,18 @@ class WarpfrontGame {
         if(interceptedBy){targetId=interceptedBy.uid;defender=interceptedBy;}
       }
     }
+    let directKill=false;
     if(targetId==='commander'){
       const counter=this.leaderPower(enemy,mode);this.damageCommander(enemy,out);
       if(isCommander)this.damageCommander(side,counter);else this.damageUnit(side,a.uid,counter,mode,enemy);
     }else{
-      const counter=this.unitPower(defender,enemy,mode);this.damageUnit(enemy,defender.uid,out,mode,side);
+      const counter=this.unitPower(defender,enemy,mode);
+      const impact=this.orkAttackDamage?this.orkAttackDamage(a,defender,mode,out):out;
+      if(impact!==null){this.damageUnit(enemy,defender.uid,impact,mode,side);directKill=!this.find(enemy,defender.uid);}
       if(isCommander)this.damageCommander(side,counter);else this.damageUnit(side,a.uid,counter,mode,enemy);
     }
     if(isCommander)this.s[this.cmdUsedKey(side)]=true;else{const live=this.find(side,actorId);if(live)live.ready=false;}
+    this.orkAttackResult?.(side,a,defender,mode,directKill);
     const actorName=isCommander?'指挥官':CARDS[a.card].name;
     const interceptText=interceptedBy?'的攻击被先锋护卫'+CARDS[interceptedBy.card].name+'拦截':'';
     const breakthroughText=this.canBypass(a,mode)?'并发动突破':'';
@@ -897,6 +909,7 @@ class WarpfrontGame {
     this.aiSafe('部署',()=>this.aiDeployPhase());
     this.aiSafe('指挥官技能',()=>this.aiCommanderSkillPhase());
     this.aiUnitSkillPhase();this.aiAttackPhase();this.aiCommanderAttackPhase();
+    if(this.s.playerHP>0&&this.s.enemyHP>0)this.finishOrkSide?.('e');
     this.s.enemyUnits.forEach(u=>u.ready=false);this.s.rangedBonusSide=null;
   }
   playerNextRound() {
@@ -910,6 +923,7 @@ class WarpfrontGame {
   }
   endTurn() {
     if(this.s.turnBusy||this.s.playerHP<=0||this.s.enemyHP<=0)return;
+    this.finishOrkSide?.('p');
     if(this.online){
       const skip=this.s.enemySkipEnergy,cap=this.s.maxEnergy;
       if(skip)this.s.maxEnergy=0;
@@ -1267,7 +1281,7 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
     // A lethal life payment resolves as death before Fulgrim's passive is checked.
     if (u.hp<=0) {
       const arr=this.units(side),index=arr.findIndex(x=>x.uid===uid);
-      if(index>=0){arr.splice(index,1);this.log(CARDS[u.card].name+'因'+reason+'而阵亡。');}
+      if(index>=0){arr.splice(index,1);this.log(CARDS[u.card].name+'因'+reason+'而阵亡。');this.orkDeath?.(side);}
       if(CARDS[u.card]?.inf&&this.units(side).some(x=>x.card===29)&&Math.random()<0.5){
         const deck=this.deck(side),at=Math.floor(Math.random()*(deck.length+1));
         deck.splice(at,0,u.card);
@@ -1511,8 +1525,8 @@ const oldLP=proto.leaderPower;proto.leaderPower=function(side,mode){let n=oldLP.
 const oldDC=proto.damageCommander;proto.damageCommander=function(side,amount){if(this.s[key(side==='p'?'p':'e','MarboHidden')]&&(this._wfActiveMode==='近战'||this._wfActiveMode==='远程'))return;return oldDC.call(this,side,amount);};
 const oldDamage=proto.damageUnit;proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options={}){const t=this.find(side,uid);if(!t)return 0;let n=Math.max(0,Math.floor(amount));const src=sourceSide&&this._wfActiveSources?this._wfActiveSources[sourceSide]:null,direct=mode==='近战'||mode==='远程';if(t.strakenFirstHit&&direct&&sourceSide&&sourceSide!==side&&n>0){n=Math.max(0,n-1);t.strakenFirstHit=false;this.log(CARDS[t.card].name+'触发斯特拉肯训练：首次直接受击伤害减少1点。');}if(t.card===40&&mode==='近战')n=Math.max(0,n-1);const was=!!this.find(side,uid),out=oldDamage.call(this,side,uid,n,mode,sourceSide,options),still=this.find(side,uid);if(was&&!still&&t.card===33){const foes=this.units(side==='p'?'e':'p');if(foes.length){const x=foes[Math.floor(Math.random()*foes.length)];this.log('爆破工兵阵亡触发亡语。');this.damageUnit(side==='p'?'e':'p',x.uid,1,'技能',side);}}if(mode==='近战'&&sourceSide&&sourceSide!==side&&(t.card===38||t.card===40)){if(src&&src.uid&&this.find(sourceSide,src.uid))this.damageUnit(sourceSide,src.uid,1,'技能',side);else this.damageCommander(sourceSide,1);}return out;};
 const oldBegin=proto.beginSide;proto.beginSide=function(side){for(const u of this.units(side).slice())if(u.poisonPending>0&&(u.poisonDueTurn||0)<=this.s.turn){u.poisonPending=0;u.poisonDueTurn=0;this.log(CARDS[u.card].name+'受到毒藤陷阱影响：损失1点生命。');this.damageUnit(side,u.uid,1,'技能',side==='p'?'e':'p');}this.s[key(side,'CatachanStealthAuraUsed')]=false;this.s[key(side,'CatachanCaptainPassiveUsed')]=false;this.s[key(side,'MarboMeleeBonus')]=0;this.s[key(side,'MarboBypass')]=false;oldBegin.call(this,side);for(const u of this.units(side))if(u.card>=31)u.harkerBonusUsed=false;};
-const oldNext=proto.playerNextRound;proto.playerNextRound=function(){for(const u of this.units('p')){u.hidden=false;u.strakenFirstHit=false;}this.s.playerMarboHidden=false;oldNext.call(this);};
-const oldEnd=proto.endTurn;proto.endTurn=function(){this.s.playerMarboBypass=false;this.s.playerMarboMeleeBonus=0;for(const u of this.units('e')){u.hidden=false;u.strakenFirstHit=false;}this.s.enemyMarboHidden=false;if(this.s.playerCommander==='marbo'){const before=this.s.playerHP;this.s.playerHP=Math.min(this.s.playerMaxHP||36,this.s.playerHP+1);if(this.s.playerHP>before)this.log('斯莱·马博被动触发：恢复1点生命。');}return oldEnd.call(this);};
+const oldNext=proto.playerNextRound;proto.playerNextRound=function(){for(const u of this.units('p')){if(!u.orkStealth)u.hidden=false;u.strakenFirstHit=false;}this.s.playerMarboHidden=false;oldNext.call(this);};
+const oldEnd=proto.endTurn;proto.endTurn=function(){this.s.playerMarboBypass=false;this.s.playerMarboMeleeBonus=0;for(const u of this.units('e')){if(!u.orkStealth)u.hidden=false;u.strakenFirstHit=false;}this.s.enemyMarboHidden=false;if(this.s.playerCommander==='marbo'){const before=this.s.playerHP;this.s.playerHP=Math.min(this.s.playerMaxHP||36,this.s.playerHP+1);if(this.s.playerHP>before)this.log('斯莱·马博被动触发：恢复1点生命。');}return oldEnd.call(this);};
 const oldEnemy=proto.enemyTurn;proto.enemyTurn=function(){const out=oldEnemy.call(this);this.finishMarbo();return out;};
 proto.finishMarbo=function(){if(this.s.enemyCommander==='marbo'){const before=this.s.enemyHP;this.s.enemyHP=Math.min(this.s.enemyMaxHP||36,this.s.enemyHP+1);if(this.s.enemyHP>before)this.log('敌方斯莱·马博被动触发：恢复1点生命。');}};
 const oldCmd=proto.commanderSkill;proto.commanderSkill=function(side){const cmd=this.s[side==='p'?'playerCommander':'enemyCommander'];if(cmd!=='marbo'&&cmd!=='straken')return oldCmd.call(this,side);const e=this.energyKey(side),used=this.cmdSkillKey(side),units=this.units(side);if(this.s[used]||this.s[e]<2||(cmd==='marbo'&&this.s.turn<(this.s[key(side,'MarboCooldownUntil')]||0)))return false;this.s[e]-=2;this.s[used]=true;if(cmd==='marbo'){this.s[key(side,'MarboCooldownUntil')]=this.s.turn+2;}if(cmd==='marbo'){this.s[key(side,'MarboHidden')]=false;this.s[key(side,'MarboBypass')]=true;this.s[key(side,'MarboMeleeBonus')]=units.length<=2?1:0;this.log((side==='p'?'我方':'敌方')+'斯莱·马博发动致命伏击：本回合无视前排'+(units.length<=2?'、近战+1':'')+'；不获得隐身。');}else{units.forEach(u=>{u.tempM=(u.tempM||0)+1;u.breakthroughActive=true;});this.log((side==='p'?'我方':'敌方')+'斯特拉肯发动刺刀冲锋：当前友军本回合近战+1并无视前排。');}return true;};
@@ -3107,7 +3121,8 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
 <script src="assets/field-orders.js?v=2"></script>
-<script src="assets/tactical-planner.js?v=4"></script>
+<script src="assets/tactical-planner.js?v=5"></script>
+<script src="assets/orks.js?v=1"></script>
 <script src="assets/official-media.js?v=3"></script>
 <script src="assets/combat-samples.js?v=2"></script>
 
@@ -3115,12 +3130,17 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <script src="assets/card-illustrations.js?v=3"></script>
 <script src="assets/commander-art.js?v=1"></script>
 <link rel="stylesheet" href="assets/online.css">
-<script src="assets/online.js"></script>
+<link rel="stylesheet" href="assets/orks.css?v=1">
+<script src="assets/ork-art.js?v=1"></script>
+<script src="assets/online.js?v=2"></script>
 <script src="assets/targets.js"></script>
-<script src="assets/arena.js?v=5"></script>
+<script src="assets/arena.js?v=6"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
-const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS}=window.WARPFRONT_45;
+const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS,ORK_CARD_IDS,ORK_LEADERS}=window.WARPFRONT_45;
+const roster={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:ORK_LEADERS};
+const factionNames={cadia:'星界军 · 卡迪亚防线',emperors:'帝皇之子',catachan:'卡塔昌丛林突击军',orks:'兽人 · 古夫氏族'};
+const defaultLeader=(f,side)=>f==='orks'?ORK_LEADERS[0]:f==='emperors'?'emperors':f==='catachan'?(side==='p'?'marbo':'straken'):(side==='p'?'steel':'cadia');
 const $=id=>document.getElementById(id);
 let engine=new WarpfrontGame(initialGameForFaction('steel','cadia','cadia','cadia')),page='battle',notice='选择我方单位，再选择攻击模式和敌方目标。';
 let pLeader='steel',eLeader='cadia',pFaction='cadia',eFaction='cadia';
@@ -3162,7 +3182,7 @@ function cardArtwork(ci){
     : 'background-size:'+(window.WFOfficialMedia.cols*100)+'% '+(window.WFOfficialMedia.rows*100)+'%;background-position:'+official.x+'% '+official.y+'%';
   return '<div class="official-unit-art'+(official.path?' official-closeup':'')+'" role="img" aria-label="'+esc(c.name)+' · '+esc(official.label)+'" style="'+styling+'"></div>';
  }
- const illustration=window.WFCardIllustrations?.get(c);
+ const illustration=window.WFOrkArt?.card(c)||window.WFCardIllustrations?.get(c);
  if(!illustration)return legacyCardArtwork(ci);
  const {path,size,position}=illustration;
  const css='background-image:url('+path+');background-size:'+size+';background-position:'+position;
@@ -3170,6 +3190,10 @@ function cardArtwork(ci){
 }
 
 function cardArtworkCredit(card,official){
+ if(card.faction==='orks'){
+  const reference=window.WFOrkArt?.reference(card);
+  return '原创插画'+(reference?' · <a href="'+esc(reference)+'" target="_blank" rel="noopener noreferrer">官方资料</a>':'');
+ }
  if(official?.source)return '<a href="'+esc(official.source)+'" target="_blank" rel="noopener noreferrer">'+esc(official.label)+' · Games Workshop / Warhammer Community</a>';
  if(official?.label)return esc(official.label);
  const illustration=window.WFCardIllustrations?.get(card);
@@ -3190,7 +3214,7 @@ function cardDetailModal(ci){
  const skillMarkup=c.kind==='tactic'?'<p>从手牌施展 · '+c.cost+' 能量</p>':active.length?active.map(x=>'<div class="card-detail-skill"><div class="card-detail-skill-head"><b>'+esc(skillTitle(x))+'</b><span class="card-detail-cost">'+fee(x)+'</span></div><p>'+esc(skillDescription(x))+'</p></div>').join(''):'<p>该单位没有主动技能。</p>';
  const passiveText=c.kind==='tactic'?esc(c.effectText||c.skill):(c.passive&&c.passive!=='无。'&&c.passive!=='无')?esc(c.passive):'无额外被动效果。';
  const passiveMarkup=passiveText+(extraPassive.length?'<div class="card-detail-skill">'+extraPassive.map(x=>'<p><b>'+esc(x.name)+'：</b>'+esc(x.desc||'触发型被动效果。')+'</p>').join('')+'</div>':'');
- const factionLabel=faction==='catachan'?'卡塔昌丛林突击军':faction==='emperors'?'帝皇之子':'星界军';
+ const factionLabel=faction==='orks'?factionNames.orks:faction==='catachan'?'卡塔昌丛林突击军':faction==='emperors'?'帝皇之子':'星界军';
  return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork '+(official?'official-photo':'')+'">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>被动技能</h3><div class="card-detail-copy">'+passiveMarkup+'</div></section><section class="card-detail-section"><h3>主动技能</h3>'+skillMarkup+'</section><details class="card-detail-note"><summary>素材来源</summary>'+cardArtworkCredit(c,official)+'</details></div></section></div>';
 }
 
@@ -3332,11 +3356,11 @@ return `
 }
 
 function cardsView(){
-const s=state(),theme=s.playerFaction==='emperors'?'emperors':s.playerFaction==='catachan'?'catachan':'cadia';
-const factionTitle=theme==='emperors'?'帝皇之子 · 黑曜石军械库':theme==='catachan'?'卡塔昌丛林军 · 丛林军械库':'星界军 · 卡迪亚军械库';
-const factionSub=theme==='emperors'?'SONIC LEGION / 效忠福格瑞姆的远征军。紫金纹章、音波武装与近战精英。':theme==='catachan'?'CATACHAN ARMORY / 隐身、伏击、爆破与丛林突击。':'CADIAN ARMORY / 卡迪亚防线标准战术装备。装甲、火力与纪律构成战线。';
+const s=state(),theme=s.playerFaction==='orks'?'orks':s.playerFaction==='emperors'?'emperors':s.playerFaction==='catachan'?'catachan':'cadia';
+const factionTitle=theme==='orks'?'兽人 · 古夫氏族':theme==='emperors'?'帝皇之子 · 黑曜石军械库':theme==='catachan'?'卡塔昌丛林军 · 丛林军械库':'星界军 · 卡迪亚军械库';
+const factionSub=theme==='orks'?'狂潮补充战力，群聚强化战线。':theme==='emperors'?'SONIC LEGION / 效忠福格瑞姆的远征军。紫金纹章、音波武装与近战精英。':theme==='catachan'?'CATACHAN ARMORY / 隐身、伏击、爆破与丛林突击。':'CADIAN ARMORY / 卡迪亚防线标准战术装备。装甲、火力与纪律构成战线。';
 const banner=`<section class="faction-banner" data-faction="${theme}"><div class="eyebrow">ARSENAL ACCESS · 战备数据库</div><h2>${factionTitle}</h2><p>${factionSub}</p></section>`;
-const deckIds=theme==='emperors'?EMPEROR_CARD_IDS:theme==='catachan'?CATACHAN_CARD_IDS:window.WARPFRONT_45.CADIA_CARD_IDS;
+const deckIds=theme==='orks'?ORK_CARD_IDS:theme==='emperors'?EMPEROR_CARD_IDS:theme==='catachan'?CATACHAN_CARD_IDS:window.WARPFRONT_45.CADIA_CARD_IDS;
 const fullPool=[...s.playerHand,...s.playerDeck,...s.playerDiscard];
 const tacticCount=fullPool.filter(ci=>CARDS[ci]?.kind==='tactic').length;
 const tacticHandCount=s.playerHand.filter(ci=>CARDS[ci]?.kind==='tactic').length;
@@ -3344,10 +3368,10 @@ const tacticDeckCount=s.playerDeck.filter(ci=>CARDS[ci]?.kind==='tactic').length
 const tacticDiscardCount=s.playerDiscard.filter(ci=>CARDS[ci]?.kind==='tactic').length;
 let html=banner+`<div class="classification-legend"><b>兵种分类</b><span class="badge class-chip">步兵</span><span class="badge class-chip">载具</span><span class="badge class-chip">步行机甲</span><span class="badge class-chip">飞行器</span><span class="badge class-chip">泰坦</span><span class="badge class-chip">计谋</span><span class="legend-note">每张卡同时标注战术定位</span></div><div class="hand-topline"><b>当前手牌 / FIELD HAND</b><span class="badge">${s.playerHand.length}/9 张</span></div><div class="cards">`;
 for(let i=0;i<s.playerHand.length;i++){
- const ci=s.playerHand[i],c=CARDS[ci],f=c.faction||'cadia';
+ const ci=s.playerHand[i],c=CARDS[ci],f=c.faction||'cadia',cost=engine.handCardCost?.('p',i)??c.cost;
  const skills=(f!=='cadia'||!!c.skills)?engine.skillList({card:ci}):null;
  const skillLine=skills?skills.map(sk=>esc(sk.name)+'（'+(sk.dynamicCost?'动态费用':sk.cost+'费')+'）'+esc(sk.desc)).join('；'):esc(c.skill)+' · '+c.sc+' 能量';
- html+=`<div class="card faction-${f}"><div class="row"><b class="card-title">${esc(c.name)}</b><span class="badge ${f==='emperors'?'new':''}">${c.cost} 费</span></div><div class="card-stats"><span class="card-stat">${c.kind==='tactic'?'计谋卡':'HP '+c.hp}</span><span class="card-stat">${c.kind==='tactic'?esc(c.effectName):'近战 '+c.m}</span><span class="card-stat">${c.kind==='tactic'?'不占位':'远程 '+c.r}</span></div>${c.kind==='tactic'?'<div class="small muted">'+esc(c.effectText)+'</div>':''}<div class="class-tags">${cardClassificationBadges(ci)}</div><button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · ${c.kind==='tactic'?'TACTIC':'UNIT'} DOSSIER</button><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${!online.allowed()||(c.kind!=='tactic'&&s.playerUnits.length>=6)||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=c.cost?(c.kind==='tactic'?'施展计谋':'部署部队'):`需要 ${c.cost} 能量（当前 ${s.energy}）`}</button></div>`;
+ html+=`<div class="card faction-${f}"><div class="row"><b class="card-title">${esc(c.name)}</b><span class="badge ${f==='emperors'?'new':''}">${cost} 费</span></div><div class="card-stats"><span class="card-stat">${c.kind==='tactic'?'计谋卡':'HP '+c.hp}</span><span class="card-stat">${c.kind==='tactic'?esc(c.effectName):'近战 '+c.m}</span><span class="card-stat">${c.kind==='tactic'?'不占位':'远程 '+c.r}</span></div>${c.kind==='tactic'?'<div class="small muted">'+esc(c.effectText)+'</div>':''}<div class="class-tags">${cardClassificationBadges(ci)}</div><button type="button" class="btn detail-btn" data-act="detail" data-card="${ci}">详情 · ${c.kind==='tactic'?'TACTIC':'UNIT'} DOSSIER</button><button class="btn primary" data-act="deploy" data-index="${i}" data-card="${ci}" ${!online.allowed()||(c.kind!=='tactic'&&s.playerUnits.length>=6)||s.playerHP<=0||s.enemyHP<=0?'disabled':''}>${s.energy>=cost?(c.kind==='tactic'?'施展计谋':'部署部队'):`需要 ${cost} 能量（当前 ${s.energy}）`}</button></div>`;
 }
 html+='</div><div class="sectionhead" style="margin-top:18px">阵营完整名册 <em>'+deckIds.length+' 张卡牌档案 · 单位与计谋分类</em></div>';
 const groupOrder=['tactic','infantry','vehicle','walker','aircraft','titan'];
@@ -3366,29 +3390,29 @@ html+=`<div class="muted" style="margin-top:10px">牌库 ${s.playerDeck.length} 
 return html;
 }
 function configView(){
-const allowed=(f,k)=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k);
-const pKey=allowed(pFaction,pLeader)?pLeader:(pFaction==='emperors'?'emperors':pFaction==='catachan'?'marbo':'steel');
-const eKey=allowed(eFaction,eLeader)?eLeader:(eFaction==='emperors'?'emperors':eFaction==='catachan'?'straken':'cadia');
-const opts=(f,current)=>Object.entries(LEADERS).filter(([k])=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v.name}</option>`).join('');
-const label=f=>f==='emperors'?'帝皇之子远征军':f==='catachan'?'卡塔昌丛林突击军':'星界军 · 卡迪亚防线';
+const allowed=(f,k)=>roster[f]?.includes(k);
+const pKey=allowed(pFaction,pLeader)?pLeader:defaultLeader(pFaction,'p');
+const eKey=allowed(eFaction,eLeader)?eLeader:defaultLeader(eFaction,'e');
+const opts=(f,current)=>Object.entries(LEADERS).filter(([k])=>roster[f]?.includes(k)).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v.name}</option>`).join('');
+const label=f=>factionNames[f];
 const lore=k=>`<div class="small muted">${esc(LEADERS[k].passive)} ${esc(LEADERS[k].skill)}</div>`;
 return `<section class="panel"><div class="row"><b class="console-title">THEATRE SELECTION · 战区配置</b><span class="badge">5.6</span></div><div class="config-grid" style="margin-top:12px">
-<div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
-<div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
+<div class="config-faction" data-faction="${pFaction}"><div class="config-kicker">FRIENDLY FORCES · 我方阵营</div><h3>${label(pFaction)}</h3><label class="small" for="pf">选择派系</label><select id="pf"><option value="cadia" ${pFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${pFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${pFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option><option value="orks" ${pFaction==='orks'?'selected':''}>兽人 · 古夫氏族</option></select><label class="small" for="pl">指挥官</label><select id="pl">${opts(pFaction,pKey)}</select>${lore(pKey)}</div>
+<div class="config-faction" data-faction="${eFaction}"><div class="config-kicker">HOSTILE FORCES · 敌方阵营</div><h3>${label(eFaction)}</h3><label class="small" for="ef">选择派系</label><select id="ef"><option value="cadia" ${eFaction==='cadia'?'selected':''}>星界军 · 卡迪亚防线</option><option value="emperors" ${eFaction==='emperors'?'selected':''}>帝皇之子</option><option value="catachan" ${eFaction==='catachan'?'selected':''}>卡塔昌丛林突击军</option><option value="orks" ${eFaction==='orks'?'selected':''}>兽人 · 古夫氏族</option></select><label class="small" for="el">指挥官</label><select id="el">${opts(eFaction,eKey)}</select>${lore(eKey)}</div></div>
 <section class="catachan-reserve"><div class="reserve-heading"><div><div class="config-kicker">THIRD FACTION · PLAYABLE</div><h3>卡塔昌丛林突击军</h3></div><span class="badge good">已加入战役</span></div><p>25张独立单位卡，两个指挥官流派。马博偏向隐身、孤狼斩首与小队数量管理；斯特拉肯偏向登场强化、首次受击防护与集体突破。共用现有回合、能量、手牌和六单位上限。</p><div class="reserve-subtitle">指挥官 · COMMANDERS</div><div class="reserve-commanders"><div class="reserve-slot"><b>斯莱·马博</b><span>36 HP · 近战4 · 远程2</span><small>孤狼斩首流 · 2能量致命伏击</small></div><div class="reserve-slot"><b>“铁手”斯特拉肯上校</b><span>40 HP · 近战3 · 远程2</span><small>丛林莽夫流 · 2能量刺刀冲锋</small></div></div><div class="reserve-balance-foot">新增12张低强度常规单位作为卡池填充，属性略低且没有额外主动技能；原有13张特色卡保持不变。每方最多6个单位，手牌上限9张，能量上限12点；隐身、突破、反伤、毒伤和登场攻击均按卡牌说明结算。</div></section>
-<div class="note" style="margin-top:12px">三个阵营现在都可以作为我方或敌方选择。选择派系后，指挥官选项会同步切换；应用配置会开始一场全新战役。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
+<div class="note" style="margin-top:12px">四个阵营都可以作为我方或敌方选择。选择派系后，指挥官选项会同步切换；应用配置会开始一场全新战役。</div><button type="button" class="btn primary config-submit" data-act="apply">应用配置并开始新战役</button></section>`;
 }
 let applyLastAt=0;
 function applyConfiguration(){
  try{
   const pf=$('pf'),ef=$('ef'),pl=$('pl'),el=$('el'),pfv=pf?pf.value:pFaction,efv=ef?ef.value:eFaction;
-  if(!['cadia','emperors','catachan'].includes(pfv)||!['cadia','emperors','catachan'].includes(efv))throw new Error('派系选择值无效');
-  const valid=(f,k)=>f==='emperors'?k==='emperors':f==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k);
-  const def=(f,side)=>f==='emperors'?'emperors':f==='catachan'?(side==='p'?'marbo':'straken'):(side==='p'?'steel':'cadia');
+  if(!Object.hasOwn(roster,pfv)||!Object.hasOwn(roster,efv))throw new Error('派系选择值无效');
+  const valid=(f,k)=>roster[f]?.includes(k);
+  const def=defaultLeader;
   const pc=valid(pfv,pl?.value)?pl.value:valid(pfv,pLeader)?pLeader:def(pfv,'p'),ec=valid(efv,el?.value)?el.value:valid(efv,eLeader)?eLeader:def(efv,'e');
   const st=window.WARPFRONT_45.initialGameForFaction(pc,ec,pfv,efv),next=new WarpfrontGame(st);
   for(const [side,f] of [['p',pfv],['e',efv]]){const hand=side==='p'?next.s.playerHand:next.s.enemyHand,deck=side==='p'?next.s.playerDeck:next.s.enemyDeck,hp=side==='p'?next.s.playerHP:next.s.enemyHP,max=side==='p'?next.s.playerMaxHP:next.s.enemyMaxHP,eh=f==='cadia'?45:f==='emperors'?40:LEADERS[side==='p'?pc:ec].hp;const opening=side==='p'?3:4,pool=[...(hand||[]),...(deck||[])];if(!Array.isArray(hand)||!Array.isArray(deck)||hand.length!==opening||pool.some(id=>!Number.isInteger(id)||!CARDS[id])||new Set(pool).size!==pool.length||hp!==eh||max!==eh)throw new Error('派系卡组初始化校验失败：'+f+' / 手牌'+(hand?.length??'无')+' / 牌库'+(deck?.length??'无'));}
-  engine=next;pFaction=pfv;eFaction=efv;pLeader=pc;eLeader=ec;page='battle';const label=f=>f==='emperors'?'帝皇之子':f==='catachan'?'卡塔昌丛林突击军':'星界军';notice='配置已应用：我方'+label(pFaction)+'，敌方'+label(eFaction)+'。新战役开始！';render();return true;
+  engine=next;pFaction=pfv;eFaction=efv;pLeader=pc;eLeader=ec;page='battle';const label=f=>factionNames[f];notice='配置已应用：我方'+label(pFaction)+'，敌方'+label(eFaction)+'。新战役开始！';render();return true;
  }catch(err){notice='应用配置失败：'+(err&&err.message?err.message:'未知错误')+'。请检查选择后重试。';render();return false;}
 }
 function onApplyButtonEvent(ev){
@@ -3407,7 +3431,7 @@ function bindApplyButton(){
  // inside an embedded component. Prevent the synthesized click from applying twice.
  button.addEventListener('touchend',onApplyButtonEvent,{passive:false});
 }
-function render(){document.body.classList.toggle('in-match',page==='battle');const s=state();const emblem=document.querySelector('.brand-mark');if(emblem)emblem.innerHTML='<img src="assets/'+(s.playerFaction==='emperors'?'chaos-star.svg':'aquila.webp')+'" alt="'+(s.playerFaction==='emperors'?'混沌八芒星':'帝国双头鹰')+'">';const factionSub=document.querySelector(".brand-sub");if(factionSub)factionSub.textContent=s.playerFaction==="emperors"?"WARHAMMER 40,000 · 帝皇之子":s.playerFaction==="catachan"?"WARHAMMER 40,000 · 卡塔昌":"WARHAMMER 40,000 · 星界军";document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?arena.view():page==='cards'?cardsView():page==='config'?configView():rulesView();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
+function render(){document.body.classList.toggle('in-match',page==='battle');const s=state();const emblem=document.querySelector('.brand-mark');if(emblem)emblem.innerHTML=s.playerFaction==='orks'?'<span class="wf-ork-mark" aria-hidden="true"></span>':'<img src="assets/'+(s.playerFaction==='emperors'?'chaos-star.svg':'aquila.webp')+'" alt="'+(s.playerFaction==='emperors'?'混沌八芒星':'帝国双头鹰')+'">';const factionSub=document.querySelector(".brand-sub");if(factionSub)factionSub.textContent=s.playerFaction==="orks"?"WARHAMMER 40,000 · 兽人 · 古夫氏族":s.playerFaction==="emperors"?"WARHAMMER 40,000 · 帝皇之子":s.playerFaction==="catachan"?"WARHAMMER 40,000 · 卡塔昌":"WARHAMMER 40,000 · 星界军";document.body.dataset.playerFaction=s.playerFaction||pFaction;document.body.dataset.enemyFaction=s.enemyFaction||eFaction;renderStats();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));$('view').innerHTML=page==='battle'?arena.view():page==='cards'?cardsView():page==='config'?configView():rulesView();if(activeCardDetail!==null){$('view').insertAdjacentHTML('beforeend',cardDetailModal(activeCardDetail));document.body.classList.add('card-detail-open');}else document.body.classList.remove('card-detail-open');$('notice').textContent=notice;bindApplyButton();}
 const soundState={enabled:true,ctx:null,noise:null,pending:null,ambient:null};
 const musicState={enabled:false,timer:null,nextBar:0,barIndex:0,master:null};
 const MUSIC_BPM=78,MUSIC_BEAT=60/MUSIC_BPM,MUSIC_BAR=MUSIC_BEAT*4;
@@ -3600,8 +3624,8 @@ $('app').addEventListener('change',e=>{
  if(e.target.id==='el')eLeader=e.target.value;
  // Do not re-render while a native <select> is being changed. On iOS this
  // can detach the active picker control before the user confirms the choice.
- if(e.target.id==='pf'){pFaction=e.target.value;const sel=$('pl'),val=pFaction==='emperors'?'emperors':pFaction==='catachan'?'marbo':'steel';if(sel)sel.innerHTML=Object.entries(LEADERS).filter(([k])=>pFaction==='emperors'?k==='emperors':pFaction==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>'<option value="'+k+'"'+(k===val?' selected':'')+'>'+esc(v.name)+'</option>').join('');}
- if(e.target.id==='ef'){eFaction=e.target.value;const sel=$('el'),val=eFaction==='emperors'?'emperors':eFaction==='catachan'?'straken':'cadia';if(sel)sel.innerHTML=Object.entries(LEADERS).filter(([k])=>eFaction==='emperors'?k==='emperors':eFaction==='catachan'?['marbo','straken'].includes(k):['steel','cadia','artillery'].includes(k)).map(([k,v])=>'<option value="'+k+'"'+(k===val?' selected':'')+'>'+esc(v.name)+'</option>').join('');}
+ if(e.target.id==='pf'){pFaction=e.target.value;const sel=$('pl'),val=defaultLeader(pFaction,'p');if(sel)sel.innerHTML=Object.entries(LEADERS).filter(([k])=>roster[pFaction]?.includes(k)).map(([k,v])=>'<option value="'+k+'"'+(k===val?' selected':'')+'>'+esc(v.name)+'</option>').join('');}
+ if(e.target.id==='ef'){eFaction=e.target.value;const sel=$('el'),val=defaultLeader(eFaction,'e');if(sel)sel.innerHTML=Object.entries(LEADERS).filter(([k])=>roster[eFaction]?.includes(k)).map(([k,v])=>'<option value="'+k+'"'+(k===val?' selected':'')+'>'+esc(v.name)+'</option>').join('');}
 });
 $('resetBtn').addEventListener('click',reset);
 const arena=window.createArena({network:()=>online,game:()=>engine,art:cardArtwork,esc,primeAudio,playCombatSound,

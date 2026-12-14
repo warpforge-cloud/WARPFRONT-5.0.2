@@ -55,7 +55,8 @@ def run(url):
         code=a.locator('#wf-room:has(select) h2').inner_text()
         b.fill('#wf-room input',code)
         b.tap('[data-room=join]')
-        for p,f,l in [(a,'emperors','emperors'),(b,'catachan','straken')]:
+        first_faction, first_leader = ('orks','zagstruk') if os.getenv('WF_TEST_ORKS') else ('emperors','emperors')
+        for p,f,l in [(a,first_faction,first_leader),(b,'catachan','straken')]:
             p.select_option('[aria-label=派系]',f)
             p.wait_for_function("l=>document.querySelector('option[value='+l+']')",arg=l)
             p.select_option('[aria-label=指挥官]',l)
@@ -64,7 +65,7 @@ def run(url):
             if p==a:p.wait_for_selector('select:disabled')
         for p in [a,b]:wait(p)
         assert check(a,b)['enemyCommander']=='straken'
-        assert b.evaluate("snap.state.enemyCommander==='emperors'")
+        assert b.evaluate("snap.state.enemyCommander") == first_leader
         # Break the transport, then reload the mobile client with the saved seat.
         b.evaluate('sock.close()')
         a.wait_for_function("snap.players.some(p=>!p.online)")

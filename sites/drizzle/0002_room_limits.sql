@@ -1,0 +1,1 @@
+CREATE TABLE room_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL)

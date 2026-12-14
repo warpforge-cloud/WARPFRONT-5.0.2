@@ -1,0 +1,33 @@
+body[data-player-faction="orks"],[data-faction="orks"] {
+  --accent:#b4c896;--plate:#2a3225;--deep:#121c13;--trim:#69735e;
+}
+#arena[data-zone=orks] {
+  --land:100%;--tint:#496044;--sun:#c8b285;
+}
+#arena[data-zone=orks] .wf-sky {
+  background-image:linear-gradient(155deg,#2039284f,#0e1b13aa 79%),url(orks/encampment.webp);
+  background-size:cover;background-position:center 44%;
+}
+#arena[data-zone=orks] .wf-line {
+  background:repeating-conic-gradient(#bdc5b0 0 25%,#121712 0 50%) 0 0/20px 12px;
+  border-block:1px solid #703e36;opacity:.58;
+}
+#arena :is(.wf-piece,.wf-card)[data-faction=orks] {
+  border-color:#a0a683;
+  background:radial-gradient(circle at 9% 8%,#c9c8b4 0 2px,#282e27 3px,transparent 4px),
+    radial-gradient(circle at 91% 8%,#c9c8b4 0 2px,#282e27 3px,transparent 4px),
+    linear-gradient(150deg,#54584e,#1d2d1d 35%,#151c14 72%,#493c35);
+}
+#arena [data-faction=orks].guard {border-color:#caac66}
+#arena [data-faction=orks] .wf-art {
+  border-top:2px solid #793c30;
+}
+.wf-ork-mark {
+  display:inline-block;width:72%;height:72%;background:#a7ac85;
+  clip-path:polygon(9% 10%,35% 18%,50% 3%,65% 18%,91% 10%,100% 57%,76% 64%,73% 91%,57% 80%,50% 98%,43% 80%,27% 91%,24% 64%,0 57%,18% 49%,22% 36%,36% 42%,50% 55%,64% 42%,78% 36%,82% 49%);
+}
+.wf-tide {position:absolute;right:2px;top:2px;padding:2px 4px;font-size:clamp(8px,2.4cqh,12px);background:#1c3427;color:#dce9b6;z-index:2}
+[data-faction=orks].config-faction,[data-faction=orks].faction-banner {
+  border-color:#75836b;
+  background:linear-gradient(100deg,#1b2a21,#2a3729 66%,#44302b);
+}

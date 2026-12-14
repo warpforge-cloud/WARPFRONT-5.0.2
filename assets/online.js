@@ -5,8 +5,8 @@ window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
   dialog.id='wf-room';
   document.body.append(dialog);
   const q=s=>dialog.querySelector(s);
-  const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌'};
-  const rosters={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken']};
+  const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人'};
+  const rosters={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:window.WARPFRONT_45.ORK_LEADERS};
   let socket,session,current,solo,heartbeat,reconnect,deadline,waiting=false,lastReply,delay=500;
   let queue=Promise.resolve();
   try{session=JSON.parse(sessionStorage.getItem(key))}catch{}
@@ -96,7 +96,7 @@ window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
       if(!dialog.open)dialog.showModal();
       dialog.innerHTML='<h2>'+(session?'重新连接…':'连接房间…')+'</h2><button data-room="back">取消</button>';
     }
-    const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+    const ws=socket=new (window.RoomTransport||WebSocket)((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
     lastReply=Date.now();
     ws.onopen=()=>{if(ws===socket)ws.send(JSON.stringify(hello))};
     ws.onmessage=e=>{
