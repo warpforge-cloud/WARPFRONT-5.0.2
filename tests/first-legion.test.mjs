@@ -17,30 +17,30 @@ const armor=(unit,n)=>{unit.armor=n;return unit;};
 const ready=u=>{u.ready=true;return u;};
 
 test('first legion has two disjoint 30-card pools and exact panels',()=>{
-  const angels=[[1,3,1,2],[2,5,2,2],[2,5,3,1],[3,6,2,3],[3,5,2,3],[3,5,2,4],
-    [3,5,3,2],[3,6,3,3],[4,5,1,5],[4,6,2,5],[4,8,4,1],[4,5,2,2],
-    [5,7,4,2],[5,7,3,3],[5,8,4,4],[5,10,4,3],[6,11,5,3],[6,11,1,3],
-    [7,12,1,8],[7,13,6,5],[9,20,7,8],[10,22,3,12]];
-  const inner=[[2,4,2,2],[2,5,3,1],[3,6,3,2],[3,6,3,1],[4,7,4,2],[4,8,3,3],
-    [5,9,3,5],[5,10,5,0],[5,8,2,3],[5,9,3,3],[5,9,5,1],[6,12,5,1],
-    [6,12,6,1],[6,11,5,2],[6,10,3,4],[7,15,6,0],[8,16,7,0],[7,12,6,2],
-    [8,13,3,6],[9,20,8,5],[10,24,3,10],[12,26,10,2]];
+  const angels=[[1,3,1,2],[2,4,2,2],[2,4,2,1],[3,4,2,3],[3,4,2,2],[3,4,2,3],
+    [3,4,2,2],[3,4,2,2],[4,4,1,4],[4,5,2,4],[4,6,3,1],[4,4,2,2],
+    [5,5,3,2],[5,6,3,2],[5,6,3,3],[5,8,3,2],[6,9,4,2],[6,9,1,2],
+    [7,10,1,6],[7,10,5,4],[9,16,6,6],[10,18,3,9]];
+  const inner=[[2,3,2,2],[2,4,2,1],[3,4,3,2],[3,4,2,1],[4,5,3,2],[4,6,2,2],
+    [5,7,2,4],[5,8,4,0],[5,6,2,2],[5,7,2,2],[5,7,4,1],[6,9,4,1],
+    [6,9,5,1],[6,9,4,2],[6,8,3,3],[7,12,5,0],[8,13,6,0],[7,9,5,2],
+    [8,10,3,5],[9,16,7,4],[10,19,3,8],[12,26,10,2]];
   const match=start([{faction:'angels',leader:'lion'},{faction:'inner',leader:'belial'}],0);
   for(const [side,f,want] of [['p','angels',angels],['e','inner',inner]]){
     const deck=LEGION_POOLS[f].map(id=>CARDS[id]);
     assert.deepEqual(Array.from(deck.slice(0,22),c=>[c.cost,c.hp,c.m,c.r]),want);
-    assert.deepEqual(Array.from(deck.slice(22),c=>c.cost),f==='angels'?[1,2,2,3,3,4,4,6]:[1,2,2,3,3,4,5,6]);
+    assert.deepEqual(Array.from(deck.slice(22),c=>c.cost),f==='angels'?[1,3,3,3,4,5,5,7]:[1,3,2,3,4,5,6,7]);
     assert.deepEqual(new Set([...new Game(match.state).hand(side),...new Game(match.state).deck(side)]),new Set(LEGION_POOLS[f]));
   }
 });
 test('mark applies to real normal target once, stacks for sergeant and plasma consumes it',()=>{
   const g=fixture('lion','angels');
   const scout=add(g,'p','侦察兵'),sergeant=ready(add(g,'p','黑暗天使军士'));
-  const target=armor(add(g,'e','剑卫老兵'),0);
+  const target=armor(add(g,'e','死翼终结者'),0);
   assert.ok(g.useSkill('p',scout.uid,target.uid));
   assert.equal(snapshot({state:g.s,active:'p',rev:0},'e').state.playerUnits[0].legionMark,'enemy');
   assert.equal(g.attack('p',sergeant.uid,target.uid,'远程'),'');
-  assert.equal(target.hp,3);
+  assert.equal(target.hp,4);
   assert.equal(target.legionMark,undefined);
   target.hp=8;
   orders(g,'p','瞬间誓言','等离子齐射');
@@ -123,12 +123,12 @@ test('Lion armour, first-hit reduction and parry; Azrael discount and kill recov
   orders(a,'p','顽强防御','等离子齐射');
   assert.ok(a.commanderSkill('p'));
   assert.equal(ally.armor,3);
-  assert.equal(a.handCardCost('p',0),1);
+  assert.equal(a.handCardCost('p',0),2);
   assert.ok(a.playTactic('p',0,ally.uid));
   const enemy=add(a,'e','侦察兵');
-  assert.equal(a.handCardCost('p',0),4);
+  assert.equal(a.handCardCost('p',0),5);
   assert.ok(a.playTactic('p',0,enemy.uid));
-  assert.equal(a.s.energy,5);
+  assert.equal(a.s.energy,3);
 });
 test('watcher and unyielding protect independently before armour; rewards and buffs clear',()=>{
   const g=fixture();
