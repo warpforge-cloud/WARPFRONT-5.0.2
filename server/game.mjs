@@ -28,16 +28,23 @@ export function pvpGoodCard(c){
   return hp+attack>=Math.max(5,Math.ceil(c.cost*2.1)+1)
     || ((c.guard||Number.isInteger(c.vanguardSkillIndex))&&hp>=4);
 }
+export function pvpMediumCard(c){
+  if(!c||c.kind==='tactic'||pvpWeakNames.has(c.name))return false;
+  if(pvpGoodCard(c))return true;
+  const hp=Number(c.hp)||0,attack=Math.max(Number(c.m)||0,Number(c.r)||0);
+  return hp+attack>=Math.max(4,Math.ceil(c.cost*1.6));
+}
 export function pvpDrawCandidates(all,q,unitsOnly=false){
   const units=all.filter(x=>x.card.kind!=='tactic');
   const tactics=all.filter(x=>x.card.kind==='tactic');
   const good=units.filter(x=>pvpGoodCard(x.card));
-  // First two slots prefer quality; the third reserves a tactic, fourth is flexible.
-  // Unit-only skill draws may move the tactic to the fourth slot.
-  if(q.good<2&&(q.draws<2||4-q.draws<=2-q.good)&&good.length)return good;
+  const usable=units.filter(x=>pvpMediumCard(x.card));
+  const count=q.usable??q.good; // old saved quotas counted only premium units
+  const remaining=4-q.draws;
+  if(q.good<1&&good.length&&(q.draws<2||remaining<=Math.max(1,2-count)+(q.tactics===0&&!unitsOnly?1:0)))return good;
+  if(count<2&&usable.length&&(q.draws<2||remaining<=2-count+(q.tactics===0&&!unitsOnly?1:0)))return usable;
   if(!unitsOnly&&q.tactics===0&&q.draws>=2&&tactics.length)return tactics;
   if(units.length)return units;
-  // Exhausted eligible unit pool: never deadlock the deck or bypass the stage cost cap.
   return all;
 }
 const pvpOriginalDraw=Game.prototype.draw;
@@ -92,10 +99,14 @@ const pvpWeightedDraw=function(side,{unitsOnly=false,meleeBonus=0}={}) {
     totalWeight=chosen.reduce((sum,item)=>sum+item.weight,0);
     let roll=Math.random()*totalWeight,selected=chosen[chosen.length-1];
     for(const item of chosen){roll-=item.weight;if(roll<0){selected=item;break;}}
+    quota.usable??=quota.good;
     if(selected.card.kind==='tactic')quota.tactics++;
-    else if(pvpGoodCard(selected.card))quota.good++;
+    else {
+      if(pvpMediumCard(selected.card))quota.usable++;
+      if(pvpGoodCard(selected.card))quota.good++;
+    }
     quota.draws++;
-    if(quota.draws===4){quota.draws=0;quota.good=0;quota.tactics=0;}
+    if(quota.draws===4){quota.draws=0;quota.good=0;quota.usable=0;quota.tactics=0;}
     const drawn=d.splice(selected.index,1)[0];
     const entry=meta?.deck.splice(selected.index,1)[0];
 
@@ -119,7 +130,7 @@ function pvpOpening(state){
     const opening=hand.length;
     deck.push(...hand.splice(0));
     if(meta)meta.deck.push(...meta.hand.splice(0));
-    g.s[key]={draws:0,good:0,tactics:0};
+    g.s[key]={draws:0,good:0,usable:0,tactics:0};
     for(let i=0;i<opening;i++)if(!g.draw(side))break;
   }
   return g.s;
