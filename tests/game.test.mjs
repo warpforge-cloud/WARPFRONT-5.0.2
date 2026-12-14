@@ -15,7 +15,13 @@ function setup(side,id,unit=false){
   if(id===59||id===31)enemy.hidden=true;
   if(actor){actor.ready=true;actor.raptorBoostPending=true}
   g.hand(side).splice(0,9,id);
-  const target=t=>t==='enemy'?enemy.uid:t==='allyInfPair'?[ally.uid,second.uid]:t?.startsWith('ally')?ally.uid:null;
+  const target=t=>{
+    if(t==='enemyPair')return g.units(other(side)).map(v=>v.uid);
+    if(t==='enemy')return enemy.uid;
+    if(t==='allyInfPair')return [ally.uid,second.uid];
+    if(t==='allyVehicle')return g.spawn(side,17,true).uid;
+    return t?.startsWith('ally')?ally.uid:null;
+  };
   return {match:{state:g.s,active:side,rev:0},actor,target,g};
 }
 function exercise(side,match,action){
@@ -26,7 +32,8 @@ function exercise(side,match,action){
   for(const [x,y] of [[a,b],[b,a]]){
     assert.equal(x.playerHP,y.enemyHP);
     for(const k of ['Deck','Hand','Discard'])assert.deepEqual(x['enemy'+k],y['player'+k].map(()=>null));
-    assert.deepEqual(x.playerUnits,y.enemyUnits.map(u=>u.tempArmorSide?{...u,tempArmorSide:side===match.active?'p':'e'}:u));
+    assert.deepEqual(x.playerUnits,y.enemyUnits.map(u=>({...u,...(u.tempArmorSide?{tempArmorSide:other(u.tempArmorSide)}:{}),
+      ...(u.legionMark?{legionMark:u.legionMark==='player'?'enemy':'player'}:{})})));
   }
 }
 for(const side of ['p','e'])test('card and skill matrix '+side,()=>{
@@ -68,14 +75,14 @@ test('turn hooks, draw cap, guard, rejection and private log',()=>{
   assert.equal(m.state.playerHand.length,9);
 });
 
-test('six commanders, both seats, use limits, Marbo cooldown and Fulgrim health cost',()=>{
+test('non-Ork commanders, both seats, use limits, Marbo cooldown and Fulgrim health cost',()=>{
   for(const [f,list] of Object.entries(leaders).filter(([f])=>f!=='orks'))for(const leader of list)for(const side of ['p','e']){
     const g=new Game(init(leader,leader,f,f));
     g.s.turn=g.s.maxEnergy=g.s.energy=g.s.enemyEnergy=5;
-    const u=g.spawn(side,24,true);
+    const u=g.spawn(side,leader==='belial'?CARDS.findIndex(c=>c.name==='死翼重装终结者'):24,true);
     g.spawn(other(side),0,true);
     const m={active:side,state:g.s,rev:0};
-    const cast={type:'skill',actor:'commander',index:0};
+    const cast={type:'skill',actor:'commander',index:0,target:leader==='belial'?u.uid:null};
     exercise(side,m,cast);
     const s=snapshot(m,side).state;
     assert.equal(s.playerCmdSkillUsed,true);

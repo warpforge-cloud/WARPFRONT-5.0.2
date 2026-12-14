@@ -4,7 +4,7 @@ const read = path => readFileSync(path,'utf8');
 const html = read('index.html');
 const scripts = [...html.matchAll(/<script data-rules>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 if (scripts.length !== 4) throw Error('Check engine script boundaries');
-const assets = ['field-orders','tactical-planner','orks','targets'].map(x=>read('assets/'+x+'.js'));
+const assets = ['field-orders','tactical-planner','orks','first-legion','targets'].map(x=>read('assets/'+x+'.js'));
 const rules = 'const ruleWindow=(()=>{const window={};\n'+[...scripts,...assets].join('\n;\n')+'\nreturn window})();\n';
 const gameSource = read('server/game.mjs');
 const start = gameSource.indexOf('export const {CARDS');

@@ -1,0 +1,25 @@
+body[data-player-faction=angels], [data-faction=angels] {
+  --accent:#aac4a7; --plate:#233c32; --deep:#0d1f19; --trim:#6a8e75;
+}
+body[data-player-faction=inner], [data-faction=inner] {
+  --accent:#ede1c4; --plate:#575041; --deep:#251e1b; --trim:#b3a88d;
+}
+#arena[data-zone=angels] { --land:0%; --tint:#213d2d; --sun:#a7bc9b; }
+#arena[data-zone=inner] { --land:0%; --tint:#68584b; --sun:#d8c29c; }
+#arena[data-zone=angels] .wf-sky {
+  background-image:linear-gradient(#0e231bc0,#131a13a6),url(faction-theatres.webp);
+}
+#arena[data-zone=inner] .wf-sky {
+  background-image:linear-gradient(#3c3428ae,#2c1918aa),url(faction-theatres.webp);
+}
+#arena :is(.wf-piece,.wf-card)[data-faction=angels],
+.config-faction[data-faction=angels], .faction-banner[data-faction=angels] {
+  border-color:#76937d;
+  background:linear-gradient(145deg,#455849,#152d23 52%,#372121);
+}
+#arena :is(.wf-piece,.wf-card)[data-faction=inner],
+.config-faction[data-faction=inner], .faction-banner[data-faction=inner] {
+  border-color:#bfb18e;
+  background:linear-gradient(145deg,#756958,#37372c 52%,#4a2429);
+}
+.wf-legion-mark { color:#d6cbb1; font-size:3cqh; }

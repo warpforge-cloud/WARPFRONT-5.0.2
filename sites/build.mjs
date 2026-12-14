@@ -3,7 +3,7 @@ const read=f=>readFileSync(f,'utf8');
 const html=read('index.html');
 const scripts=[...html.matchAll(/<script data-rules>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 if(scripts.length!==4)throw Error('Check rules boundaries');
-const assets=['field-orders','tactical-planner','orks','targets'].map(x=>read('assets/'+x+'.js'));
+const assets=['field-orders','tactical-planner','orks','first-legion','targets'].map(x=>read('assets/'+x+'.js'));
 const rules=`const ruleWindow=(()=>{const window={};\n${[...scripts,...assets].join('\n;\n')}\nreturn window})();\n`;
 const game=read('server/game.mjs').slice(read('server/game.mjs').indexOf('export const {CARDS')).replaceAll('context.window','ruleWindow').replaceAll(/\bexport (?=(const|function))/g,'');
 const paths=['index.html',...readdirSync('assets').filter(x=>/\.(css|js)$/.test(x)).map(x=>'assets/'+x)];

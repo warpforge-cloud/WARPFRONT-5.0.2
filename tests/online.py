@@ -55,8 +55,10 @@ def run(url):
         code=a.locator('#wf-room:has(select) h2').inner_text()
         b.fill('#wf-room input',code)
         b.tap('[data-room=join]')
-        first_faction, first_leader = ('orks','zagstruk') if os.getenv('WF_TEST_ORKS') else ('emperors','emperors')
-        for p,f,l in [(a,first_faction,first_leader),(b,'catachan','straken')]:
+        legion=os.getenv('WF_TEST_LEGION')
+        first_faction, first_leader = ('inner','belial') if legion else ('orks','zagstruk') if os.getenv('WF_TEST_ORKS') else ('emperors','emperors')
+        second_faction, second_leader = ('angels','azrael') if legion else ('catachan','straken')
+        for p,f,l in [(a,first_faction,first_leader),(b,second_faction,second_leader)]:
             p.select_option('[aria-label=派系]',f)
             p.wait_for_function("l=>document.querySelector('option[value='+l+']')",arg=l)
             p.select_option('[aria-label=指挥官]',l)
@@ -64,7 +66,7 @@ def run(url):
             p.click('[data-room=ready]')
             if p==a:p.wait_for_selector('select:disabled')
         for p in [a,b]:wait(p)
-        assert check(a,b)['enemyCommander']=='straken'
+        assert check(a,b)['enemyCommander']==second_leader
         assert b.evaluate("snap.state.enemyCommander") == first_leader
         # Break the transport, then reload the mobile client with the saved seat.
         b.evaluate('sock.close()')
@@ -92,13 +94,15 @@ def run(url):
             if min(s['playerHP'],s['enemyHP'])<=0:break
             assert q.is_disabled('[data-ui=end]')
             for _ in range(6):
+                if legion and p.locator('[data-piece=pcommander] .wf-skill').count():
+                    break
                 i=p.evaluate("""()=>snap.state.playerHand.findIndex((id,i)=>CARDS[id].kind!=='tactic'&&document.querySelector('[data-hand="'+i+'"]').classList.contains('payable'))""")
                 if i<0 or p.locator('.wf-row.p .wf-unit').count()>=6:break
                 if not action(p,f"""()=>{{document.querySelector('[data-hand="{i}"]').click();document.querySelector('[data-ui=play]').click()}}"""):break
                 counts['deploy']+=1
                 check(p,q)
             if p.locator('[data-piece=pcommander] .wf-skill').count():
-                if action(p,"()=>{document.querySelector('[data-piece=pcommander]').click();document.querySelector('.wf-cast').click()}"):
+                if action(p,"()=>{document.querySelector('[data-piece=pcommander]').click();document.querySelector('.wf-cast').click();document.querySelector('.legal')?.click()}"):
                     counts['skill']+=1
                     check(p,q)
             for actor in p.locator('.wf-piece.ready').evaluate_all('els=>els.map(x=>x.dataset.piece)'):

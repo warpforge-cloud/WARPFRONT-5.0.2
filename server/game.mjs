@@ -8,119 +8,89 @@ const rules = [...source('index.html').matchAll(/<script data-rules>([\s\S]*?)<\
 if (rules.length !== 4) throw Error('Check engine script boundaries');
 const context=vm.createContext({window:{}});
 for(const [,code] of rules) vm.runInContext(code,context);
-for(const file of ['field-orders','tactical-planner','orks','targets'])
+for(const file of ['field-orders','tactical-planner','orks','first-legion','targets'])
   vm.runInContext(source('assets/'+file+'.js'),context,{filename:file});
-export const {CARDS, WarpfrontGame:Game, initialGameForFaction:init}=context.window.WARPFRONT_45;
-export const leaders={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:['ghazghkull','zagstruk','grukk']};
+export const {CARDS, WarpfrontGame:Game, initialGameForFaction:init,LEGION_POOLS,LEGION_LEADERS}=context.window.WARPFRONT_45;
+export const leaders={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:['ghazghkull','zagstruk','grukk'],angels:LEGION_LEADERS,inner:LEGION_LEADERS};
 export const other=s=>s==='p'?'e':'p';
 export const over=s=>s.playerHP<=0||s.enemyHP<=0;
 
 
-// PvP only: per-player blocks of four draws (including opening draws).
-// Quality is a unit's stat efficiency or meaningful specialist role, not cost alone.
-// Explicit weak fillers stay eligible for the flexible slot.
-const pvpWeakNames=new Set(['征召兵','星界军','卡迪亚征召兵','军务部牧师','荒诞风灵能者','声波教徒','色孽邪教徒','噪音战士新兵','寻欢者','渴望者','丛林斥候','卡塔昌新兵','丛林潜行兵','丛林机枪手','屁精']);
-const pvpSpecialistNames=new Set(['药剂师','丛林医疗兵','丛林战斗教官','色孽祭坛','极乐侍从','紫金近卫','卡塔昌欧格林盾卫','欧格林护卫班','技师','维修小子','旗手老大','痛苦使徒']);
-export function pvpGoodCard(c){
-  if(!c||c.kind==='tactic'||pvpWeakNames.has(c.name))return false;
-  if(pvpSpecialistNames.has(c.name))return true;
-  const hp=Number(c.hp)||0,attack=Math.max(Number(c.m)||0,Number(c.r)||0);
-  return hp+attack>=Math.max(5,Math.ceil(c.cost*2.1)+1)
-    || ((c.guard||Number.isInteger(c.vanguardSkillIndex))&&hp>=4);
+// PvP only. A unit belongs to exactly one quality tier.
+const lowNames=new Set(['征召兵','星界军','卡迪亚征召兵','荒诞风灵能者','声波教徒','色孽邪教徒','寻欢者','渴望者','卡塔昌新兵','丛林机枪手','屁精']);
+const specialists=new Set(['药剂师','丛林医疗兵','丛林战斗教官','色孽祭坛','极乐侍从','紫金近卫','卡塔昌欧格林盾卫','欧格林护卫班','技师','技师加兹梅克','维修小子','旗手老大','痛苦使徒','连指挥部','丛林斥候','屁精马卡里']);
+export function pvpQuality(c){
+  if(c.kind==='tactic')return 'tactic';
+  if(c.quality)return c.quality;
+  if(specialists.has(c.name)||((c.guard||Number.isInteger(c.vanguardSkillIndex))&&c.hp>=4))return 'high';
+  if(lowNames.has(c.name))return 'low';
+  const power=c.hp+Math.max(c.m,c.r)+(c.skills?.length||+(c.sc>0))*0.75;
+  if(power>=Math.max(5,Math.ceil(c.cost*2.1)+1))return 'high';
+  return power>=Math.max(4,Math.ceil(c.cost*1.6))?'medium':'low';
 }
-export function pvpMediumCard(c){
-  if(!c||c.kind==='tactic'||pvpWeakNames.has(c.name))return false;
-  if(pvpGoodCard(c))return true;
-  const hp=Number(c.hp)||0,attack=Math.max(Number(c.m)||0,Number(c.r)||0);
-  return hp+attack>=Math.max(4,Math.ceil(c.cost*1.6));
+const tiers=['high','medium','low','tactic'];
+const zero=()=>({high:0,medium:0,low:0,tactic:0});
+function nextQuota(q,tier){
+  return {draws:q.draws+1,good:q.good+Number(tier==='high'),
+    usable:(q.usable??q.good)+Number(tier==='high'||tier==='medium'),tactics:q.tactics+Number(tier==='tactic')};
 }
-export function pvpDrawCandidates(all,q,unitsOnly=false){
-  const units=all.filter(x=>x.card.kind!=='tactic');
-  const tactics=all.filter(x=>x.card.kind==='tactic');
-  const good=units.filter(x=>pvpGoodCard(x.card));
-  const usable=units.filter(x=>pvpMediumCard(x.card));
-  const count=q.usable??q.good; // old saved quotas counted only premium units
-  const remaining=4-q.draws;
-  if(q.good<1&&good.length&&(q.draws<2||remaining<=Math.max(1,2-count)+(q.tactics===0&&!unitsOnly?1:0)))return good;
-  if(count<2&&usable.length&&(q.draws<2||remaining<=2-count+(q.tactics===0&&!unitsOnly?1:0)))return usable;
-  if(!unitsOnly&&q.tactics===0&&q.draws>=2&&tactics.length)return tactics;
-  if(units.length)return units;
-  return all;
+export function pvpDrawCandidates(candidates,quota,available=candidates){
+  const counts=zero();
+  for(const item of available)counts[pvpQuality(item.card)]++;
+  let best=Infinity;
+  const scores={};
+  // Find the minimum deficit among bounded four-card completions. Ordinary
+  // weighted randomness breaks ties, including across every legal position.
+  for(const tier of new Set(candidates.map(x=>pvpQuality(x.card)))){
+    const q=nextQuota(quota,tier);
+    const remaining=4-q.draws;
+    counts[tier]--;
+    let value=Infinity;
+    for(let tactics=0;tactics<=Math.min(remaining,counts.tactic);tactics++){
+      const units=remaining-tactics;
+      const high=Math.min(units,counts.high);
+      const medium=Math.min(units-high,counts.medium);
+      const low=Math.min(units-high-medium,counts.low);
+      const missing=units-high-medium-low;
+      value=Math.min(value,missing*8+Math.abs(1-q.tactics-tactics)*4+
+        Math.max(0,1-q.good-high)*2+Math.max(0,2-q.usable-high-medium));
+    }
+    counts[tier]++;
+    scores[tier]=value;
+    best=Math.min(best,value);
+  }
+  return candidates.filter(x=>scores[pvpQuality(x.card)]===best);
 }
-const pvpOriginalDraw=Game.prototype.draw;
-const pvpWeightedDraw=function(side,{unitsOnly=false,meleeBonus=0}={}) {
-    const meta=this.orkCardMeta?.(side);
-    const h=this.hand(side),d=this.deck(side),pool=this.discard(side);
-    if(!d.length&&pool.length){
-      d.push(...pool.splice(0,pool.length));
-      if(meta)meta.deck.push(...meta.discard.splice(0));
+const quotaKey=side=>side==='p'?'playerDrawQuota':'enemyDrawQuota';
+Game.prototype.pvpDrawPool=function(side,candidates,available,restricted){
+  const q=this.s[quotaKey(side)];
+  if(!q)return candidates;
+  const withCard=list=>list.map(item=>({...item,card:CARDS[this.deck(side)[item.index]]}));
+  const all=withCard(available);
+  const allowed=withCard(candidates);
+  const choices=pvpDrawCandidates(allowed,q,all);
+  if(restricted&&!pvpDrawCandidates(all,q).some(item=>choices.some(v=>v.index===item.index)))q.restricted=true;
+  return choices;
+};
+Game.prototype.pvpDrawn=function(side,card,restricted){
+  const q=this.s[quotaKey(side)];
+  if(!q)return;
+  Object.assign(q,nextQuota(q,pvpQuality(card)));
+  if(q.draws!==4)return;
+  if(q.good<1||q.usable<2||q.tactics!==1){
+    const reason=q.restricted||restricted?'restricted':'eligible_pool';
+    q.failures??={};
+    q.failures[reason]=(q.failures[reason]||0)+1;
+    const defects=[q.good<1&&'premium_missing',q.usable<2&&'usable_missing',
+      q.tactics<1&&'tactic_missing',q.tactics>1&&'extra_tactic'].filter(Boolean);
+    q.failureDetails??={};
+    for(const defect of defects){
+      const key=reason+':'+defect;
+      q.failureDetails[key]=(q.failureDetails[key]||0)+1;
     }
-    if(!d.length)return false;
-
-    // Draws are weighted by battle stage. Cards above the current cost ceiling
-    // remain in the deck until later rounds; they are not discarded or removed.
-    const turn=Math.max(1,Number(this.s.turn)||1);
-    let maxCost=5,weights=[0,6,6,5,2,1];
-    if(turn>=3&&turn<=4){maxCost=6;weights=[0,2,5,6,6,3,1];}
-    else if(turn>=5&&turn<=6){maxCost=8;weights=[0,1,2,4,6,6,4,2,1];}
-    else if(turn>=7&&turn<=8){maxCost=10;weights=[0,1,1,2,4,6,6,5,4,2,1];}
-    else if(turn>=9){maxCost=12;weights=[0,1,2,2,3,3,3,3,3,3,3,2,2];}
-
-    const eligible=[];
-    let totalWeight=0;
-    const faction=this.s[side==='p'?'playerFaction':'enemyFaction'];
-    const isVanguard=card=>card.guard||Number.isInteger(card.vanguardSkillIndex);
-    const nearBudget=Math.min(12,this.s.maxEnergy+1);
-    const needsVanguard=!this.guards(side).length&&!h.some(id=>{
-      const card=CARDS[id];
-      return isVanguard(card)&&card.cost+(card.vanguardSkillCost||0)<=nearBudget;
-    });
-    for(let i=0;i<d.length;i++){
-      const card=CARDS[d[i]];
-      if(!card||card.cost>maxCost||(unitsOnly&&card.kind==='tactic'))continue;
-      const baseWeight=weights[card.cost]||1;
-      const tacticMultiplier=card.kind==='tactic'?2:1;
-      const vanguardMultiplier=isVanguard(card)?
-        (needsVanguard?3.2:faction==='cadia'?1.3:1):1;
-      const apothecaryMultiplier=d[i]===30?3:1;
-      const weight=baseWeight*tacticMultiplier*vanguardMultiplier*apothecaryMultiplier;
-      eligible.push({index:i,weight});
-      totalWeight+=weight;
-    }
-    if(!eligible.length){
-      this.log((side==='p'?'我方':'敌方')+'本回合抽牌暂缓：当前阶段费用上限为'+maxCost+'费，剩余牌均为更高费用；高费卡保留在牌库。');
-      return false;
-    }
-
-    const quota=this.s[side==='p'?'playerDrawQuota':'enemyDrawQuota'];
-    const candidates=eligible.map(item=>({...item,card:CARDS[d[item.index]]}));
-    const chosen=pvpDrawCandidates(candidates,quota,unitsOnly);
-    // Preserve original cost, vanguard and card-specific weights within the quota.
-    totalWeight=chosen.reduce((sum,item)=>sum+item.weight,0);
-    let roll=Math.random()*totalWeight,selected=chosen[chosen.length-1];
-    for(const item of chosen){roll-=item.weight;if(roll<0){selected=item;break;}}
-    quota.usable??=quota.good;
-    if(selected.card.kind==='tactic')quota.tactics++;
-    else {
-      if(pvpMediumCard(selected.card))quota.usable++;
-      if(pvpGoodCard(selected.card))quota.good++;
-    }
-    quota.draws++;
-    if(quota.draws===4){quota.draws=0;quota.good=0;quota.usable=0;quota.tactics=0;}
-    const drawn=d.splice(selected.index,1)[0];
-    const entry=meta?.deck.splice(selected.index,1)[0];
-
-    if(h.length>=9){
-      this.log((side==='p'?'我方':'敌方')+'抽到'+(CARDS[drawn]?.name||'未知卡牌')+'，但手牌已满（9张），该卡被销毁。');
-      return true;
-    }
-    h.push(drawn);
-    if(meta)meta.hand.push(meleeBonus?{...entry,meleeBonus:(entry?.meleeBonus||0)+meleeBonus}:entry);
-    return true;
-  };
-Game.prototype.draw=function(side,options){
-  const quota=this.s[side==='p'?'playerDrawQuota':'enemyDrawQuota'];
-  return quota?pvpWeightedDraw.call(this,side,options):pvpOriginalDraw.call(this,side,options);
+    this.log((side==='p'?'我方':'敌方')+'四张抽牌保底降级：'+(reason==='restricted'?'限定类型抽牌':'可抽牌库不足')+'。');
+  }
+  Object.assign(q,{draws:0,good:0,usable:0,tactics:0,restricted:false});
 };
 function pvpOpening(state){
   const g=new Game(state);
@@ -151,18 +121,22 @@ export function perspective(state,side){
   const out={};
   for(const [k,v] of Object.entries(state))out[opposite(k)]=structuredClone(v);
   if(out.rangedBonusSide)out.rangedBonusSide=other(out.rangedBonusSide);
-  for(const u of [...out.playerUnits,...out.enemyUnits])
+  for(const u of [...out.playerUnits,...out.enemyUnits]){
     if(u.tempArmorSide)u.tempArmorSide=other(u.tempArmorSide);
+    if(u.legionMark)u.legionMark=u.legionMark==='player'?'enemy':'player';
+  }
   out.logs=out.logs.map(x=>x.replace(/我方|敌方/g,t=>t==='我方'?'敌方':'我方'));
   return out;
 }
 export function snapshot(match,side){
   const s=perspective(match.state,side);
   for(const key of ['enemyDeck','enemyHand','enemyDiscard'])s[key].fill(null);
+  delete s.playerDrawQuota;
   delete s.enemyDrawQuota;
+  delete s.enemyLegionCards;
   delete s.enemyOrkCards;
   delete s.enemyOrkSpentInstances;
-  s.logs=s.logs.map(l=>l.replace(/^敌方抽到.*，但手牌已满/,'敌方抽到一张牌，但手牌已满'));
+  s.logs=s.logs.filter(l=>!l.includes('四张抽牌保底降级：')).map(l=>l.replace(/^敌方抽到.*，但手牌已满/,'敌方抽到一张牌，但手牌已满'));
   return {state:s,rev:match.rev,mine:side===match.active&&!over(s)};
 }
 function advance(g,side){
@@ -187,10 +161,10 @@ function check(ok){if(!ok)throw Error('invalid action')}
 // Validate against exactly the same selectable targets shown on the acting player's board.
 function validate(g,a,target,mode){
   if(!a.target||a.target==='none')return check(target===null);
-  const pair=a.target==='allyInfPair';
+  const pair=a.target==='allyInfPair'||a.target==='enemyPair';
   const list=pair?target:[target];
   check(Array.isArray(list)&&list.length===(pair?2:1)&&new Set(list).size===list.length);
-  const side=a.target==='enemy'?'e':'p';
+  const side=a.target.startsWith('enemy')?'e':'p';
   for(const t of list){
     check(t===cmd||(uid(t)&&g.find(side,t)));
     check(context.window.wfLegal(g,a,side+t,mode));
@@ -226,11 +200,11 @@ export function apply(match,side,request){
       ok=g.attack(side,actor,target,mode)==='';
     }else if(type==='skill'){
       check(slot(index));
-      const sk=u?g.skillList(u)[index]:index===0&&{name:g.leader(side).skill};
+      const sk=u?g.skillList(u)[index]:index===0&&{name:g.leader(side).skill,target:g.leader(side).target};
       check(sk);
       validate(local,{type,actor,index,target:sk.target},target);
       event.label=sk.name.split(/[：:]/)[0];
-      ok=u?g.useSkill(side,actor,target,index):g.commanderSkill(side);
+      ok=u?g.useSkill(side,actor,target,index):g.commanderSkill(side,target);
     }
   }
   check(ok);

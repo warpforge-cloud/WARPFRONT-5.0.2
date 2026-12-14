@@ -5,7 +5,7 @@ window.createOnline=function({rosters,arena,getGame,setGame,render,onBoard,prime
   dialog.id='wf-room';
   document.body.append(dialog);
   const q=s=>dialog.querySelector(s);
-  const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人'};
+  const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人',angels:'黑暗天使',inner:'黑暗天使·内环'};
   let socket,session,current,solo,heartbeat,reconnect,deadline,waiting=false,lastReply,delay=500;
   let queue=Promise.resolve();
   try{session=JSON.parse(sessionStorage.getItem(key))}catch{}
