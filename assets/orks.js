@@ -44,11 +44,11 @@
     pool.push(ids[code]);
   }
   const inf=(...a)=>add(...a.slice(0,6),'infantry',...a.slice(6));
-  inf('grot','屁精',1,2,1,1,'狂潮',[],{tide:true});
+  inf('grot','屁精',1,2,1,1,'狂潮：从手牌部署时，若此卡尚未触发过狂潮且手牌未满，获得1张同名卡。每张原卡仅可触发一次；复制卡及直接召唤的单位不触发狂潮，回收原卡也不会重置资格。手牌上限9张。',[],{tide:true});
   inf('makari','屁精马卡里',2,3,1,0,'友方兽人单位部署时，自身恢复1点生命',
     [skill('幸运旗帜',1,'指定友军获得2点护甲',(g,s,u,v)=>armor(v,2),{target:'ally',worth:(g,u,v)=>v.hp<=3||g.guards('e').includes(v)?4:1})]);
   inf('slugga','手枪小子',2,4,3,1,'先锋',[buff('砍砍',1,'近战',1)],{guard:true});
-  inf('boy','兽人小子',2,4,3,2,'狂潮',[],{tide:true});
+  inf('boy','兽人小子',2,4,3,2,'狂潮：从手牌部署时，若此卡尚未触发过狂潮且手牌未满，获得1张同名卡。每张原卡仅可触发一次；复制卡及直接召唤的单位不触发狂潮，回收原卡也不会重置资格。手牌上限9张。',[],{tide:true});
   inf('shoota','突突枪小子',3,5,2,4,'无',[buff('更多突突',1,'远程',2)]);
   inf('storm','风暴小子',3,4,4,1,'部署回合即可攻击',[buff('火箭冲锋',1,'近战',1)],{rush:true});
   inf('bomb','炸弹小子',3,4,2,2,'无',[skill('炸弹',2,'随机两个不同敌方单位各受到2点技能伤害',(g,s)=>{
@@ -59,13 +59,13 @@
   },{valid:(g,s)=>g.units(opposing(s)).length>0,worth:g=>Math.min(2,g.units('p').length)*3})]);
   inf('burna','喷火小子',4,6,2,4,'普通远程攻击对另一随机敌方单位造成1点伤害',[blast('烈焰',3,2)]);
   inf('rokkit','火箭小子',4,5,2,5,'攻击载具时额外造成2点伤害');
-  inf('bigShoota','大突突枪小子',5,8,3,6,'群聚：本回合远程+1',[strike('疯狂射击',2,4)],{mob:'ranged'});
+  inf('bigShoota','大突突枪小子',5,8,3,6,'群聚：其他友方单位完成普通攻击后，自身远程攻击+1，持续至己方回合结束。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[strike('疯狂射击',2,4)],{mob:'ranged'});
   inf('spanner','维修小子',3,5,2,2,'己方回合结束时，随机受伤友方载具恢复1点生命',[mend('维修',1,3,'allyVehicle',vehicle)]);
   inf('banner','旗手老大',4,6,3,1,'存活期间其他友方兽人步兵近战+1；同名光环不叠加',
     [skill('举起旗帜',2,'所有友方步兵获得1点护甲',(g,s)=>g.units(s).filter(infantry).forEach(u=>armor(u,1)),
       {valid:(g,s)=>g.units(s).some(infantry),worth:g=>g.units('e').filter(infantry).length*1.6})]);
-  inf('loota','掠夺小子',4,6,2,5,'群聚：本回合远程+1',[],{mob:'ranged'});
-  inf('skar','伤疤老大',5,9,4,2,'先锋；群聚：自身永久近战+1',[buff('老兵之怒',1,'近战',2)],{mob:'growth',guard:true});
+  inf('loota','掠夺小子',4,6,2,5,'群聚：其他友方单位完成普通攻击后，自身远程攻击+1，持续至己方回合结束。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[],{mob:'ranged'});
+  inf('skar','伤疤老大',5,9,4,2,'先锋；群聚：其他友方单位完成普通攻击后，自身永久近战攻击+1。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[buff('老兵之怒',1,'近战',2)],{mob:'growth',guard:true});
   inf('nob','兽人老大',6,11,5,3,'先锋；受到的伤害-1，最低为1',[buff('狠狠地砍',2,'近战',3)],{guard:true,reduction:true});
   inf('kommando','特战小子',4,6,4,2,'部署时获得隐身，首次攻击后解除',[buff('偷袭',1,'近战',2)]);
   inf('painboy','疯医斯尼克劳',5,8,3,1,'己方回合结束时，随机受伤友方步兵恢复2点生命',[mend('疯狂治疗',2,4,'allyInf',infantry)]);
@@ -79,8 +79,8 @@
   add('dread','死亡无畏',6,15,7,3,'walker','受到的伤害-1，最低为1',[buff('疯狂切割',2,'近战',4)],{reduction:true});
   add('kopta','死亡直升机',5,9,1,6,'aircraft','50%概率闪避普通近战攻击',[strike('火箭齐射',2,4)]);
   add('wagon','战斗堡垒车',7,15,4,5,'vehicle','先锋；下个己方回合开始时获得2点护甲，此后每隔一个己方回合触发',
-    [skill('兽人大军',2,'召唤1名兽人小子',(g,s)=>g.spawn(s,ids.boy,true),{valid:(g,s)=>slots(g,s)>0,worth:()=>6})],{guard:true,turnArmor:2,armorInterval:2});
-  add('gork','搞哥巨像',9,22,9,7,'walker','群聚：自身永久近战+1',
+    [skill('兽人大军',2,'召唤1名兽人小子（直接召唤不触发狂潮；受6个战场位置上限限制）',(g,s)=>g.spawn(s,ids.boy,true),{valid:(g,s)=>slots(g,s)>0,worth:()=>6})],{guard:true,turnArmor:2,armorInterval:2});
+  add('gork','搞哥巨像',9,22,9,7,'walker','群聚：其他友方单位完成普通攻击后，自身永久近战攻击+1。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',
     [skill('巨像咆哮',3,'所有其他友方单位本回合近战+2',(g,s,u)=>g.units(s).filter(v=>v!==u).forEach(v=>melee(v,2)),
       {valid:(g,s)=>g.units(s).length>1,worth:(g,u)=>g.units('e').filter(v=>v!==u&&v.ready).length*3})],{mob:'growth'});
   add('stompa','践踏者',12,28,9,8,'titan','先锋；己方回合开始时获得3点护甲',
@@ -109,9 +109,9 @@
   tactic('killy','杀个痛快',3,'指挥官本回合近战+2，并可额外攻击一次',null,yes,
     (g,s)=>{boost(g.s,key(s,'ChiefMelee'),2);if(g.s[g.cmdUsedKey(s)])g.s[g.cmdUsedKey(s)]=false;else boost(g.s,key(s,'ExtraAttack'),1);},
     g=>g.s.enemyHP>7&&!g.guards('p').length?5:1);
-  tactic('muscle','肌肉狂潮',4,'抽取2张单位卡，使抽到的单位永久近战+1',null,(g,s)=>g.hand(s).length<10,
+  tactic('muscle','肌肉狂潮',4,'从当前可抽取的单位池抽取最多2张单位卡，使抽到的卡牌实例永久近战+1；不改变同名卡的基础面板，受9张手牌上限限制。此计谋不触发狂潮。',null,(g,s)=>g.hand(s).length<10,
     (g,s)=>{for(let n=0;n<2;n++)if(!g.draw(s,{unitsOnly:true,meleeBonus:1}))break;},g=>g.hand('e').length<=7?7:1);
-  tactic('mob','屁精大军',4,'召唤2名拥有先锋的屁精',null,(g,s)=>slots(g,s)>0,
+  tactic('mob','屁精大军',4,'召唤2名拥有先锋的屁精；空位不足时仅召唤可容纳的数量。衍生单位不触发狂潮，也不加入牌库。',null,(g,s)=>slots(g,s)>0,
     (g,s)=>{for(let n=0;n<2&&slots(g,s)>0;n++)g.spawn(s,ids.grot,true).orkTokenGuard=true;},g=>!g.guards('e').length?8:2);
   tactic('pyro','纵火狂',6,'所有敌方战场单位受到3点技能伤害',null,hasEnemies,
     (g,s)=>allDamage(g,s,3),g=>g.units('p').length*3);
@@ -124,7 +124,7 @@
     zagstruk:{name:'扎格斯特鲁克老大',english:'Boss Zagstruk',hp:36,m:4,r:2,cost:3,passive:'风暴大军：每回合第一张原始费用不超过3的步兵部署费用−1，最低1。',
       skill:'空降增援：召唤1名风暴小子。冷却2回合。'},
     grukk:{name:'撕脸者格鲁克',english:'Grukk Face-Rippa',hp:40,m:2,r:3,cost:2,passive:'越打越强：每回合首次由友方单位普通攻击消灭敌军时，指挥官恢复1生命。',
-      skill:'绿皮增援：获得一张部署费用−1的兽人小子，最低1。冷却2回合。'}
+      skill:'绿皮增援：获得一张部署费用−1的兽人小子，最低1。该卡不能触发狂潮；受9张手牌上限限制。冷却2回合。'}
   });
   const leaders=['ghazghkull','zagstruk','grukk'];
   api.ORK_CARD_IDS=pool;
