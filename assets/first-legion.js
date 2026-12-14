@@ -58,7 +58,7 @@
   a('sergeant','黑暗天使军士',3,6,3,3,'每回合首次普通攻击被标记单位时，在猎杀标记基础上额外造成1点伤害。',[],{quality:high});
   a('eliminator','消灭者',4,5,1,5,'无',[markSkill('瞄准猎物',true)],{quality:medium});
   a('hellblaster','地狱轰击者',4,6,2,5,'无',[buff('等离子超载',2,4,'远程',true)],{quality:high});
-  a('bladeguard','剑卫老兵',4,8,4,1,'先锋。部署时获得2点护甲。',[],{guard:true,armor:2,quality:high});
+  a('bladeguard','剑卫老兵',4,8,4,1,'先锋。部署时获得1点护甲。',[],{guard:true,armor:1,quality:high});
   a('apothecary','星际战士药剂师',4,5,2,2,'无',[healSkill('战场救治',1,3,'allyInf',v=>card(v).inf)],{quality:high});
   a('chaplain','战团牧师',5,7,4,2,'无',[skill('战斗祷言',2,'所有在场友方步兵本回合近战+1',
     (g,s)=>g.units(s).filter(u=>card(u).inf).forEach(u=>{u.legionM=(u.legionM||0)+1;}))],{quality:medium});
@@ -102,7 +102,7 @@
   i('veteran','黑暗天使荣誉老兵',3,6,3,2,'无',[skill('护甲加固',1,'自身获得1点护甲',(g,s,u)=>u.armor++)],{inner:true,quality:medium});
   i('honourguard','剑卫荣誉卫队',3,6,3,1,'先锋。部署时获得1点护甲。',[],{inner:true,guard:true,armor:1,quality:high});
   i('ravenchamp','鸦翼冠军',4,7,4,2,'紧急部署。击杀敌方单位后获得1点护甲。',[],{inner:true,rush:true,vehicle:true,quality:high});
-  i('heavy','死翼重装终结者',4,8,3,3,'先锋。部署时获得2点护甲。',[],{deathwing:true,guard:true,armor:2,quality:high});
+  i('heavy','死翼重装终结者',4,8,3,3,'先锋。部署时获得1点护甲。',[],{deathwing:true,guard:true,armor:1,quality:high});
   i('plasmaterm','死翼等离子终结者',5,9,3,5,'无',[buff('等离子火力',2,4)],{deathwing:true,quality:high});
   i('assaultterm','死翼突击终结者',5,10,5,0,'先锋。不屈。',[],{deathwing:true,guard:true,unyielding:true,quality:high});
   i('deathmedic','死翼药剂师',5,8,2,3,'无',[healSkill('死翼救治',2,4,'ally',()=>true,v=>v.legionHonor?1:0)],{deathwing:true,quality:high});

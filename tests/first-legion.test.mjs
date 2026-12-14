@@ -122,7 +122,7 @@ test('Lion armour, first-hit reduction and parry; Azrael discount and kill recov
   const ally=add(a,'p','剑卫老兵');
   orders(a,'p','顽强防御','等离子齐射');
   assert.ok(a.commanderSkill('p'));
-  assert.equal(ally.armor,4);
+  assert.equal(ally.armor,3);
   assert.equal(a.handCardCost('p',0),1);
   assert.ok(a.playTactic('p',0,ally.uid));
   const enemy=add(a,'e','侦察兵');
