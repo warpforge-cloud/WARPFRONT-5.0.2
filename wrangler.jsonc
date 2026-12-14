@@ -1,0 +1,21 @@
+{
+  "name": "warpfront-orks-free",
+  "main": "cloudflare-dist/worker.mjs",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "assets": {
+    "directory": "cloudflare-dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/room",
+      "/health"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "warpfront-orks-free",
+      "migrations_dir": "sites/drizzle"
+    }
+  ]
+}
