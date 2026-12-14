@@ -28,10 +28,10 @@ test('36 audited base cards, exact order and seven intrinsic Vanguard units',()=
   assert.deepEqual(cards.slice(0,26).map(c=>[c.cost,c.hp,c.m,c.r]),[
     [1,2,1,1],[2,3,1,0],[2,4,3,1],[2,4,3,2],[3,5,2,4],[3,4,4,1],[3,4,2,2],
     [4,6,2,4],[4,5,2,5],[5,8,3,6],[3,5,2,2],[4,6,3,1],[4,6,2,5],[5,9,4,2],
-    [6,11,5,3],[4,6,4,2],[5,8,3,1],[5,8,2,4],[3,6,3,3],[3,7,1,3],[4,8,4,2],
+    [6,11,5,3],[4,6,4,2],[5,8,3,1],[5,8,2,4],[3,5,3,3],[3,7,1,3],[4,8,4,2],
     [6,15,7,3],[5,9,1,6],[7,15,4,5],[9,22,9,7],[12,28,9,8],
   ]);
-  assert.deepEqual(cards.slice(26).map(c=>c.cost),[2,1,2,2,3,3,4,4,6,5]);
+  assert.deepEqual(cards.slice(26).map(c=>c.cost),[2,1,2,2,3,4,4,4,6,5]);
   assert.deepEqual(cards.filter(c=>c.guard).map(c=>c.name),['手枪小子','伤疤老大','兽人老大','屁精坦克','杀戮罐头','战斗堡垒车','践踏者']);
   assert.equal(cards.filter(c=>c.inf).length,18);
   assert.equal(cards.filter(c=>c.vehicle).length,8);
@@ -75,7 +75,7 @@ test('Tide follows original and copy through discard recycle and hand limit',()=
   assert.equal(g.handCardCost('p',0),1);
   assert.ok(g.deploy('p',0));
   assert.equal(g.hand('p').length,1);
-  assert.equal(g.handCardCost('p',0),2);
+  assert.equal(g.handCardCost('p',0),3);
   assert.ok(g.deploy('p',0));
   assert.equal(g.hand('p').length,0);
   g.deck('p').length=0;g.orkCardMeta('p').deck.length=0;
@@ -143,19 +143,27 @@ test('tokens, aura, stealth and repair use shared battle rules',()=>{
 });
 test('commander cooldown, issued-card discount, passive death and direct kill',()=>{
   const g=fixture('p','ghazghkull'),v=spawn(g,'p','兽人小子'),dead=spawn(g,'p','屁精');
+  g.s.energy=3;
+  assert.equal(g.commanderSkill('p'),false);
+  g.s.energy=4;
   assert.ok(g.commanderSkill('p'));
+  assert.equal(g.s.energy,0);
   assert.equal(g.unitPower(v,'p','近战'),5);
   assert.equal(v.armor,1);
   g.damageUnit('p',dead.uid,8);
   assert.equal(v.permanentMelee,1);
   g.finishOrkSide('p');
   assert.equal(g.unitPower(v,'p','近战'),4);
-  g.s.playerCmdSkillUsed=false;g.s.turn++;
+  g.s.energy=4;g.s.playerCmdSkillUsed=false;g.s.turn++;
   assert.equal(g.commanderSkill('p'),false);
   g.s.turn++;
   assert.ok(g.commanderSkill('p'));
   const z=fixture('p','zagstruk');
+  z.s.energy=3;
+  assert.equal(z.commanderSkill('p'),false);
+  z.s.energy=4;
   assert.ok(z.commanderSkill('p'));
+  assert.equal(z.s.energy,0);
   assert.equal(z.units('p')[0].card,id('风暴小子'));
   assert.ok(z.units('p')[0].ready);
   const r=fixture('e','grukk');
@@ -175,7 +183,11 @@ test('extra commander attack is exactly one and expires at end of turn',()=>{
     const g=fixture('p');
     hand(g,'p','杀个痛快');
     g.s.cmdUsed=hadAttacked;
+    g.s.energy=3;
+    assert.equal(g.playTactic('p',0),false);
+    g.s.energy=4;
     assert.ok(g.playTactic('p',0));
+    assert.equal(g.s.energy,0);
     assert.equal(g.leaderPower('p','近战'),5);
     const results=Array.from({length:3},()=>g.attack('p','commander','commander','近战')==='');
     assert.deepEqual(results,hadAttacked?[true,false,false]:[true,true,false]);
@@ -232,4 +244,22 @@ test('Battlewagon gains armour every other own turn, including on resumed matche
       assert.equal(saved.find(opponent,wagon.uid),undefined);
     }
   }
+});
+
+
+test('Ork ranged skills deal three and encampment heals two with one armour',()=>{
+  for(const name of ['大突突枪小子','死亡直升机']){
+    const g=fixture('p');
+    const shooter=spawn(g,'p',name);
+    const target=spawn(g,'e','兽人小子');
+    assert.ok(g.useSkill('p',shooter.uid,target.uid));
+    assert.equal(target.hp,1);
+  }
+  const g=fixture('e');
+  const ally=spawn(g,'e','兽人小子');
+  ally.hp=1;
+  hand(g,'e','兽人营地');
+  assert.ok(g.playTactic('e',0));
+  assert.equal(ally.hp,3);
+  assert.equal(ally.armor,1);
 });
