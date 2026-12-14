@@ -79,12 +79,29 @@ async function action(db,m,ip){
   }
   return err('房间繁忙，请再试一次。',hello);
 }
+// Initialize only this application's schema, and only when tables are absent.
+async function ensureRoomSchema(db) {
+  if (!db || typeof db.prepare !== 'function') throw new Error('DB_NOT_BOUND');
+  const rows = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('rooms','room_limits')").all();
+  if (rows.results.length===2) return;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, version INTEGER NOT NULL, expires INTEGER NOT NULL, room TEXT NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS rooms_expiry ON rooms(expires)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS room_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL)')
+  ]);
+}
 export default {
   async fetch(request,env){
     const url=new URL(request.url),path=url.pathname;
     if(path==='/health'){
-      const row=await env.DB.prepare('SELECT count(*) AS n FROM rooms').first();
-      return Response.json({ok:typeof row.n==='number'});
+      try{
+        await ensureRoomSchema(env.DB);
+        const row=await env.DB.prepare('SELECT count(*) AS n FROM rooms').first();
+        return Response.json({ok:typeof row.n==='number',service:'warpfront-rooms'},{headers:{'Cache-Control':'no-store'}});
+      }catch(e){
+        console.error(e);
+        return Response.json({ok:false,reason:env.DB?'database_unavailable':'database_not_bound'},{status:503,headers:{'Cache-Control':'no-store'}});
+      }
     }
     if(path==='/room'){
       if(request.method!=='POST'||request.headers.get('Origin')!==url.origin)return new Response(null,{status:403});
@@ -94,7 +111,15 @@ export default {
         const m=JSON.parse(body);
         if(!m||typeof m.type!=='string')return new Response(null,{status:400});
         const ip=await hash(request.headers.get('CF-Connecting-IP')||'unknown');
-        return Response.json(await action(env.DB,m,ip),{headers:{'Cache-Control':'no-store'}});
+        if(!env.DB)return Response.json(err('联机数据库尚未绑定，请联系管理员。',true),{status:503});
+        let result;
+        try{result=await action(env.DB,m,ip)}
+        catch(e){
+          if(!/no such table/i.test(String(e)))throw e;
+          await ensureRoomSchema(env.DB);
+          result=await action(env.DB,m,ip);
+        }
+        return Response.json(result,{headers:{'Cache-Control':'no-store'}});
       }catch(e){console.error(e);return Response.json(err('联机服务器暂时不可用。'),{status:503})}
     }
     if(Object.hasOwn(artFiles,path)){
