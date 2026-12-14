@@ -1,7 +1,16 @@
 {
   "name": "warpfront-rooms",
   "private": true,
-  "engines": {"node": ">=22.13"},
-  "scripts": {"start":"node server/main.mjs","test":"node --test tests/*.test.mjs"},
-  "dependencies": {"ws":"8.23.2"}
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/main.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:cloudflare": "node sites/build-cloudflare.mjs",
+    "deploy:cloudflare": "npx --yes wrangler@4 deploy && npx --yes wrangler@4 d1 migrations apply DB --remote"
+  },
+  "dependencies": {
+    "ws": "8.23.2"
+  }
 }
