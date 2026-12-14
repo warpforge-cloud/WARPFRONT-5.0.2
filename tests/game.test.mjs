@@ -109,7 +109,6 @@ for(const side of ['p','e'])test('Cadia lasts only the following friendly turn '
   const game=new Game(init('cadia','cadia','cadia','cadia'));
   game.s.turn=game.s.maxEnergy=game.s.energy=game.s.enemyEnergy=5;
   const unit=game.spawn(side,0,true);
-  const base=game.unitPower(unit,side,'近战');
   const armor=unit.armor;
   const match={state:game.s,active:side,rev:0};
   const act=(type,fields={})=>apply(match,match.active,{type,rev:match.rev,...fields});
