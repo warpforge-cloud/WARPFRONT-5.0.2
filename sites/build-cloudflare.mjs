@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync} from 'node:fs';
 const read = path => readFileSync(path,'utf8');
 const html = read('index.html');
@@ -21,6 +22,7 @@ mkdirSync(out+'/public',{recursive:true});
 cpSync('assets',out+'/public/assets',{recursive:true});
 const siteHtml=html.includes('src="assets/room-transport.js"')?html:html.replace('<script src="assets/online.js','<script src="assets/room-transport.js"></script>\n<script src="assets/online.js');
 if(!siteHtml.includes('src="assets/room-transport.js"')) throw Error('Missing HTTP room transport');
-writeFileSync(out+'/public/index.html',siteHtml);
+const transportVersion=createHash('sha256').update(read('assets/room-transport.js')).digest('hex').slice(0,12);
+writeFileSync(out+'/public/index.html',siteHtml.replace('src="assets/room-transport.js"','src="assets/room-transport.js?v='+transportVersion+'"'));
 writeFileSync(out+'/public/_headers','/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n');
 writeFileSync(out+'/worker.mjs',random+rules+game+'\n'+worker);

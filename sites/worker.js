@@ -77,6 +77,7 @@ async function action(db,m,ip){
       .bind(JSON.stringify(room),updateExpiry?expiry(room,now):row.expires,m.code,row.version).run();
     if(updated.meta.changes)return {...view(room,seat,now),...(fresh?{token:fresh}:{})};
   }
+  if(type==='resume')return {error:'房间正在同步，请稍候重连。',retry:true};
   return err('房间繁忙，请再试一次。',hello);
 }
 // Initialize only this application's schema, and only when tables are absent.
@@ -111,7 +112,7 @@ export default {
         const m=JSON.parse(body);
         if(!m||typeof m.type!=='string')return new Response(null,{status:400});
         const ip=await hash(request.headers.get('CF-Connecting-IP')||'unknown');
-        if(!env.DB)return Response.json(err('联机数据库尚未绑定，请联系管理员。',true),{status:503});
+        if(!env.DB)return Response.json(err('联机数据库尚未绑定，请联系管理员。'),{status:503,headers:{'Cache-Control':'no-store'}});
         let result;
         try{result=await action(env.DB,m,ip)}
         catch(e){
@@ -119,8 +120,8 @@ export default {
           await ensureRoomSchema(env.DB);
           result=await action(env.DB,m,ip);
         }
-        return Response.json(result,{headers:{'Cache-Control':'no-store'}});
-      }catch(e){console.error(e);return Response.json(err('联机服务器暂时不可用。'),{status:503})}
+        return Response.json(result,{status:result.retry?503:200,headers:{'Cache-Control':'no-store'}});
+      }catch(e){console.error(e);return Response.json(err('联机服务器暂时不可用。'),{status:503,headers:{'Cache-Control':'no-store'}})}
     }
     if(Object.hasOwn(artFiles,path)){
       const bytes=Uint8Array.from(atob(artFiles[path]),char=>char.charCodeAt(0));

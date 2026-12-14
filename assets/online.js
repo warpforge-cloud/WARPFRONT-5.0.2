@@ -106,11 +106,11 @@ window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
         console.error(err);ws.close();
       });
     };
-    ws.onclose=()=>{queue=queue.then(()=>{
+    ws.onclose=event=>{queue=queue.then(()=>{
       if(socket!==ws)return;
       clearInterval(heartbeat);clearTimeout(deadline);
       socket=null;waiting=true;refresh();
-      if(!session)return open('无法连接联机服务，请稍后再试。');
+      if(!session)return open(event?.message||'无法连接联机服务，请稍后再试。');
       if(!active())dialog.innerHTML='<h2>连接中断，正在重连…</h2><button data-room="back">取消</button>';
       reconnect=setTimeout(()=>connect({type:'resume',...session}),delay);
       delay=Math.min(6000,delay*2);
