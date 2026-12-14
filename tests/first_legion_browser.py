@@ -47,6 +47,9 @@ with sync_playwright() as p:
         page.get_by_label('指挥官').select_option(leader)
         page.wait_for_function('leader => document.querySelector("[aria-label=指挥官]").value === leader', arg=leader)
         page.locator('[data-room=ready]').click()
+        page.wait_for_function(
+            "!document.querySelector('#wf-room').open || !!document.querySelector('#wf-room select:disabled')"
+        )
     for page, faction in ((a, 'angels'), (b, 'inner')):
         page.wait_for_selector('#arena[data-zone=' + faction + ']')
         ready = """async () => {
