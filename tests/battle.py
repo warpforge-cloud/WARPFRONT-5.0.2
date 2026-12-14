@@ -1,5 +1,6 @@
 """Run via python tests/battle.py with Playwright and Chromium installed."""
 from pathlib import Path
+from collections import Counter
 from playwright.sync_api import sync_playwright
 from shutil import which
 import mimetypes
@@ -15,6 +16,46 @@ def route(req):
     if path.name == 'index.html':
         body = body.replace(b'const arena=window.createArena', b'window.current=()=>engine;window.refresh=render;const arena=window.createArena')
     req.fulfill(body=body, content_type=mimetypes.guess_type(str(path))[0])
+
+
+def ork_art_regression(page):
+    """The board keeps its decoded thumbnails even when their HTTP response cannot be cached."""
+    requests = Counter()
+
+    def no_cache(req):
+        name = req.request.url.rsplit('/', 1)[-1]
+        requests[name] += 1
+        req.fulfill(path=root / 'assets' / 'orks' / name,
+                    content_type='image/webp', headers={'cache-control': 'no-store'})
+
+    pattern = 'https://wf.test/assets/orks/*-board.webp'
+    page.route(pattern, no_cache)
+    try:
+        page.goto('https://wf.test/')
+        page.evaluate("""() => {
+            const api=window.WARPFRONT_45;
+            const g=current();
+            g.s=api.initialGameForFaction('ghazghkull','straken','orks','catachan');
+            g.s.playerHand=[api.ORK_CARD_IDS[0],api.ORK_CARD_IDS[12],api.ORK_CARD_IDS[24]];
+            refresh();
+        }""")
+        loaded = """() => {
+            const cards = [...document.querySelectorAll('#arena .wf-card .wf-illustration-image')];
+            return cards.length === 3 && cards.every(img => getComputedStyle(img).backgroundImage.includes('blob:'));
+        }"""
+        page.wait_for_function(loaded)
+        before = page.locator('.wf-card .wf-illustration-image').evaluate_all(
+            "images => images.map(img => getComputedStyle(img).backgroundImage)")
+        for _ in range(8):
+            assert page.evaluate("() => { refresh(); return (" + loaded + ")(); }")
+        after = page.locator('.wf-card .wf-illustration-image').evaluate_all(
+            "images => images.map(img => getComputedStyle(img).backgroundImage)")
+        assert before == after and len(set(after)) == 3
+        assert requests == Counter(f'cards-{group}-board.webp' for group in 'abc')
+        print('Ork art survives redraws with the HTTP image cache disabled')
+    finally:
+        page.unroute(pattern, no_cache)
+
 
 def touch_regression(page):
     """Use real Chromium touch input, including a rejected drop and a guarded target."""
@@ -128,5 +169,6 @@ if __name__ == '__main__':
         for pf,ef in [('cadia','emperors'),('emperors','catachan'),('catachan','cadia')]:
             play(page,pf,ef)
         touch_regression(page)
+        ork_art_regression(page)
         assert not errors, errors
         browser.close()

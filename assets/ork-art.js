@@ -16,11 +16,40 @@ window.WFOrkArt=(()=>{
     zagstruk:'https://warpforge40k.com/april-2025-warhammer-40000-warpforge-meta-report',
     grukk:'https://warpforge40k.com/warpforge-at-warhammer-fest-2023',
   };
+  const sheets=new Map();
+  async function loadBoardSheet(group){
+    if(sheets.has(group))return;
+    const image=new Image();
+    sheets.set(group,image);
+    const path='assets/orks/cards-'+group+'-board.webp';
+    const property='--ork-board-art-'+group;
+    let url;
+    try{
+      const response=await fetch(path);
+      if(!response.ok)throw Error('Ork artwork unavailable');
+      url=URL.createObjectURL(await response.blob());
+      image.src=url;
+      await image.decode();
+      // Keep the decoded sheet alive across board redraws and HTTP cache expiry.
+      document.documentElement.style.setProperty(property,'url("'+url+'")');
+    }catch{
+      if(url)URL.revokeObjectURL(url);
+      document.documentElement.style.setProperty(property,'url("'+path+'")');
+      setTimeout(()=>sheets.delete(group),4000);
+    }
+  }
   return {
     card(card){
       if(card.faction!=='orks')return;
       const tile=card.orkArt%12,group='abc'[Math.floor(card.orkArt/12)];
-      return {path:'assets/orks/cards-'+group+'.webp',size:'400% 300%',position:(tile%4)*100/3+'% '+Math.floor(tile/4)*50+'%'};
+      return {path:'assets/orks/cards-'+group+'.webp',size:'400% 300%',position:(tile%4)*100/3+'% '+Math.floor(tile/4)*50+'%',group};
+    },
+    boardImage(group){
+      loadBoardSheet(group);
+      return 'var(--ork-board-art-'+group+', none)';
+    },
+    preloadBoard(){
+      for(const group of 'abc')loadBoardSheet(group);
     },
     reference:card=>section[card.orkArt],
     commander(id){

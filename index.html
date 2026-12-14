@@ -3124,7 +3124,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
 <script src="assets/field-orders.js?v=2"></script>
 <script src="assets/tactical-planner.js?v=6"></script>
-<script src="assets/orks.js?v=4"></script>
+<script src="assets/orks.js?v=5"></script>
 <script src="assets/official-media.js?v=3"></script>
 <script src="assets/combat-samples.js?v=2"></script>
 
@@ -3133,10 +3133,10 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <script src="assets/commander-art.js?v=1"></script>
 <link rel="stylesheet" href="assets/online.css">
 <link rel="stylesheet" href="assets/orks.css?v=1">
-<script src="assets/ork-art.js?v=1"></script>
+<script src="assets/ork-art.js?v=2"></script>
 <script src="assets/online.js?v=3"></script>
 <script src="assets/targets.js"></script>
-<script src="assets/arena.js?v=6"></script>
+<script src="assets/arena.js?v=7"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
 const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS,ORK_CARD_IDS,ORK_LEADERS}=window.WARPFRONT_45;
@@ -3174,7 +3174,7 @@ function legacyCardArtwork(ci){
  else silhouette='<circle cx="400" cy="115" r="34" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5"/><path d="M334 222 C340 166 366 150 400 150 C434 150 460 166 466 222Z" fill="'+palette[0]+'" fill-opacity=".18" stroke="'+palette[2]+'" stroke-width="5" stroke-linejoin="round"/><path d="M366 174 L340 202 M434 174 L460 202" stroke="'+palette[0]+'" stroke-width="9" stroke-linecap="round"/>';
  return '<svg viewBox="0 0 800 310" role="img" aria-label="'+esc(c.name)+' 阵营兵种插画" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+palette[1]+'"/><stop offset="1" stop-color="#0b141b"/></linearGradient><radialGradient id="'+id+'glow"><stop offset="0" stop-color="'+palette[0]+'" stop-opacity=".35"/><stop offset="1" stop-color="'+palette[0]+'" stop-opacity="0"/></radialGradient></defs><rect width="800" height="310" fill="url(#'+id+')"/><ellipse cx="400" cy="155" rx="280" ry="190" fill="url(#'+id+'glow)"/><g opacity=".22" stroke="'+palette[2]+'" fill="none"><circle cx="400" cy="155" r="126" stroke-width="2"/><circle cx="400" cy="155" r="102" stroke-width="1.5"/><path d="M65 155H250 M550 155H735 M400 18V50 M400 260V292" stroke-width="2"/></g><g transform="rotate('+rot+' 400 155)">'+crest+silhouette+'</g><g fill="'+palette[2]+'" opacity=".55"><circle cx="'+(120+seed%30)+'" cy="72" r="3"/><circle cx="'+(650-seed%40)+'" cy="235" r="4"/><circle cx="180" cy="218" r="2"/><circle cx="620" cy="88" r="2"/></g></svg>';
 }
-function cardArtwork(ci){
+function cardArtwork(ci, thumbnail=false){
  const c=CARDS[ci];
  const official=window.WFOfficialMedia.get(c,ci);
  if(official?.provided)return '<div class="provided-portrait" role="img" aria-label="'+esc(c.name)+'角色肖像"></div>';
@@ -3186,8 +3186,10 @@ function cardArtwork(ci){
  }
  const illustration=window.WFOrkArt?.card(c)||window.WFCardIllustrations?.get(c);
  if(!illustration)return legacyCardArtwork(ci);
- const {path,size,position}=illustration;
- const css='background-image:url('+path+');background-size:'+size+';background-position:'+position;
+ const {path,size,position,group}=illustration;
+ const preview=group?window.WFOrkArt.boardImage(group):null;
+ const image=preview&&thumbnail?preview:'url('+path+')'+(preview?', '+preview:'');
+ const css='background-image:'+image+';background-size:'+size+';background-position:'+position;
  return '<div class="wf-illustration" role="img" aria-label="'+esc(c.name)+'原创插画">'+legacyCardArtwork(ci)+'<div class="wf-illustration-image" style="'+css+'" aria-hidden="true"></div></div>';
 }
 

@@ -61,7 +61,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
  const cache=new Map();
  let mode='近战',busy=false,drag=null,pending=null,focus=null,last,serial=0;
  function artBox(i){
-  if(!cache.has(i))cache.set(i,art(i));
+  if(!cache.has(i))cache.set(i,art(i,true));
   // Avoid duplicate SVG paint server IDs when a unit has multiple copies.
   const key='wf'+(++serial)+'-';
   return '<div class="wf-art" style="--hue:'+(i*31%60-30)+'deg">'+cache.get(i).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key)+'</div>';
@@ -110,6 +110,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
  }
  function markup(g){
   const s=g.s, n=s.playerHand.length;
+  if(s.playerFaction==='orks'||s.enemyFaction==='orks')window.WFOrkArt.preloadBoard();
   const row=side=>`<section class="wf-row ${side}" aria-label="${side==='p'?'我方':'敌方'}阵线">${g.units(side).map(u=>piece(g,side,u)).join('')||'<span class="wf-empty">'+(side==='p'?'拖动手牌至此部署':'敌方阵线')+'</span>'}</section>`;
   const energy=(v,side)=>`<div class="wf-energy ${side}"><b>${v}</b>/${s.maxEnergy}</div>`;
   return `<div id="arena" class="${busy?'playing':''}" data-zone="${s.playerFaction}">

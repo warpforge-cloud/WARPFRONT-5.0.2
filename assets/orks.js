@@ -47,43 +47,43 @@
   inf('grot','屁精',1,2,1,1,'狂潮：从手牌部署时，若此卡尚未触发过狂潮且手牌未满，获得1张费用额外+1的同名卡。每张原卡仅可触发一次；复制卡及直接召唤的单位不触发狂潮，回收原卡也不会重置资格。手牌上限9张。',[],{tide:true});
   inf('makari','屁精马卡里',2,3,1,0,'友方兽人单位部署时，自身恢复1点生命',
     [skill('幸运旗帜',1,'指定友军获得2点护甲',(g,s,u,v)=>armor(v,2),{target:'ally',worth:(g,u,v)=>v.hp<=3||g.guards('e').includes(v)?4:1})]);
-  inf('slugga','手枪小子',2,4,3,1,'先锋',[buff('砍砍',1,'近战',1)],{guard:true});
-  inf('boy','兽人小子',2,4,3,2,'狂潮：从手牌部署时，若此卡尚未触发过狂潮且手牌未满，获得1张费用额外+1的同名卡。每张原卡仅可触发一次；复制卡及直接召唤的单位不触发狂潮，回收原卡也不会重置资格。手牌上限9张。',[],{tide:true});
-  inf('shoota','突突枪小子',3,5,2,4,'无',[buff('更多突突',1,'远程',2)]);
-  inf('storm','风暴小子',3,4,4,1,'部署回合即可攻击',[buff('火箭冲锋',1,'近战',1)],{rush:true});
+  inf('slugga','手枪小子',2,4,2,1,'先锋',[buff('砍砍',1,'近战',1)],{guard:true});
+  inf('boy','兽人小子',2,3,3,2,'狂潮：从手牌部署时，若此卡尚未触发过狂潮且手牌未满，获得1张费用额外+1的同名卡。每张原卡仅可触发一次；复制卡及直接召唤的单位不触发狂潮，回收原卡也不会重置资格。手牌上限9张。',[],{tide:true});
+  inf('shoota','突突枪小子',3,5,2,3,'无',[buff('更多突突',1,'远程',2)]);
+  inf('storm','风暴小子',3,3,4,1,'部署回合即可攻击',[buff('火箭冲锋',1,'近战',1)],{rush:true});
   inf('bomb','炸弹小子',3,4,2,2,'无',[skill('炸弹',2,'随机两个不同敌方单位各受到2点技能伤害',(g,s)=>{
     const targets=g.units(opposing(s)).slice();
     const first=pick(targets);
     const second=pick(targets.filter(u=>u!==first));
     damage(g,s,first,2);if(second)damage(g,s,second,2);
   },{valid:(g,s)=>g.units(opposing(s)).length>0,worth:g=>Math.min(2,g.units('p').length)*3})]);
-  inf('burna','喷火小子',4,6,2,4,'普通远程攻击对另一随机敌方单位造成1点伤害',[blast('烈焰',3,2)]);
-  inf('rokkit','火箭小子',4,5,2,5,'攻击载具时额外造成2点伤害');
-  inf('bigShoota','大突突枪小子',5,8,3,6,'群聚：其他友方单位完成普通攻击后，自身远程攻击+1，持续至己方回合结束。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[strike('疯狂射击',2,3)],{mob:'ranged'});
-  inf('spanner','维修小子',3,5,2,2,'己方回合结束时，随机受伤友方载具恢复1点生命',[mend('维修',1,3,'allyVehicle',vehicle)]);
-  inf('banner','旗手老大',4,6,3,1,'存活期间其他友方兽人步兵近战+1；同名光环不叠加',
+  inf('burna','喷火小子',4,5,2,4,'普通远程攻击对另一随机敌方单位造成1点伤害',[blast('烈焰',3,2)]);
+  inf('rokkit','火箭小子',4,5,2,4,'攻击载具时额外造成2点伤害');
+  inf('bigShoota','大突突枪小子',5,8,3,5,'群聚：其他友方单位完成普通攻击后，自身远程攻击+1，持续至己方回合结束。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[strike('疯狂射击',2,3)],{mob:'ranged'});
+  inf('spanner','维修小子',3,4,2,2,'己方回合结束时，随机受伤友方载具恢复1点生命',[mend('维修',1,3,'allyVehicle',vehicle)]);
+  inf('banner','旗手老大',4,5,3,1,'存活期间其他友方兽人步兵近战+1；同名光环不叠加',
     [skill('举起旗帜',2,'所有友方步兵获得1点护甲',(g,s)=>g.units(s).filter(infantry).forEach(u=>armor(u,1)),
       {valid:(g,s)=>g.units(s).some(infantry),worth:g=>g.units('e').filter(infantry).length*1.6})]);
-  inf('loota','掠夺小子',4,6,2,5,'群聚：其他友方单位完成普通攻击后，自身远程攻击+1，持续至己方回合结束。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[],{mob:'ranged'});
-  inf('skar','伤疤老大',5,9,4,2,'先锋；群聚：其他友方单位完成普通攻击后，自身永久近战攻击+1。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[buff('老兵之怒',1,'近战',2)],{mob:'growth',guard:true});
-  inf('nob','兽人老大',6,11,5,3,'先锋；受到的伤害-1，最低为1',[buff('狠狠地砍',2,'近战',3)],{guard:true,reduction:true});
-  inf('kommando','特战小子',4,6,4,2,'部署时获得隐身，首次攻击后解除',[buff('偷袭',1,'近战',2)]);
-  inf('painboy','疯医斯尼克劳',5,8,3,1,'己方回合结束时，随机受伤友方步兵恢复2点生命',[mend('疯狂治疗',2,4,'allyInf',infantry)]);
-  inf('mek','技师加兹梅克',5,8,2,4,'友方载具部署时获得2点护甲',
+  inf('loota','掠夺小子',4,6,2,4,'群聚：其他友方单位完成普通攻击后，自身远程攻击+1，持续至己方回合结束。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[],{mob:'ranged'});
+  inf('skar','伤疤老大',5,9,3,2,'先锋；群聚：其他友方单位完成普通攻击后，自身永久近战攻击+1。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',[buff('老兵之怒',1,'近战',2)],{mob:'growth',guard:true});
+  inf('nob','兽人老大',6,11,4,3,'先锋；受到的伤害-1，最低为1',[buff('狠狠地砍',2,'近战',3)],{guard:true,reduction:true});
+  inf('kommando','特战小子',4,5,4,2,'部署时获得隐身，首次攻击后解除',[buff('偷袭',1,'近战',2)]);
+  inf('painboy','疯医斯尼克劳',5,7,3,1,'己方回合结束时，随机受伤友方步兵恢复2点生命',[mend('疯狂治疗',2,4,'allyInf',infantry)]);
+  inf('mek','技师加兹梅克',5,7,2,4,'友方载具部署时获得2点护甲',
     [skill('机械改造',3,'指定友方载具永久远程+1、生命上限与当前生命+2；同一目标限改造一次',
       (g,s,u,v)=>{v.orkModified=true;boost(v,'orkPermanentRanged',1);grow(v,2);},
       {target:'allyVehicle',valid:(g,s,u,v)=>!!v&&vehicle(v)&&!v.orkModified,worth:()=>7})]);
   add('bike','战争摩托',3,5,3,3,'vehicle','部署回合即可攻击',[buff('油门到底',1,'近战',2)],{rush:true});
   add('tank','屁精坦克',3,7,1,3,'vehicle','先锋',[],{guard:true});
-  add('kan','杀戮罐头',4,8,4,2,'walker','先锋',[buff('机械重击',1,'近战',2)],{guard:true});
-  add('dread','死亡无畏',6,15,7,3,'walker','受到的伤害-1，最低为1',[buff('疯狂切割',2,'近战',4)],{reduction:true});
-  add('kopta','死亡直升机',5,9,1,6,'aircraft','50%概率闪避普通近战攻击',[strike('火箭齐射',2,3)]);
-  add('wagon','战斗堡垒车',7,15,4,5,'vehicle','先锋；下个己方回合开始时获得2点护甲，此后每隔一个己方回合触发',
+  add('kan','杀戮罐头',4,8,3,2,'walker','先锋',[buff('机械重击',1,'近战',2)],{guard:true});
+  add('dread','死亡无畏',6,15,6,3,'walker','受到的伤害-1，最低为1',[buff('疯狂切割',2,'近战',4)],{reduction:true});
+  add('kopta','死亡直升机',5,9,1,5,'aircraft','50%概率闪避普通近战攻击',[strike('火箭齐射',2,3)]);
+  add('wagon','战斗堡垒车',7,15,4,4,'vehicle','先锋；下个己方回合开始时获得2点护甲，此后每隔一个己方回合触发',
     [skill('兽人大军',2,'召唤1名兽人小子（直接召唤不触发狂潮；受6个战场位置上限限制）',(g,s)=>g.spawn(s,ids.boy,true),{valid:(g,s)=>slots(g,s)>0,worth:()=>6})],{guard:true,turnArmor:2,armorInterval:2});
-  add('gork','搞哥巨像',9,22,9,7,'walker','群聚：其他友方单位完成普通攻击后，自身永久近战攻击+1。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',
+  add('gork','搞哥巨像',9,22,8,7,'walker','群聚：其他友方单位完成普通攻击后，自身永久近战攻击+1。每个单位每个己方回合最多触发一次；自身攻击、反击、主动技能及计谋伤害不触发。',
     [skill('巨像咆哮',3,'所有其他友方单位本回合近战+2',(g,s,u)=>g.units(s).filter(v=>v!==u).forEach(v=>melee(v,2)),
       {valid:(g,s)=>g.units(s).length>1,worth:(g,u)=>g.units('e').filter(v=>v!==u&&v.ready).length*3})],{mob:'growth'});
-  add('stompa','践踏者',12,28,9,8,'titan','先锋；己方回合开始时获得3点护甲',
+  add('stompa','践踏者',12,28,8,8,'titan','先锋；己方回合开始时获得3点护甲',
     [blast('践踏',4,4),skill('超级突突',3,'自身永久远程+5，每张单位卡限用一次',(g,s,u)=>boost(u,'orkPermanentRanged',5),{once:true,worth:()=>10})],
     {guard:true,turnArmor:3});
 
@@ -100,12 +100,12 @@
     (g,s,v)=>{damage(g,s,v,2);if(g.find(opposing(s),v.uid))stun(v);},(g,v)=>4+Math.max(CARDS[v.card].m,CARDS[v.card].r));
   tactic('grotBomb','屁精炸弹',1,'随机敌方单位受到2点技能伤害',null,hasEnemies,
     (g,s)=>damage(g,s,pick(g.units(opposing(s))),2),()=>4);
-  tactic('smoke','烟雾笼罩',2,'所有友方载具获得2点护甲',null,hasVehicle,
+  tactic('smoke','烟雾笼罩',3,'所有友方载具获得2点护甲',null,hasVehicle,
     (g,s)=>g.units(s).filter(vehicle).forEach(u=>armor(u,2)),g=>g.units('e').filter(vehicle).length*2);
-  tactic('nails','硬如铁钉',2,'指定友方单位永久生命上限与当前生命+3','ally',yes,
-    (g,s,u)=>grow(u,3),(g,u)=>g.guards('e').includes(u)?6:4);
-  tactic('scrag','干掉他们',3,'指定友方单位本回合近战+3；载具额外获得3点护甲','ally',yes,
-    (g,s,u)=>{melee(u,3);if(vehicle(u))armor(u,3);},(g,u)=>(u.ready?5:0)+(vehicle(u)?3:0));
+  tactic('nails','硬如铁钉',2,'指定友方单位永久生命上限与当前生命+2','ally',yes,
+    (g,s,u)=>grow(u,2),(g,u)=>g.guards('e').includes(u)?4:3);
+  tactic('scrag','干掉他们',3,'指定友方单位本回合近战+3；载具额外获得2点护甲','ally',yes,
+    (g,s,u)=>{melee(u,3);if(vehicle(u))armor(u,2);},(g,u)=>(u.ready?5:0)+(vehicle(u)?2:0));
   tactic('killy','杀个痛快',4,'指挥官本回合近战+2，并可额外攻击一次',null,yes,
     (g,s)=>{boost(g.s,key(s,'ChiefMelee'),2);if(g.s[g.cmdUsedKey(s)])g.s[g.cmdUsedKey(s)]=false;else boost(g.s,key(s,'ExtraAttack'),1);},
     g=>g.s.enemyHP>7&&!g.guards('p').length?5:1);

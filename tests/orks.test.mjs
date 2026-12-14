@@ -26,12 +26,12 @@ const life=(g,side)=>g.s[g.hpKey(side)];
 test('36 audited base cards, exact order and seven intrinsic Vanguard units',()=>{
   assert.equal(cards.length,36);
   assert.deepEqual(cards.slice(0,26).map(c=>[c.cost,c.hp,c.m,c.r]),[
-    [1,2,1,1],[2,3,1,0],[2,4,3,1],[2,4,3,2],[3,5,2,4],[3,4,4,1],[3,4,2,2],
-    [4,6,2,4],[4,5,2,5],[5,8,3,6],[3,5,2,2],[4,6,3,1],[4,6,2,5],[5,9,4,2],
-    [6,11,5,3],[4,6,4,2],[5,8,3,1],[5,8,2,4],[3,5,3,3],[3,7,1,3],[4,8,4,2],
-    [6,15,7,3],[5,9,1,6],[7,15,4,5],[9,22,9,7],[12,28,9,8],
+    [1,2,1,1],[2,3,1,0],[2,4,2,1],[2,3,3,2],[3,5,2,3],[3,3,4,1],[3,4,2,2],
+    [4,5,2,4],[4,5,2,4],[5,8,3,5],[3,4,2,2],[4,5,3,1],[4,6,2,4],[5,9,3,2],
+    [6,11,4,3],[4,5,4,2],[5,7,3,1],[5,7,2,4],[3,5,3,3],[3,7,1,3],[4,8,3,2],
+    [6,15,6,3],[5,9,1,5],[7,15,4,4],[9,22,8,7],[12,28,8,8],
   ]);
-  assert.deepEqual(cards.slice(26).map(c=>c.cost),[2,1,2,2,3,4,4,4,6,5]);
+  assert.deepEqual(cards.slice(26).map(c=>c.cost),[2,1,3,2,3,4,4,4,6,5]);
   assert.deepEqual(cards.filter(c=>c.guard).map(c=>c.name),['手枪小子','伤疤老大','兽人老大','屁精坦克','杀戮罐头','战斗堡垒车','践踏者']);
   assert.equal(cards.filter(c=>c.inf).length,18);
   assert.equal(cards.filter(c=>c.vehicle).length,8);
@@ -103,7 +103,7 @@ test('Muscle gives melee to the two drawn units and tracks each independently',(
   assert.equal(CARDS[id('兽人小子')].m,3);
 });
 test('Mob fires only from another unit’s normal attack, with no repeat or leftover temporary buff',()=>{
-  const g=fixture('p');
+  const g=fixture('p','grukk');
   const mob=ready(spawn(g,'p','掠夺小子'));
   const guard=spawn(g,'p','伤疤老大');
   const boy=ready(spawn(g,'p','兽人小子'));
@@ -215,7 +215,7 @@ test('Stompa lifetime restriction follows its recycled card, Mob and guard growt
 test('Pyromaniaks requires and spends six energy on either seat',()=>{
   for(const side of ['p','e']){
     const g=fixture(side);
-    const victim=spawn(g,other(side),'兽人小子');
+    const victim=spawn(g,other(side),'手枪小子');
     hand(g,side,'纵火狂');
     g.s[g.energyKey(side)]=5;
     const m=match(g,side);
@@ -251,7 +251,7 @@ test('Ork ranged skills deal three and encampment heals two with one armour',()=
   for(const name of ['大突突枪小子','死亡直升机']){
     const g=fixture('p');
     const shooter=spawn(g,'p',name);
-    const target=spawn(g,'e','兽人小子');
+    const target=spawn(g,'e','手枪小子');
     assert.ok(g.useSkill('p',shooter.uid,target.uid));
     assert.equal(target.hp,1);
   }
@@ -262,4 +262,24 @@ test('Ork ranged skills deal three and encampment heals two with one armour',()=
   assert.ok(g.playTactic('e',0));
   assert.equal(ally.hp,3);
   assert.equal(ally.armor,1);
+});
+
+test('Ork armour and growth tactics apply their revised costs and bonuses',()=>{
+  for(const side of ['p','e']){
+    const g=fixture(side);
+    const tank=spawn(g,side,'屁精坦克');
+    hand(g,side,'烟雾笼罩','硬如铁钉','干掉他们');
+    const m=match(g,side);
+    use(m,'play',{index:0});
+    assert.equal(m.state[g.energyKey(side)],9);
+    assert.equal(new Game(m.state).find(side,tank.uid).armor,2);
+    use(m,'play',{index:0,target:tank.uid});
+    assert.equal(m.state[g.energyKey(side)],7);
+    assert.equal(new Game(m.state).find(side,tank.uid).hp,9);
+    use(m,'play',{index:0,target:tank.uid});
+    const after=new Game(m.state), unit=after.find(side,tank.uid);
+    assert.equal(after.s[g.energyKey(side)],4);
+    assert.equal(unit.armor,4);
+    assert.equal(after.unitPower(unit,side,'近战'),4);
+  }
 });
