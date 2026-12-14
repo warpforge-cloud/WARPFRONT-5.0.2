@@ -30,8 +30,14 @@ window.RoomTransport=class {
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({...this.session,...request}),signal:AbortSignal.timeout(7000)
       });
-      if(!response.ok)throw Error('Room request failed');
       const data=await response.json();
+      if(!response.ok){
+        if(data?.closed||data?.error){
+          this.emit({closed:data.closed||data.error});
+          return;
+        }
+        throw Error('Room request failed: '+response.status);
+      }
       if(this.readyState!==1)return;
       if(data.token){
         this.session={code:data.code,token:data.token};
