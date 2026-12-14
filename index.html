@@ -906,6 +906,8 @@ class WarpfrontGame {
   }
   enemyTurn() {
     this.aiSafe('回合准备',()=>this.prepareEnemy());
+    this.aiSafe('优先解场',()=>this.aiOpeningSkill?.());
+    if(this.s.playerHP<=0||this.s.enemyHP<=0)return;
     this.aiSafe('部署',()=>this.aiDeployPhase());
     this.aiSafe('指挥官技能',()=>this.aiCommanderSkillPhase());
     this.aiUnitSkillPhase();this.aiAttackPhase();this.aiCommanderAttackPhase();
@@ -3121,7 +3123,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
 <script src="assets/field-orders.js?v=2"></script>
-<script src="assets/tactical-planner.js?v=5"></script>
+<script src="assets/tactical-planner.js?v=6"></script>
 <script src="assets/orks.js?v=4"></script>
 <script src="assets/official-media.js?v=3"></script>
 <script src="assets/combat-samples.js?v=2"></script>
