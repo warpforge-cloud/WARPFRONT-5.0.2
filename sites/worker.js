@@ -3,7 +3,11 @@ const token = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), x=>x.
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), x=>x.toString(16).padStart(2,'0')).join('');
 const live = (player,now) => player.last > now-14000;
 const expiry = (room,now) => now+60000*(!room.match?20:over(room.match.state)?15:120);
-const view = (room,seat,now) => {
+const view = (room,seat,now,request) => {
+  if(request?.type==='poll' && room.match && request.rev===room.match.rev &&
+     request.presence===room.players.map(p=>Number(live(p,now))).join('')){
+    return {unchanged:true};
+  }
   const side=room.match?.first===seat?'p':'e';
   const result={code:room.code,seat,players:room.players.map(p=>({leader:p.leader,faction:p.faction,ready:p.ready,online:live(p,now)}))};
   if(room.match){
@@ -56,8 +60,8 @@ async function action(db,m,ip){
       continue;
     }
     const me=room.players[seat];
-    if(type==='poll'&&now-me.last<4000)return view(room,seat,now);
-    me.last=now;
+    if(type==='poll'&&now-me.last<5500)return view(room,seat,now,m);
+    me.last=Math.max(me.last,now);
     const both=room.players.length===2&&room.players.every(p=>live(p,now));
     let updateExpiry=false;
     if(!hello&&type!=='poll'){
@@ -75,7 +79,7 @@ async function action(db,m,ip){
     if(!room.match&&both&&room.players.every(p=>p.ready)){room.match=start(room.players);updateExpiry=true}
     const updated=await db.prepare('UPDATE rooms SET room=?,expires=?,version=version+1 WHERE code=? AND version=?')
       .bind(JSON.stringify(room),updateExpiry?expiry(room,now):row.expires,m.code,row.version).run();
-    if(updated.meta.changes)return {...view(room,seat,now),...(fresh?{token:fresh}:{})};
+    if(updated.meta.changes)return {...view(room,seat,now,m),...(fresh?{token:fresh}:{})};
   }
   if(type==='resume')return {error:'房间正在同步，请稍候重连。',retry:true};
   return err('房间繁忙，请再试一次。',hello);
@@ -107,11 +111,18 @@ export default {
     if(path==='/room'){
       if(request.method!=='POST'||request.headers.get('Origin')!==url.origin)return new Response(null,{status:403});
       try{
+        if(Number(request.headers.get('Content-Length'))>2048)return new Response(null,{status:413});
         const body=await request.text();
         if(body.length>2048)return new Response(null,{status:413});
-        const m=JSON.parse(body);
+        let m;
+        try{m=JSON.parse(body)}catch{return new Response(null,{status:400})}
         if(!m||typeof m.type!=='string')return new Response(null,{status:400});
-        const ip=await hash(request.headers.get('CF-Connecting-IP')||'unknown');
+        if(!['create','join','resume','poll','leave','choose','play','attack','skill','end'].includes(m.type))
+          return new Response(null,{status:400});
+        const opening=m.type==='create'||m.type==='join';
+        if(!opening && (typeof m.token!=='string'||!/^[a-f0-9]{64}$/.test(m.token)))
+          return Response.json(err('座位凭证失效。',true));
+        const ip=opening?await hash(request.headers.get('CF-Connecting-IP')||'unknown'):null;
         if(!env.DB)return Response.json(err('联机数据库尚未绑定，请联系管理员。'),{status:503,headers:{'Cache-Control':'no-store'}});
         let result;
         try{result=await action(env.DB,m,ip)}

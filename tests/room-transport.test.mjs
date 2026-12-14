@@ -58,3 +58,24 @@ test('resume reuses the saved seat and reads the current revision',async t=>{
   assert.deepEqual(errors,[]);
   assert.equal(socket.session.token,seat.token);
 });
+
+test('compact polls retain revision, reset after errors and request a fresh snapshot', async t=>{
+  const sent=[];
+  const replies=[board,{unchanged:true},{error:'sync'},board];
+  const {socket,messages}=await open(async(_,options)=>{
+    sent.push(JSON.parse(options.body));
+    return Response.json(replies.shift());
+  });
+  t.after(()=>socket.close());
+  socket.enqueue({type:'resume',...seat});
+  await socket.queue;
+  for(let i=0;i<3;i++){
+    socket.poll();
+    await socket.queue;
+  }
+  assert.equal(sent[1].rev,7);
+  assert.equal(sent[1].presence,'1');
+  assert.deepEqual(sent[1],sent[2]);
+  assert.equal(sent[3].rev,undefined);
+  assert.deepEqual(messages.filter(m=>!m.pong),[board,{error:'sync'},board]);
+});

@@ -1,4 +1,4 @@
-window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
+window.createOnline=function({rosters,arena,getGame,setGame,render,onBoard,primeAudio}){
   const {WarpfrontGame:Game,LEADERS}=window.WARPFRONT_45;
   const key='wf.room.v1';
   const dialog=document.createElement('dialog');
@@ -6,7 +6,6 @@ window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
   document.body.append(dialog);
   const q=s=>dialog.querySelector(s);
   const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人'};
-  const rosters={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:window.WARPFRONT_45.ORK_LEADERS};
   let socket,session,current,solo,heartbeat,reconnect,deadline,waiting=false,lastReply,delay=500;
   let queue=Promise.resolve();
   try{session=JSON.parse(sessionStorage.getItem(key))}catch{}
@@ -68,6 +67,7 @@ window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
       else if(q('p'))q('p').textContent=msg.error;
       return;
     }
+    if(current?.state && (!msg.state || msg.rev<current.rev))return;
     const prev=current;
     waiting=false;clearTimeout(deadline);
     current=msg;delay=500;
@@ -88,7 +88,7 @@ window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
       setGame(new Game(msg.state),true);render();
     }
     if(socket!==ws)return;
-    waiting=false;clearTimeout(deadline);refresh();
+    refresh();
   }
   function connect(hello){
     clearTimeout(reconnect);
@@ -100,6 +100,7 @@ window.createOnline=function({arena,getGame,setGame,render,onBoard,primeAudio}){
     lastReply=Date.now();
     ws.onopen=()=>{if(ws===socket)ws.send(JSON.stringify(hello))};
     ws.onmessage=e=>{
+      if(ws!==socket)return;
       lastReply=Date.now();
       const msg=JSON.parse(e.data);
       if(!msg.pong)queue=queue.then(()=>receive(ws,msg)).catch(err=>{

@@ -1536,7 +1536,7 @@ const oldUse=proto.useSkill;proto.useSkill=function(side,uid,target=null,idx=0){
 switch(u.card){
 case 31:if(!v)ok=false;else if(v.hidden){v.hidden=false;this.log(CARDS[v.card].name+'的隐身被丛林识破解除。');}else if(this.guards(enemy).some(x=>x.uid===v.uid)){v.guardDisabledThroughTurn=this.s.turn+(side==='e'?1:0);this.log(CARDS[v.card].name+'的先锋护卫失效一回合。');}else ok=false;break;
 case 32:u.tempM=(u.tempM||0)+1;break;
-case 33:{const foes=this.units(enemy),guards=this.guards(enemy);if(!foes.length){ok=false;break;}this.damageUnit(side,uid,999,'技能',side,{ignoreArmor:true});if(guards.length)guards.slice().forEach(x=>this.damageUnit(enemy,x.uid,2,'技能',side,{ignoreArmor:true}));else{const x=foes[Math.floor(Math.random()*foes.length)];if(this.find(enemy,x.uid))this.damageUnit(enemy,x.uid,2,'技能',side,{ignoreArmor:true});}break;}
+case 33:{const foes=this.units(enemy),guards=this.guards(enemy);if(!foes.length){ok=false;break;}this.damageUnit(side,uid,999,'技能',side,{ignoreArmor:true});if(guards.length)guards.slice().forEach(x=>this.damageUnit(enemy,x.uid,2,'技能',side,{ignoreArmor:true}));else if(foes.length){const x=foes[Math.floor(Math.random()*foes.length)];if(this.find(enemy,x.uid))this.damageUnit(enemy,x.uid,2,'技能',side,{ignoreArmor:true});}break;}
 case 34:if(!v)ok=false;else{this.damageUnit(enemy,v.uid,2,'技能',side);const rest=this.units(enemy).filter(x=>x.uid!==v.uid);if(rest.length)this.damageUnit(enemy,rest[Math.floor(Math.random()*rest.length)].uid,1,'技能',side);}break;
 case 35:u.breakthroughActive=true;break;
 case 36:if(!v||(v.hp>(v.hpMax||CARDS[v.card].hp)/2))ok=false;else this.damageUnit(enemy,v.uid,5,'技能',side);break;
@@ -3123,7 +3123,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
 <script src="assets/field-orders.js?v=2"></script>
-<script src="assets/tactical-planner.js?v=6"></script>
+<script src="assets/tactical-planner.js?v=7"></script>
 <script src="assets/orks.js?v=5"></script>
 <script src="assets/official-media.js?v=3"></script>
 <script src="assets/combat-samples.js?v=2"></script>
@@ -3134,7 +3134,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <link rel="stylesheet" href="assets/online.css">
 <link rel="stylesheet" href="assets/orks.css?v=1">
 <script src="assets/ork-art.js?v=2"></script>
-<script src="assets/online.js?v=3"></script>
+<script src="assets/online.js?v=4"></script>
 <script src="assets/targets.js"></script>
 <script src="assets/arena.js?v=7"></script>
 <script>(()=>{
@@ -3636,6 +3636,7 @@ const arena=window.createArena({network:()=>online,game:()=>engine,art:cardArtwo
  toneFx,impactNoise,redraw:render,detail(id){activeCardDetail=id; render();},
  toggle(id){$(id).click();return $(id).textContent.trim();}});
 const online=window.createOnline({
+ rosters:roster,
  arena,getGame:()=>engine,render,primeAudio,onBoard:()=>page==='battle'&&activeCardDetail===null,
  setGame(g,update){
   engine=g;

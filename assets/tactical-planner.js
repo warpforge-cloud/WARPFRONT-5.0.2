@@ -119,20 +119,24 @@
     return JSON.stringify([
       s.playerHP, s.playerCmdArmor, s.enemyHP, s.enemyCmdArmor, s.enemyCmdUsed,
       s.enemyOrkExtraAttack, s.enemyMarboNextAttackBonus, s.enemyMarboHidden,
-      s.playerDeathUsed, s.enemyDeathUsed, s.enemyKillUsed,
+      s.playerOrkDeathUsed, s.enemyOrkDeathUsed, s.enemyOrkKillUsed,
       s.nextId, s.playerUnits, s.enemyUnits
     ]);
   }
 
   function attackPlan(g) {
     let best = null;
+    const opening = moves(g, 'e');
+    if (!opening.length) return null;
+    const lethal = opening.find(move => move.score === win);
+    if (lethal) return [lethal];
     let bestValue = replyValue(g);
     let frontier = [{game: g, line: []}];
     for (let depth = 0; depth < 4 && frontier.length; depth++) {
       const next = [];
       const seen = new Set();
       for (const node of frontier) {
-        for (const move of moves(node.game, 'e')) {
+        for (const move of depth === 0 ? opening : moves(node.game, 'e')) {
           if (move.score <= -win) continue;
           const after = combatKey(move.game);
           if (seen.has(after)) continue;
@@ -336,7 +340,9 @@
     const loss = before.foes - trial.units('p').length;
     if (trial.s.playerHP > 0 && (loss <= 0 || trial.units('e').length < before.allies)) return null;
     const cost = costBefore - trial.s.enemyEnergy;
-    const value = score(trial) - before.score - cost * 3;
+    const opensLane = before.guards && !trial.guards('p').length;
+    const ready = trial.units('e').filter(u => u.ready && !u.stunnedThisTurn).length;
+    const value = score(trial) - before.score - cost * 3 + (opensLane ? ready * 2 : 0);
     return value >= 6 ? {trySkill, cost, value} : null;
   }
 
@@ -346,7 +352,7 @@
     const foes = this.units('p');
     const canHitCommander = allies.some(u => u.card === 19);
     if (!foes.length && !canHitCommander) return;
-    const before = {allies: allies.length, foes: foes.length, score: score(this)};
+    const before = {guards: this.guards('p').length, allies: allies.length, foes: foes.length, score: score(this)};
     let best = null;
     const consider = trySkill => {
       const plan = decisiveSkill(this, trySkill, before);
@@ -357,16 +363,20 @@
       // The demolition engineer's skill sacrifices its own unit, so leave it to the regular skill phase.
       if (unit.card === 33) continue;
       for (const [index, skill] of this.skillList(unit).entries()) {
+        if (!skill.dynamicCost && skill.cost > this.s.enemyEnergy) continue;
         const targets = skill.target === 'none' ? [null] : skill.target === 'enemy' ?
           foes.map(u => u.uid) : [];
         if (unit.card === 19 && skill.target === 'enemy') targets.push('commander');
         for (const target of targets) {
+          if (!this.canSkill('e', unit, index, target)) continue;
           consider(g => g.useSkill('e', unit.uid, target, index));
         }
       }
     }
     if (!best) return;
     const guard = guardPlan(this);
-    if (best.value > win / 2 || !guard || this.s.enemyEnergy - best.cost >= guard.cost) best.trySkill(this);
+    const clearsBoard = best.value >= 20 && foes.length >= 2 && allies.length >= 2;
+    if (best.value > win / 2 || clearsBoard || !guard || this.s.enemyEnergy - best.cost >= guard.cost)
+      best.trySkill(this);
   };
 })(window.WARPFRONT_45);

@@ -92,3 +92,15 @@ test('six commanders, both seats, use limits, Marbo cooldown and Fulgrim health 
     }
   }
 });
+
+test('last target killed by demolition death effect still resolves the skill on either seat',()=>{
+  for(const side of ['p','e']){
+    const g=new Game(init('marbo','straken','catachan','catachan'));
+    g.s.energy=g.s.enemyEnergy=12;
+    const actor=g.spawn(side,33,true);
+    g.spawn(other(side),31,true).hp=1;
+    assert.ok(g.useSkill(side,actor.uid));
+    assert.equal(g.units(other(side)).length,0);
+    assert.equal(g.units(side).length,0);
+  }
+});
