@@ -104,3 +104,32 @@ test('last target killed by demolition death effect still resolves the skill on 
     assert.equal(g.units(side).length,0);
   }
 });
+
+for(const side of ['p','e'])test('Cadia lasts only the following friendly turn '+side,()=>{
+  const game=new Game(init('cadia','cadia','cadia','cadia'));
+  game.s.turn=game.s.maxEnergy=game.s.energy=game.s.enemyEnergy=5;
+  const unit=game.spawn(side,0,true);
+  const base=game.unitPower(unit,side,'近战');
+  const armor=unit.armor;
+  const match={state:game.s,active:side,rev:0};
+  const act=(type,fields={})=>apply(match,match.active,{type,rev:match.rev,...fields});
+  const check=(attack,shield)=>{
+    const g=new Game(match.state),u=g.find(side,unit.uid);
+    for(const mode of ['近战','远程'])
+      assert.equal(g.unitPower(u,side,mode),game.unitPower(unit,side,mode)+attack);
+    assert.equal(u.armor,armor+shield);
+  };
+  act('skill',{actor:'commander',index:0});
+  check(0,0);
+  act('end');check(0,0);
+  act('end');check(1,1);
+  act('skill',{actor:'commander',index:0});
+  const restored=new Game(match.state);
+  restored.damageUnit(side,unit.uid,1);
+  match.state=restored.s;
+  check(1,0);
+  act('end');check(0,0);
+  act('end');check(1,1);
+  act('end');check(0,0);
+  act('end');check(0,0);
+});

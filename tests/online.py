@@ -92,7 +92,7 @@ def run(url):
             if min(s['playerHP'],s['enemyHP'])<=0:break
             assert q.is_disabled('[data-ui=end]')
             for _ in range(6):
-                i=p.evaluate("""()=>snap.state.playerHand.findIndex(id=>CARDS[id].kind!=='tactic'&&CARDS[id].cost<=snap.state.energy)""")
+                i=p.evaluate("""()=>snap.state.playerHand.findIndex((id,i)=>CARDS[id].kind!=='tactic'&&document.querySelector('[data-hand="'+i+'"]').classList.contains('payable'))""")
                 if i<0 or p.locator('.wf-row.p .wf-unit').count()>=6:break
                 if not action(p,f"""()=>{{document.querySelector('[data-hand="{i}"]').click();document.querySelector('[data-ui=play]').click()}}"""):break
                 counts['deploy']+=1

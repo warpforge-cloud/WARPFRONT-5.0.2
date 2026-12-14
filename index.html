@@ -342,7 +342,7 @@ const CARDS = [
 
 const LEADERS = {
   steel:{name:'钢铁统帅',m:3,r:1,passive:'黎曼鲁斯坦克部署时额外获得1点护甲。',skill:'钢铁壁垒：所有友军获得2点护甲。',cost:2},
-  cadia:{name:'卡迪亚连长',m:2,r:2,passive:'指挥官每回合可攻击一次；受到攻击时以相同模式反击。',skill:'为了卡迪亚：所有友军攻击+1、护甲+1。',cost:2},
+  cadia:{name:'卡迪亚连长',m:2,r:2,passive:'指挥官每回合可攻击一次；受到攻击时以相同模式反击。',skill:'为了卡迪亚：发动时在场的友军仅在下个己方回合攻击+1、护甲+1。',cost:2},
   artillery:{name:'炮兵统帅',m:1,r:4,passive:'重武器小队与狙击手远程攻击+1。',skill:'覆盖炮击：敌方全体受到1点技能伤害。',cost:3}
 };
 
@@ -475,7 +475,7 @@ class WarpfrontGame {
     const temp=mode==='近战'?(u.tempM||0):(u.tempR||0);
     const artillery=this.s[side==='p'?'playerCommander':'enemyCommander']==='artillery'&&mode==='远程'&&(u.card===2||u.card===8)?1:0;
     const sentinel=mode==='远程'&&u.card===15?(u.sentinelGrowth||0):0;
-    return Math.max(0,base+(u.buff||0)+(u.meleeGrowth||0)+temp+(u.tempAll||0)+artillery+sentinel);
+    return Math.max(0,base+(u.cadiaActive?1:0)+(u.buff||0)+(u.meleeGrowth||0)+temp+(u.tempAll||0)+artillery+sentinel);
   }
   draw(side,{unitsOnly=false,meleeBonus=0}={}) {
     const meta=this.orkCardMeta?.(side);
@@ -604,7 +604,7 @@ class WarpfrontGame {
     const name=this.s[side==='p'?'playerCommander':'enemyCommander'],enemy=side==='p'?'e':'p';
     this.s[this.energyKey(side)]-=l.cost;this.s[key]=true;
     if(name==='steel'){this.units(side).forEach(u=>u.armor+=2);this.s[this.steelKey(side)]=this.s.turn;}
-    else if(name==='cadia')this.units(side).forEach(u=>{u.buff++;u.armor++;});
+    else if(name==='cadia')this.units(side).forEach(u=>{u.cadiaPending=true;});
     else this.units(enemy).slice().forEach(u=>this.damageUnit(enemy,u.uid,1));
     this.log((side==='p'?'我方':'敌方')+'发动指挥技能：'+l.skill);return true;
   }
@@ -890,6 +890,13 @@ class WarpfrontGame {
   beginSide(side) {
     this.units(side).forEach(u=>{
       u.ready=true;u.skillUses=0;u.breakthroughActive=false;u.tempM=0;u.tempR=0;u.tempAll=0;
+      if(u.cadiaPending){
+        delete u.cadiaPending;
+        u.cadiaActive=true;
+        u.cadiaArmor=1;
+        u.armor++;
+        this.log(CARDS[u.card].name+'获得为了卡迪亚加成，持续至本回合结束。');
+      }
       if(u.card===15){u.sentinelGrowth++;this.log((side==='p'?'我方':'敌方')+'哨兵机甲成长：远程攻击永久+1。');}
       if(u.card===17){u.armor+=2;this.log((side==='p'?'我方':'敌方')+'黎曼鲁斯主战坦克获得2点护甲。');}
     });
@@ -1362,7 +1369,7 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
       case 28:
         if(skillIndex===0) {
           this.s[this.armorKey(enemy)]=0;
-          this.units(enemy).slice().forEach(v=>{v.armor=0;v.damageReductionDisabled=true;v.firstGuard=false;});
+          this.units(enemy).slice().forEach(v=>{v.armor=0;delete v.cadiaArmor;v.damageReductionDisabled=true;v.firstGuard=false;});
           this.units(enemy).slice().forEach(v=>this.damageUnit(enemy,v.uid,5,'技能',side));
           this.damageCommander(enemy,5);
           this.log('毁灭音浪清除了敌方护甲与减伤，并对敌方全体造成5点伤害。');
@@ -2626,7 +2633,11 @@ proto.damageUnit=function(side,uid,amount,mode='技能',sourceSide=null,options=
  const result=previousDamageUnit.call(this,side,uid,amount,mode,sourceSide,options);
  const armorLoss=target?Math.max(0,beforeArmor-(target.armor||0)):beforeArmor;
  const hpLoss=target?Math.max(0,beforeHp-(target.hp||0)):beforeHp;
- if(target&&(target.tempArmor||0)>0&&armorLoss>0)target.tempArmor=Math.max(0,target.tempArmor-armorLoss);
+ if(target&&armorLoss>0){
+  const spent=Math.min(target.cadiaArmor||0,armorLoss);
+  if(spent)target.cadiaArmor-=spent;
+  if(target.tempArmor)target.tempArmor=Math.max(0,target.tempArmor-armorLoss+spent);
+ }
  if(target&&(armorLoss+hpLoss)>0&&CARDS[cardId]?.inf){
   const medic=this.units(side).find(u=>u.card===64&&!u.medicPassiveUsed);
   if(medic){
@@ -3124,7 +3135,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
 <script src="assets/field-orders.js?v=2"></script>
 <script src="assets/tactical-planner.js?v=7"></script>
-<script src="assets/orks.js?v=5"></script>
+<script src="assets/orks.js?v=6"></script>
 <script src="assets/official-media.js?v=3"></script>
 <script src="assets/combat-samples.js?v=2"></script>
 
@@ -3331,7 +3342,7 @@ return `
     <div class="rules-faction">
       <h4>星界军 · ASTRA MILITARUM</h4>
       <p><strong>钢铁统帅：</strong>黎曼鲁斯坦克部署时额外获得 1 点护甲；主动技能「钢铁壁垒」消耗 2 点能量，使所有友军获得 2 点护甲。</p>
-      <p><strong>卡迪亚连长：</strong>指挥官每回合可攻击一次，并在受到攻击时使用相同模式反击；主动技能「为了卡迪亚」消耗 2 点能量，使所有友军攻击 +1、护甲 +1。</p>
+      <p><strong>卡迪亚连长：</strong>指挥官每回合可攻击一次，并在受到攻击时使用相同模式反击；主动技能「为了卡迪亚」消耗 2 点能量，发动时在场的友军仅在下个己方回合攻击 +1、护甲 +1。</p>
       <p><strong>炮兵统帅：</strong>重武器小队与狙击手远程攻击 +1；主动技能「覆盖炮击」消耗 3 点能量，对敌方全体造成 1 点技能伤害。</p>
     </div>
     <div class="rules-faction emperors" style="margin-top:9px">

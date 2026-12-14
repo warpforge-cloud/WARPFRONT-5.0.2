@@ -370,6 +370,11 @@
         const list=this.units(side).filter(v=>(isSpanner?vehicle(v):infantry(v))&&wound(v)>0);
         if(list.length){const target=pick(list);heal(target,isSpanner?1:2);this.log(CARDS[u.card].name+'治疗了'+CARDS[target.card].name+'。');}
       }
+      if(u.cadiaActive){
+        u.armor=Math.max(0,u.armor-(u.cadiaArmor||0));
+        delete u.cadiaArmor;
+        delete u.cadiaActive;
+      }
       if(u.orkMelee)u.orkMelee=0;
       if(u.orkRanged)u.orkRanged=0;
     }
