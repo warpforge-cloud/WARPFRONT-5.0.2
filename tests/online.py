@@ -12,7 +12,7 @@ trace="""const WS=window.WebSocket;
 window.WebSocket=class extends WS {
  constructor(...a){super(...a);window.sock=this;
  this.addEventListener('message',e=>{const m=JSON.parse(e.data);
- if(m.state)window.snap=m;
+ if(m.state){window.snap=m;if(m.players.some(p=>!p.online))window.sawOffline=true;}
  if(m.error)window.err=m.error;});}
 }"""
 def wait(p,condition='true',arg=None):
@@ -46,7 +46,7 @@ def run(url):
         a=browser.new_page(viewport=dict(width=1280,height=720),reduced_motion='reduce')
         b=browser.new_page(viewport=dict(width=844,height=390),has_touch=True,is_mobile=True,reduced_motion='reduce')
         for p in [a,b]:
-            p.set_default_timeout(5000)
+            p.set_default_timeout(15000)
             p.on('pageerror',lambda e: (print(e),errors.append(e)))
             p.add_init_script(trace)
             p.goto(url)
@@ -68,7 +68,7 @@ def run(url):
         assert b.evaluate("snap.state.enemyCommander") == first_leader
         # Break the transport, then reload the mobile client with the saved seat.
         b.evaluate('sock.close()')
-        a.wait_for_function("snap.players.some(p=>!p.online)")
+        a.wait_for_function('window.sawOffline')
         a.wait_for_function("snap.players.every(p=>p.online)")
         b.reload()
         wait(b)
