@@ -3,8 +3,8 @@
  const pools={cadia:api.CADIA_CARD_IDS,emperors:api.EMPEROR_CARD_IDS,catachan:api.CATACHAN_CARD_IDS};
  const rows={
  cadia:[['通讯干扰兵',1,2,1,1,'range',1],['压制火力组',3,5,1,3,'range',2],['战线监察官',5,8,3,2,'weak',2],['烟幕掩护',2,0,0,0,'screen',3],['后送医疗',3,0,0,0,'heal',5],['通讯封锁',4,0,0,0,'mute',1]],
- emperors:[['眩音侍从',1,2,1,1,'melee',1],['失谐乐师',3,4,2,3,'range',2],['诱惑使徒',5,7,4,2,'mute',1],['痛苦回流',2,0,0,0,'heal',4],['感官屏障',3,0,0,0,'armor',5],['失控共鸣',4,0,0,0,'weak',3]],
- catachan:[['诱饵侦察兵',1,2,1,1,'range',1],['绊索伏击兵',3,5,3,1,'melee',2],['丛林破坏者',5,7,3,3,'mute',1],['草丛掩护',2,0,0,0,'armor',3],['战地救护',3,0,0,0,'heal',5],['诱敌深入',4,0,0,0,'weak',3]]};
+ emperors:[['眩音侍从',1,2,1,1,'melee',1],['失谐乐师',3,5,2,3,'range',2],['诱惑使徒',5,7,4,2,'mute',1],['痛苦回流',2,0,0,0,'heal',4],['感官屏障',3,0,0,0,'armor',5],['失控共鸣',4,0,0,0,'weak',3]],
+ catachan:[['诱饵侦察兵',1,2,1,1,'range',1],['绊索伏击兵',3,5,3,1,'melee',2],['丛林破坏者',5,8,3,3,'mute',1],['草丛掩护',2,0,0,0,'armor',3],['战地救护',3,0,0,0,'heal',5],['诱敌深入',4,0,0,0,'weak',3]]};
  const describe={range:n=>'敌方远程最高单位下回合远程−'+n,melee:n=>'敌方近战最高单位下回合近战−'+n,weak:n=>'敌方总攻击最高单位下回合近战与远程−'+n,mute:()=>'敌方主动技能最多的单位下回合无法发动主动技能',screen:n=>'指挥官获得'+n+'护甲',armor:n=>'生命最低友军获得'+n+'护甲',heal:n=>'损失生命最多的友军恢复'+n+'生命'};
  for(const [faction,entries] of Object.entries(rows)){
   for(const [name,cost,hp,m,r,order,amount] of entries){

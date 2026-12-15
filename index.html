@@ -327,7 +327,7 @@ const CARDS = [
   {name:'连指挥部',cost:2,hp:4,m:2,r:2,guard:true,inf:true,passive:'其他友军部署时自身攻击+1；先锋护卫。',skill:'战术命令：抽取1张牌。',sc:1},
   {name:'帝国卫队老兵',cost:1,hp:2,m:3,r:2,inf:true,passive:'部署时获得1点护甲。',skill:'刺刀冲锋：本回合近战攻击+1。',sc:1},
   {name:'狙击手',cost:3,hp:2,m:1,r:6,inf:true,passive:'远程精确打击。',skill:'致命射击：指定敌方单位受到2点技能伤害。',sc:2},
-  {name:'征召兵',cost:2,hp:3,m:2,r:1,inf:true,passive:'普通步兵。',skill:'征召：召唤1名星界军。',sc:1},
+  {name:'征召兵',cost:2,hp:4,m:2,r:1,inf:true,passive:'普通步兵。',skill:'征召：召唤1名星界军。',sc:1},
   {name:'星界军',cost:1,hp:2,m:2,r:2,guard:true,inf:true,passive:'先锋护卫。',skill:'无主动技能。',sc:0},
   {name:'卡迪亚突击队',cost:2,hp:4,m:2,r:2,inf:true,passive:'突击步兵。',skill:'快速齐射：本回合远程攻击+1。',sc:1},
   {name:'克里格死亡兵团',cost:3,hp:7,m:3,r:2,inf:true,passive:'阵亡时对随机敌方单位造成1点伤害。',skill:'死亡冲锋：自身受到2点伤害，本回合近战+3。',sc:1},
@@ -988,19 +988,19 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
   const emperorCards = [
     {name:'声波教徒',cost:1,hp:3,m:1,r:1,inf:true,faction:'emperors',passive:'无。',skill:'干扰：使目标敌方单位下回合无法使用主动技能。',sc:0,
       skills:[{name:'干扰',cost:0,target:'enemy',desc:'使目标敌方单位下回合无法使用主动技能。'}]},
-    {name:'噪音战士',cost:2,hp:5,m:2,r:4,inf:true,faction:'emperors',passive:'远程攻击无视护甲。',skill:'音爆：敌方先锋全体受到2点无视护甲伤害；献血：自身损失2点生命，本回合远程攻击+3。',sc:1,
+    {name:'噪音战士',cost:2,hp:5,m:2,r:3,inf:true,faction:'emperors',passive:'远程攻击无视护甲。',skill:'音爆：敌方先锋全体受到2点无视护甲伤害；献血：自身损失2点生命，本回合远程攻击+3。',sc:1,
       skills:[{name:'音爆',cost:1,target:'none',desc:'对敌方所有先锋单位造成2点无视护甲伤害。'},{name:'献血',cost:1,target:'none',desc:'直接损失2点当前生命，本回合远程攻击+3。'}]},
     {name:'极速猛禽',cost:3,hp:6,m:4,r:1,inf:true,faction:'emperors',passive:'攻击后若存活，下回合可支付1点能量并损失2点生命，获得+3近战攻击。',skill:'极速突袭：本回合攻击无视敌方先锋单位。',sc:1,
       skills:[{name:'极速突袭',cost:1,target:'none',desc:'本回合攻击无视敌方先锋单位。'},{name:'献血强化',cost:1,target:'none',passive:true,desc:'触发攻击后存活的被动：损失2点当前生命，永久获得+3近战攻击。'}]},
-    {name:'决斗剑圣',cost:4,hp:9,m:6,r:1,inf:true,faction:'emperors',passive:'近战攻击必定暴击，造成1.5倍伤害。',skill:'剑圣之势：本回合近战攻击+4。',sc:1,
+    {name:'决斗剑圣',cost:4,hp:8,m:6,r:1,inf:true,faction:'emperors',passive:'近战攻击必定暴击，造成1.5倍伤害。',skill:'剑圣之势：本回合近战攻击+4。',sc:1,
       skills:[{name:'剑圣之势',cost:1,target:'none',desc:'本回合近战攻击+4。'}]},
-    {name:'凤凰卫队',cost:5,hp:12,m:6,r:2,inf:true,faction:'emperors',passive:'受到的近战伤害-1。',skill:'献血狂热：损失3点生命，本回合近战+4；凤凰极限：永久降低4点生命上限，本回合近战+8，每张卡限用一次。',sc:1,
+    {name:'凤凰卫队',cost:5,hp:11,m:6,r:2,inf:true,faction:'emperors',passive:'受到的近战伤害-1。',skill:'献血狂热：损失3点生命，本回合近战+4；凤凰极限：永久降低4点生命上限，本回合近战+8，每张卡限用一次。',sc:1,
       skills:[{name:'献血狂热',cost:1,target:'none',desc:'直接损失3点当前生命，本回合近战攻击+4。'},{name:'凤凰极限',cost:5,target:'none',oncePerCard:true,reducesHpCap:true,desc:'永久降低4点生命上限，本回合近战攻击+8；每张凤凰卫队限用一次。'}]},
-    {name:'音爆无畏机甲',cost:6,hp:15,m:8,r:3,faction:'emperors',passive:'无。',skill:'震荡波：眩晕指定敌方目标一回合。',sc:2,
+    {name:'音爆无畏机甲',cost:6,hp:15,m:7,r:3,faction:'emperors',passive:'无。',skill:'震荡波：眩晕指定敌方目标一回合。',sc:2,
       skills:[{name:'震荡波',cost:2,target:'enemy',desc:'眩晕指定敌方单位一回合，使其跳过下一个己方回合。'}]},
     {name:'地狱掠夺者战机',cost:6,hp:13,m:0,r:8,faction:'emperors',passive:'有50%概率闪避敌方近战攻击。',skill:'俯冲轰炸：对敌方全体造成3点伤害。',sc:2,
       skills:[{name:'俯冲轰炸',cost:2,target:'none',desc:'对敌方所有战场单位造成3点伤害。'}]},
-    {name:'音爆掠夺者坦克',cost:7,hp:19,m:3,r:9,faction:'emperors',passive:'远程攻击对其他敌方单位造成1点溅射伤害。',skill:'高频共振：敌方全体本回合攻击力-2。',sc:2,
+    {name:'音爆掠夺者坦克',cost:7,hp:17,m:3,r:9,faction:'emperors',passive:'远程攻击对其他敌方单位造成1点溅射伤害。',skill:'高频共振：敌方全体本回合攻击力-2。',sc:2,
       skills:[{name:'高频共振',cost:2,target:'none',desc:'敌方所有战场单位本回合攻击力-2。'}]},
     {name:'声波骑士泰坦',cost:12,hp:24,m:8,r:10,faction:'emperors',passive:'部署后，下一个己方回合不获得能量。',skill:'毁灭音浪：摧毁敌方所有护盾及减伤效果，并造成5点伤害；终极过载：损失8点生命，远程+20，近战变为0。',sc:3,
       skills:[{name:'毁灭音浪',cost:3,target:'none',desc:'摧毁敌方所有单位的护甲及减伤效果，并对敌方所有单位和指挥官各造成5点伤害。'},{name:'终极过载',cost:5,target:'none',desc:'直接损失8点当前生命，本回合远程攻击+20、近战攻击变为0。'}]},
@@ -1492,19 +1492,19 @@ if (typeof window !== 'undefined') { window.WARPFRONT_45={CARDS,LEADERS,initialG
 'use strict';if(!api||api.__catachanFactionInstalled)return;api.__catachanFactionInstalled=true;
 const CARDS=api.CARDS,LEADERS=api.LEADERS,proto=api.WarpfrontGame.prototype;
 const newCards=[
-{name:'丛林斥候',cost:1,hp:2,m:1,r:1,inf:true,faction:'catachan',passive:'部署时获得隐身，直至首次攻击或隐身保护期结束。',skill:'丛林识破：选择1名敌方单位，使其隐身或嘲讽失效一回合。',sc:0,skills:[{name:'丛林识破',cost:0,target:'enemy',desc:'指定1名敌方单位；若其隐身则解除隐身，否则若其拥有先锋护卫/嘲讽，使其失去拦截能力一回合。'}]},
-{name:'卡塔昌新兵',cost:2,hp:3,m:2,r:1,inf:true,faction:'catachan',passive:'部署回合即可攻击。',skill:'刺刀强化：本回合近战攻击+1。',sc:0,skills:[{name:'刺刀强化',cost:1,target:'none',desc:'本回合近战攻击+1。'}]},
-{name:'爆破工兵',cost:2,hp:4,m:1,r:2,inf:true,faction:'catachan',passive:'阵亡时对随机敌方单位造成1点技能伤害。',skill:'自爆：自身阵亡，对敌方所有先锋护卫造成2点无视护甲伤害；若敌方没有先锋护卫，则对随机敌方单位造成2点无视护甲伤害。',sc:0,skills:[{name:'自爆',cost:1,target:'none',desc:'自身立即阵亡；对敌方所有先锋护卫造成2点无视护甲伤害。若无先锋护卫，则对随机敌方单位造成2点无视护甲伤害。'}]},
-{name:'喷火兵小队',cost:4,hp:6,m:2,r:3,inf:true,faction:'catachan',passive:'远程攻击无视闪避，但仍受护甲和伤害减免影响。',skill:'火焰喷射：指定敌方单位受到2点技能伤害，另一名随机敌方单位受到1点技能伤害。',sc:0,skills:[{name:'火焰喷射',cost:1,target:'enemy',desc:'指定目标受到2点技能伤害；若有其他敌方单位，随机另一名敌方单位受到1点技能伤害。'}]},
-{name:'卡塔昌伏击者',cost:3,hp:6,m:4,r:1,inf:true,faction:'catachan',passive:'部署时获得隐身；首次隐身攻击近战+1。',skill:'穿林突袭：本回合攻击无视先锋护卫。',sc:0,skills:[{name:'穿林突袭',cost:1,target:'none',desc:'本回合攻击无视先锋护卫。'}]},
-{name:'卡塔昌狙击手',cost:3,hp:3,m:1,r:3,inf:true,faction:'catachan',passive:'敌方回合不能被普通攻击直接指定；仍会受到范围伤害和技能影响。',skill:'致命一击：目标当前生命不高于其生命上限一半时，造成5点技能伤害；正常由护甲吸收。',sc:0,skills:[{name:'致命一击',cost:2,target:'enemy',desc:'目标当前生命不高于其生命上限一半时，造成5点技能伤害；正常由护甲吸收。'}]},
-{name:'恶魔猎手老兵',cost:4,hp:8,m:4,r:2,inf:true,faction:'catachan',passive:'通过自身主动技能单挑击杀敌方单位后，永久获得近战+1和远程+1；最多触发2次。',skill:'单挑：先对指定敌方单位造成等同自身近战攻击的伤害；若目标存活，再按目标近战攻击力对自身结算反击。',sc:0,skills:[{name:'单挑',cost:1,target:'enemy',desc:'先对目标造成等同自身近战攻击的伤害；若目标存活，再按目标近战攻击力对自身结算反击。若击杀目标，永久获得近战+1、远程+1，最多两次。'}]},
-{name:'猛毒陷阱手',cost:4,hp:7,m:2,r:3,inf:true,faction:'catachan',passive:'受到敌方近战攻击后，对攻击者造成1点技能伤害。',skill:'毒藤陷阱：使指定敌方单位眩晕一回合，并在其下一个己方回合开始时受到1点毒伤。',sc:0,skills:[{name:'毒藤陷阱',cost:1,target:'enemy',desc:'使指定敌方单位眩晕一回合，并在其下一个己方回合开始时受到1点毒伤。'}]},
-{name:'卡塔昌哨兵机甲（喷火型）',cost:5,hp:9,m:3,r:3,faction:'catachan',walker:true,passive:'部署回合即可攻击；攻击无视先锋护卫。',skill:'热熔突击：对指定敌方载具造成5点无视护甲技能伤害。',sc:0,skills:[{name:'热熔突击',cost:2,target:'enemy',desc:'指定敌方载具受到5点无视护甲技能伤害。'}]},
+{name:'丛林斥候',cost:1,hp:2,m:2,r:1,inf:true,faction:'catachan',passive:'部署时获得隐身，直至首次攻击或隐身保护期结束。',skill:'丛林识破：选择1名敌方单位，使其隐身或嘲讽失效一回合。',sc:0,skills:[{name:'丛林识破',cost:0,target:'enemy',desc:'指定1名敌方单位；若其隐身则解除隐身，否则若其拥有先锋护卫/嘲讽，使其失去拦截能力一回合。'}]},
+{name:'卡塔昌新兵',cost:2,hp:4,m:3,r:1,inf:true,faction:'catachan',passive:'部署回合即可攻击。',skill:'刺刀强化：本回合近战攻击+1。',sc:0,skills:[{name:'刺刀强化',cost:1,target:'none',desc:'本回合近战攻击+1。'}]},
+{name:'爆破工兵',cost:2,hp:4,m:1,r:3,inf:true,faction:'catachan',passive:'阵亡时对随机敌方单位造成1点技能伤害。',skill:'自爆：自身阵亡，对敌方所有先锋护卫造成2点无视护甲伤害；若敌方没有先锋护卫，则对随机敌方单位造成2点无视护甲伤害。',sc:0,skills:[{name:'自爆',cost:1,target:'none',desc:'自身立即阵亡；对敌方所有先锋护卫造成2点无视护甲伤害。若无先锋护卫，则对随机敌方单位造成2点无视护甲伤害。'}]},
+{name:'喷火兵小队',cost:4,hp:6,m:2,r:4,inf:true,faction:'catachan',passive:'远程攻击无视闪避，但仍受护甲和伤害减免影响。',skill:'火焰喷射：指定敌方单位受到2点技能伤害，另一名随机敌方单位受到1点技能伤害。',sc:0,skills:[{name:'火焰喷射',cost:1,target:'enemy',desc:'指定目标受到2点技能伤害；若有其他敌方单位，随机另一名敌方单位受到1点技能伤害。'}]},
+{name:'卡塔昌伏击者',cost:3,hp:7,m:4,r:1,inf:true,faction:'catachan',passive:'部署时获得隐身；首次隐身攻击近战+1。',skill:'穿林突袭：本回合攻击无视先锋护卫。',sc:0,skills:[{name:'穿林突袭',cost:1,target:'none',desc:'本回合攻击无视先锋护卫。'}]},
+{name:'卡塔昌狙击手',cost:3,hp:3,m:1,r:4,inf:true,faction:'catachan',passive:'敌方回合不能被普通攻击直接指定；仍会受到范围伤害和技能影响。',skill:'致命一击：目标当前生命不高于其生命上限一半时，造成5点技能伤害；正常由护甲吸收。',sc:0,skills:[{name:'致命一击',cost:2,target:'enemy',desc:'目标当前生命不高于其生命上限一半时，造成5点技能伤害；正常由护甲吸收。'}]},
+{name:'恶魔猎手老兵',cost:4,hp:9,m:4,r:2,inf:true,faction:'catachan',passive:'通过自身主动技能单挑击杀敌方单位后，永久获得近战+1和远程+1；最多触发2次。',skill:'单挑：先对指定敌方单位造成等同自身近战攻击的伤害；若目标存活，再按目标近战攻击力对自身结算反击。',sc:0,skills:[{name:'单挑',cost:1,target:'enemy',desc:'先对目标造成等同自身近战攻击的伤害；若目标存活，再按目标近战攻击力对自身结算反击。若击杀目标，永久获得近战+1、远程+1，最多两次。'}]},
+{name:'猛毒陷阱手',cost:4,hp:7,m:2,r:4,inf:true,faction:'catachan',passive:'受到敌方近战攻击后，对攻击者造成1点技能伤害。',skill:'毒藤陷阱：使指定敌方单位眩晕一回合，并在其下一个己方回合开始时受到1点毒伤。',sc:0,skills:[{name:'毒藤陷阱',cost:1,target:'enemy',desc:'使指定敌方单位眩晕一回合，并在其下一个己方回合开始时受到1点毒伤。'}]},
+{name:'卡塔昌哨兵机甲（喷火型）',cost:5,hp:9,m:3,r:4,faction:'catachan',walker:true,passive:'部署回合即可攻击；攻击无视先锋护卫。',skill:'热熔突击：对指定敌方载具造成5点无视护甲技能伤害。',sc:0,skills:[{name:'热熔突击',cost:2,target:'enemy',desc:'指定敌方载具受到5点无视护甲技能伤害。'}]},
 {name:'地狱犬喷火坦克',cost:6,hp:12,m:1,r:6,faction:'catachan',vehicle:true,passive:'受到的近战伤害-1；受到近战攻击后，对攻击者造成1点技能伤害。',skill:'火海覆盖：对所有敌方战场单位各造成2点技能伤害，不伤害敌方指挥官。',sc:0,skills:[{name:'火海覆盖',cost:2,target:'none',desc:'对所有敌方战场单位各造成2点技能伤害，不伤害敌方指挥官。'}]},
 {name:'死亡世界奇美拉',cost:6,hp:13,m:2,r:4,faction:'catachan',vehicle:true,passive:'己方回合首次有步兵获得隐身时，随机1名友方步兵本回合近战+1；每回合最多触发一次。',skill:'丛林增援：召唤1名卡塔昌新兵。',sc:0,skills:[{name:'丛林增援',cost:2,target:'none',desc:'召唤1名卡塔昌新兵；受战场6单位上限限制。'}]},
-{name:'传奇·“枪手”哈克',cost:5,hp:9,m:3,r:4,inf:true,faction:'catachan',passive:'每回合首次远程攻击额外造成1点伤害，不额外获得攻击次数。',skill:'重型爆弹扫射：随机对敌方单位造成3次1点技能伤害，同一单位可能被重复命中。',sc:0,skills:[{name:'重型爆弹扫射',cost:2,target:'none',desc:'随机对敌方单位造成3次1点技能伤害，同一单位可能被重复命中。'}]},
-{name:'卡塔昌上尉',cost:4,hp:8,m:3,r:2,inf:true,faction:'catachan',passive:'每回合首次有友方步兵通过攻击解除隐身时，该次攻击额外造成1点伤害。',skill:'隐蔽命令：指定1名友方步兵获得隐身直至首次攻击，并在本回合近战+1。',sc:0,skills:[{name:'隐蔽命令',cost:1,target:'allyInf',desc:'指定1名友方步兵获得隐身直至首次攻击，并在本回合近战+1。'}]}
+{name:'传奇·“枪手”哈克',cost:5,hp:9,m:3,r:5,inf:true,faction:'catachan',passive:'每回合首次远程攻击额外造成1点伤害，不额外获得攻击次数。',skill:'重型爆弹扫射：随机对敌方单位造成3次1点技能伤害，同一单位可能被重复命中。',sc:0,skills:[{name:'重型爆弹扫射',cost:2,target:'none',desc:'随机对敌方单位造成3次1点技能伤害，同一单位可能被重复命中。'}]},
+{name:'卡塔昌上尉',cost:4,hp:8,m:4,r:2,inf:true,faction:'catachan',passive:'每回合首次有友方步兵通过攻击解除隐身时，该次攻击额外造成1点伤害。',skill:'隐蔽命令：指定1名友方步兵获得隐身直至首次攻击，并在本回合近战+1。',sc:0,skills:[{name:'隐蔽命令',cost:1,target:'allyInf',desc:'指定1名友方步兵获得隐身直至首次攻击，并在本回合近战+1。'}]}
 ];
 if(CARDS.length===31)CARDS.push(...newCards);else if(CARDS.length!==44)throw new Error('Unexpected card catalogue size: '+CARDS.length);
 for(const id of [3,5,16,17,18,19,27])CARDS[id].vehicle=true;
@@ -1957,7 +1957,7 @@ api.__reinforcementsV1=true;
 const CARDS=api.CARDS,proto=api.WarpfrontGame.prototype,Game=api.WarpfrontGame;
 if(CARDS.length!==44)throw new Error('Unexpected card catalogue size before reinforcements: '+CARDS.length);
 const recruits=[
-{name:'卡迪亚征召兵',cost:1,hp:1,m:1,r:1,inf:true,faction:'cadia',passive:'无。',skill:'临时火力支援：选择一个相邻友方部队，使其本回合远程攻击+1。',sc:1,skills:[{name:'临时火力支援',cost:1,target:'allyAdjacent',desc:'选择一个相邻友方部队，使其本回合远程攻击+1。'}]},
+{name:'卡迪亚征召兵',cost:1,hp:2,m:1,r:1,inf:true,faction:'cadia',passive:'无。',skill:'临时火力支援：选择一个相邻友方部队，使其本回合远程攻击+1。',sc:1,skills:[{name:'临时火力支援',cost:1,target:'allyAdjacent',desc:'选择一个相邻友方部队，使其本回合远程攻击+1。'}]},
 {name:'军务部牧师',cost:1,hp:2,m:1,r:0,inf:true,faction:'cadia',passive:'无。',skill:'战斗祷告：选择一个相邻友方部队，使其本回合近战攻击+1。',sc:1,skills:[{name:'战斗祷告',cost:1,target:'allyAdjacent',desc:'选择一个相邻友方部队，使其本回合近战攻击+1。'}]},
 {name:'荒诞风灵能者',cost:2,hp:3,m:1,r:2,inf:true,faction:'cadia',passive:'无。',skill:'灵能脉冲：对一个随机敌方部队造成1点伤害。',sc:1,skills:[{name:'灵能脉冲',cost:1,target:'none',desc:'对一个随机敌方部队造成1点伤害。'}]},
 {name:'色孽邪教徒',cost:1,hp:3,m:2,r:0,inf:true,faction:'emperors',passive:'无。',skill:'狂喜：本回合近战攻击+1。',sc:1,skills:[{name:'狂喜',cost:1,target:'none',desc:'本回合近战攻击+1。'}]},
@@ -2434,13 +2434,13 @@ const CARDS=api.CARDS,proto=api.WarpfrontGame.prototype;
 if(CARDS.length!==59||api.CATACHAN_CARD_IDS.length!==13)throw new Error('Catachan card baseline mismatch before twelve-card integration.');
 
 const additions=[
-{name:'丛林潜行兵',cost:1,hp:2,m:1,r:1,inf:true,faction:'catachan',passive:'部署时获得隐身，直至首次攻击或本回合结束。',skill:'丛林识破：指定一名敌方单位，使其隐身失效一回合。',sc:0,skills:[{name:'丛林识破',cost:0,target:'enemy',desc:'指定一名处于隐身状态的敌方单位，解除其隐身。'}]},
-{name:'卡塔昌老兵',cost:2,hp:5,m:2,r:1,inf:true,faction:'catachan',passive:'部署回合首次攻击时，若使用近战，该次攻击近战+1。',skill:'刺刀强化：本回合近战攻击+1。',sc:0,skills:[{name:'刺刀强化',cost:1,target:'none',desc:'本回合近战攻击+1。'}]},
-{name:'丛林机枪手',cost:2,hp:3,m:1,r:2,inf:true,faction:'catachan',passive:'相邻友方步兵远程攻击+1。',skill:'架设火力：本回合自身远程攻击+1。',sc:0,skills:[{name:'架设火力',cost:1,target:'none',desc:'本回合自身远程攻击+1。'}]},
-{name:'丛林爆破手',cost:3,hp:5,m:2,r:2,inf:true,faction:'catachan',passive:'阵亡时对随机敌方单位造成1点技能伤害。',skill:'定点爆破：指定敌方单位，造成2点技能伤害。',sc:0,skills:[{name:'定点爆破',cost:1,target:'enemy',desc:'指定一名敌方单位，造成2点技能伤害。'}]},
-{name:'丛林喷火兵',cost:4,hp:5,m:2,r:2,inf:true,faction:'catachan',ignoreDodge:true,passive:'攻击时无视闪避，但不无视护甲。',skill:'火焰喷射：指定敌方单位受到2点技能伤害，另一名随机敌方单位受到1点技能伤害。',sc:0,skills:[{name:'火焰喷射',cost:1,target:'enemy',desc:'指定一名敌方单位造成2点技能伤害；另一名随机敌方单位受到1点技能伤害。'}]},
-{name:'丛林医疗兵',cost:4,hp:5,m:1,r:1,inf:true,faction:'catachan',passive:'每回合首次有友方步兵受到伤害后，恢复1点生命。',skill:'战场急救：指定一名友方单位，恢复2点生命。',sc:0,skills:[{name:'战场急救',cost:1,target:'ally',desc:'指定一名友方单位，恢复2点生命。'}]},
-{name:'丛林战斗教官',cost:5,hp:7,m:3,r:2,inf:true,faction:'catachan',passive:'友方步兵每回合首次解除隐身并攻击时，该次攻击获得+1攻击力。',skill:'无主动技能。',sc:0,skills:[]},
+{name:'丛林潜行兵',cost:1,hp:2,m:2,r:1,inf:true,faction:'catachan',passive:'部署时获得隐身，直至首次攻击或本回合结束。',skill:'丛林识破：指定一名敌方单位，使其隐身失效一回合。',sc:0,skills:[{name:'丛林识破',cost:0,target:'enemy',desc:'指定一名处于隐身状态的敌方单位，解除其隐身。'}]},
+{name:'卡塔昌老兵',cost:2,hp:5,m:3,r:1,inf:true,faction:'catachan',passive:'部署回合首次攻击时，若使用近战，该次攻击近战+1。',skill:'刺刀强化：本回合近战攻击+1。',sc:0,skills:[{name:'刺刀强化',cost:1,target:'none',desc:'本回合近战攻击+1。'}]},
+{name:'丛林机枪手',cost:2,hp:4,m:1,r:3,inf:true,faction:'catachan',passive:'相邻友方步兵远程攻击+1。',skill:'架设火力：本回合自身远程攻击+1。',sc:0,skills:[{name:'架设火力',cost:1,target:'none',desc:'本回合自身远程攻击+1。'}]},
+{name:'丛林爆破手',cost:3,hp:5,m:2,r:3,inf:true,faction:'catachan',passive:'阵亡时对随机敌方单位造成1点技能伤害。',skill:'定点爆破：指定敌方单位，造成2点技能伤害。',sc:0,skills:[{name:'定点爆破',cost:1,target:'enemy',desc:'指定一名敌方单位，造成2点技能伤害。'}]},
+{name:'丛林喷火兵',cost:4,hp:6,m:2,r:3,inf:true,faction:'catachan',ignoreDodge:true,passive:'攻击时无视闪避，但不无视护甲。',skill:'火焰喷射：指定敌方单位受到2点技能伤害，另一名随机敌方单位受到1点技能伤害。',sc:0,skills:[{name:'火焰喷射',cost:1,target:'enemy',desc:'指定一名敌方单位造成2点技能伤害；另一名随机敌方单位受到1点技能伤害。'}]},
+{name:'丛林医疗兵',cost:3,hp:6,m:1,r:1,inf:true,faction:'catachan',passive:'每回合首次有友方步兵受到伤害后，恢复1点生命。',skill:'战场急救：指定一名友方单位，恢复2点生命。',sc:0,skills:[{name:'战场急救',cost:1,target:'ally',desc:'指定一名友方单位，恢复2点生命。'}]},
+{name:'丛林战斗教官',cost:4,hp:8,m:4,r:2,inf:true,faction:'catachan',passive:'友方步兵每回合首次解除隐身并攻击时，该次攻击获得+1攻击力。',skill:'无主动技能。',sc:0,skills:[]},
 
 {name:'丛林侦察',cost:1,hp:'—',m:'—',r:'—',kind:'tactic',faction:'catachan',effect:'catachanScout',effectName:'情报侦察',effectText:'查看敌方一张随机手牌；若己方场上有侦察单位，额外抽取1张牌。',passive:'计谋卡；结算后弃牌。',skill:'情报侦察',sc:0,skills:[{name:'情报侦察',cost:1,target:'none',desc:'查看敌方一张随机手牌；若己方场上有侦察单位，额外抽取1张牌。'}]},
 {name:'临时掩体',cost:2,hp:'—',m:'—',r:'—',kind:'tactic',faction:'catachan',target:'allyInf',effect:'temporaryCover',effectName:'临时掩体',effectText:'指定一名友方步兵，获得2点临时护甲，持续至下一个敌方回合结束。',passive:'计谋卡；结算后弃牌。',skill:'临时掩体',sc:0,skills:[{name:'临时掩体',cost:2,target:'allyInf',desc:'指定一名友方步兵，获得2点临时护甲，持续至下一个敌方回合结束。'}]},
@@ -2765,11 +2765,11 @@ const CARDS=api.CARDS,proto=api.WarpfrontGame.prototype;
 
 // Catachan Ogryns: deliberately low attack, high but cost-proportional health.
 const added=[
- {name:'卡塔昌欧格林',cost:4,hp:8,m:2,r:1,inf:true,guard:true,faction:'catachan',passive:'先锋护卫。无额外防御技能。',skill:'无主动技能。',sc:0},
- {name:'卡塔昌欧格林盾卫',cost:5,hp:10,m:2,r:1,inf:true,guard:true,faction:'catachan',passive:'先锋护卫；受到远程攻击时伤害-1，最低为0。',skill:'无主动技能。',sc:0},
+ {name:'卡塔昌欧格林',cost:4,hp:9,m:3,r:1,inf:true,guard:true,faction:'catachan',passive:'先锋护卫。无额外防御技能。',skill:'无主动技能。',sc:0},
+ {name:'卡塔昌欧格林盾卫',cost:5,hp:11,m:3,r:1,inf:true,guard:true,faction:'catachan',passive:'先锋护卫；受到远程攻击时伤害-1，最低为0。',skill:'无主动技能。',sc:0},
  {name:'欧格林护卫班',cost:5,hp:10,m:2,r:2,inf:true,guard:true,faction:'catachan',passive:'先锋护卫；相邻友方单位每回合首次受到伤害时，伤害-1，最低为0。',skill:'无主动技能。',sc:0},
  {name:'极乐侍从',cost:3,hp:9,m:1,r:1,inf:true,faction:'emperors',passive:'无。',skill:'献祭：消耗2点能量，永久损失2点生命上限，近战+1、远程+1，并永久获得先锋护卫。',sc:0,skills:[{name:'献祭',cost:2,target:'none',reducesHpCap:true,desc:'永久损失2点生命上限，近战攻击+1、远程攻击+1，并永久获得先锋护卫。'}]},
- {name:'紫金近卫',cost:4,hp:15,m:2,r:1,inf:true,faction:'emperors',passive:'无。',skill:'终极献祭：消耗3点能量，永久损失4点生命上限，并永久获得先锋护卫。',sc:0,skills:[{name:'终极献祭',cost:3,target:'none',reducesHpCap:true,desc:'永久损失4点生命上限，并永久获得先锋护卫。'}]}
+ {name:'紫金近卫',cost:4,hp:13,m:2,r:1,inf:true,faction:'emperors',passive:'无。',skill:'终极献祭：消耗3点能量，永久损失4点生命上限，并永久获得先锋护卫。',sc:0,skills:[{name:'终极献祭',cost:3,target:'none',reducesHpCap:true,desc:'永久损失4点生命上限，并永久获得先锋护卫。'}]}
 ];
 const firstNewId=CARDS.length;
 CARDS.push(...added);
@@ -2911,9 +2911,9 @@ classes[desireId]={type:'infantry',role:'assault'};
 const first=C.length;
 const added=[
 {name:'凤凰卫队新兵',cost:2,hp:5,m:3,r:1,inf:true,faction:'emperors',passive:'受到的近战伤害-1。',skill:'凤凰冲锋：本回合近战攻击+2。',sc:1,skills:[{name:'凤凰冲锋',cost:1,target:'none',desc:'本回合近战攻击+2。'}]},
-{name:'色孽猎手',cost:3,hp:7,m:4,r:2,inf:true,faction:'emperors',passive:'无。',skill:'猎杀标记：对指定敌方单位造成2点技能伤害。',sc:1,skills:[{name:'猎杀标记',cost:1,target:'enemy',desc:'对指定敌方单位造成2点技能伤害。'}]},
+{name:'色孽猎手',cost:3,hp:6,m:4,r:2,inf:true,faction:'emperors',passive:'无。',skill:'猎杀标记：对指定敌方单位造成2点技能伤害。',sc:1,skills:[{name:'猎杀标记',cost:1,target:'enemy',desc:'对指定敌方单位造成2点技能伤害。'}]},
 {name:'痛苦使徒',cost:3,hp:7,m:2,r:2,inf:true,faction:'emperors',passive:'无。',skill:'痛苦疗愈：指定友方单位恢复2点生命。',sc:1,skills:[{name:'痛苦疗愈',cost:1,target:'ally',desc:'指定友方单位恢复2点生命。'}]},
-{name:'噪音战士小队',cost:3,hp:7,m:2,r:4,inf:true,faction:'emperors',passive:'远程攻击无视护甲。',skill:'短促音爆：对指定敌方单位造成2点技能伤害。',sc:1,skills:[{name:'短促音爆',cost:1,target:'enemy',desc:'对指定敌方单位造成2点技能伤害。'}]},
+{name:'噪音战士小队',cost:3,hp:6,m:2,r:4,inf:true,faction:'emperors',passive:'远程攻击无视护甲。',skill:'短促音爆：对指定敌方单位造成2点技能伤害。',sc:1,skills:[{name:'短促音爆',cost:1,target:'enemy',desc:'对指定敌方单位造成2点技能伤害。'}]},
 {name:'快乐追寻者',cost:2,hp:4,m:3,r:1,inf:true,flank:true,faction:'emperors',passive:'侧翼：可攻击敌方后排。',skill:'狂喜突进：本回合近战攻击+2。',sc:1,skills:[{name:'狂喜突进',cost:1,target:'none',desc:'本回合近战攻击+2。'}]},
 {name:'极乐狂信者',cost:2,hp:5,m:2,r:0,inf:true,faction:'emperors',passive:'每当友方单位支付献血生命代价，永久获得+1近战攻击。',skill:'无主动技能。',sc:0},
 {name:'色孽祭坛',cost:4,hp:8,m:0,r:0,faction:'emperors',passive:'只要存活，所有友方单位每回合每项主动技能可使用两次。',skill:'无主动技能。',sc:0},
@@ -3145,9 +3145,9 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 </script>
 
 <link rel="stylesheet" href="assets/field-themes.css?v=5">
-<script src="assets/field-orders.js?v=2"></script>
+<script src="assets/field-orders.js?v=3"></script>
 <script src="assets/tactical-planner.js?v=7"></script>
-<script src="assets/orks.js?v=7"></script>
+<script src="assets/orks.js?v=8"></script>
 <script src="assets/official-media.js?v=3"></script>
 <script src="assets/combat-samples.js?v=2"></script>
 
@@ -3157,7 +3157,7 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <link rel="stylesheet" href="assets/online.css">
 <link rel="stylesheet" href="assets/orks.css?v=1">
 <script src="assets/ork-art.js?v=2"></script>
-<script src="assets/first-legion.js?v=3"></script>
+<script src="assets/first-legion.js?v=4"></script>
 <link rel="stylesheet" href="assets/first-legion.css">
 <script src="assets/first-legion-art.js"></script>
 <script src="assets/online.js?v=5"></script>

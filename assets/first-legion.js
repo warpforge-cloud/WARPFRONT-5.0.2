@@ -48,29 +48,29 @@
   const markSkill=(name,boost)=>skill(name,1,'指定敌方单位施加猎杀标记'+(boost?'，自身本回合远程+1':''),
     (g,s,u,v)=>{mark(g,s,v);if(boost)u.legionR=(u.legionR||0)+1;},'enemy');
   a('scout','侦察兵',1,3,1,2,'无',[markSkill('猎杀标记',false)],{quality:medium});
-  a('tactical','战术星际战士',2,4,2,2,'无',[],{quality:low});
-  a('assault','突击仲裁者',2,4,2,1,'部署当回合近战+1。',[],{quality:medium});
-  a('intercessor','仲裁者',3,4,2,3,'无',[buff('精准火力',1,2)],{quality:medium});
-  a('infiltrator','渗透者',3,4,2,2,'部署时获得隐身，首次普通攻击后解除。',[],{quality:medium});
-  a('incinerator','焚灭者',3,4,2,3,'无',[skill('烈焰覆盖',2,'随机两个不同敌方单位各受到2点技能伤害',
+  a('tactical','战术星际战士',2,5,2,2,'无',[],{quality:low});
+  a('assault','突击仲裁者',2,4,3,1,'部署当回合近战+1。',[],{quality:medium});
+  a('intercessor','仲裁者',3,5,2,3,'无',[buff('精准火力',1,2)],{quality:medium});
+  a('infiltrator','渗透者',3,4,2,3,'部署时获得隐身，首次普通攻击后解除。',[],{quality:medium});
+  a('incinerator','焚灭者',3,5,2,3,'无',[skill('烈焰覆盖',2,'随机两个不同敌方单位各受到2点技能伤害',
     (g,s)=>sample(foes(g,s)).forEach(u=>hit(g,s,u,2)),'none',(g,s)=>foes(g,s).length>0)],{quality:high});
   a('outrider','游骑兵小队',3,4,2,2,'紧急部署。',[],{rush:true,vehicle:true,quality:high});
-  a('sergeant','黑暗天使军士',3,4,2,2,'每回合首次普通攻击被标记单位时，在猎杀标记基础上额外造成1点伤害。',[],{quality:high});
-  a('eliminator','消灭者',4,4,1,4,'无',[markSkill('瞄准猎物',true)],{quality:medium});
-  a('hellblaster','地狱轰击者',4,5,2,4,'无',[buff('等离子超载',2,4,'远程',true)],{quality:high});
+  a('sergeant','黑暗天使军士',3,5,3,2,'每回合首次普通攻击被标记单位时，在猎杀标记基础上额外造成1点伤害。',[],{quality:high});
+  a('eliminator','消灭者',4,5,1,5,'无',[markSkill('瞄准猎物',true)],{quality:medium});
+  a('hellblaster','地狱轰击者',4,6,2,4,'无',[buff('等离子超载',2,4,'远程',true)],{quality:high});
   a('bladeguard','剑卫老兵',4,6,3,1,'先锋。部署时获得1点护甲。',[],{guard:true,armor:1,quality:high});
-  a('apothecary','星际战士药剂师',4,4,2,2,'无',[healSkill('战场救治',1,3,'allyInf',v=>card(v).inf)],{quality:high});
-  a('chaplain','战团牧师',5,5,3,2,'无',[skill('战斗祷言',2,'所有在场友方步兵本回合近战+1',
+  a('apothecary','星际战士药剂师',4,6,2,3,'无',[healSkill('战场救治',1,3,'allyInf',v=>card(v).inf)],{quality:high});
+  a('chaplain','战团牧师',4,7,4,2,'无',[skill('战斗祷言',2,'所有在场友方步兵本回合近战+1',
     (g,s)=>g.units(s).filter(u=>card(u).inf).forEach(u=>{u.legionM=(u.legionM||0)+1;}))],{quality:medium});
-  a('techmarine','技术军士',5,6,3,2,'无',[healSkill('修复载具',2,4,'allyVehicle',v=>card(v).vehicle)],{quality:medium});
-  a('blackknight','鸦翼黑骑士',5,6,3,3,'紧急部署。普通攻击被标记单位后获得1点护甲。',[],{rush:true,vehicle:true,quality:high});
+  a('techmarine','技术军士',5,8,3,2,'无',[healSkill('修复载具',2,4,'allyVehicle',v=>card(v).vehicle)],{quality:medium});
+  a('blackknight','鸦翼黑骑士',5,7,3,3,'紧急部署。普通攻击被标记单位后获得1点护甲。',[],{rush:true,vehicle:true,quality:high});
   a('terminator','死翼终结者',5,8,3,2,'先锋。部署时获得2点护甲。',[],{deathwing:true,guard:true,armor:2,quality:high});
-  a('lazarus','拉撒路连长',6,9,4,2,'每回合首次受到技能伤害时，该次伤害减少2。',[],{quality:high});
-  a('darkshroud','鸦翼黑幕',6,9,1,2,'己方回合开始时，随机两名不同的其他友方单位各获得1点护甲。',[],{vehicle:true,quality:medium});
-  a('vengeance','鸦翼复仇者飞行器',7,10,1,6,'无',[skill('标定航线',2,'随机标记两个不同敌方单位',
+  a('lazarus','拉撒路连长',6,10,4,2,'每回合首次受到技能伤害时，该次伤害减少2。',[],{quality:high});
+  a('darkshroud','鸦翼黑幕',6,11,1,4,'己方回合开始时，随机两名不同的其他友方单位各获得1点护甲。',[],{vehicle:true,quality:medium});
+  a('vengeance','鸦翼复仇者飞行器',7,10,1,7,'无',[skill('标定航线',2,'随机标记两个不同敌方单位',
     (g,s)=>sample(foes(g,s)).forEach(u=>mark(g,s,u)),'none',(g,s)=>foes(g,s).length>0)],{vehicle:true,quality:high});
   a('sammael','萨麦尔',7,10,5,4,'紧急部署。每回合首次击杀敌方单位时抽取1张卡牌。',[],{rush:true,vehicle:true,quality:high});
-  a('redemptor','救赎者无畏机甲',9,16,6,6,'先锋。',[skill('重炮轰击',3,'指定敌方单位造成7点技能伤害',
+  a('redemptor','救赎者无畏机甲',9,16,6,7,'先锋。',[skill('重炮轰击',3,'指定敌方单位造成7点技能伤害',
     (g,s,u,v)=>hit(g,s,v,7),'enemy')],{guard:true,vehicle:true,quality:high});
   a('lancer','角斗士枪骑兵坦克',10,18,3,9,'普通攻击敌方载具额外造成2点伤害。',[buff('激光长枪',3,5)],{vehicle:true,quality:high});
 
@@ -97,30 +97,30 @@
     foes(g,s).forEach(u=>mark(g,s,u));
   },(g,s)=>foes(g,s).length>0);
 
-  i('candidate','内环候选者',2,3,2,2,'无',[],{inner:true,quality:low});
-  i('absolver','赦免者',2,4,2,1,'该单位首次击杀时获得1层荣誉。',[],{inner:true,quality:high});
-  i('veteran','黑暗天使荣誉老兵',3,4,3,2,'无',[skill('护甲加固',1,'自身获得1点护甲',(g,s,u)=>u.armor++)],{inner:true,quality:medium});
-  i('honourguard','剑卫荣誉卫队',3,4,2,1,'先锋。部署时获得1点护甲。',[],{inner:true,guard:true,armor:1,quality:high});
-  i('ravenchamp','鸦翼冠军',4,5,3,2,'紧急部署。击杀敌方单位后获得1点护甲。',[],{inner:true,rush:true,vehicle:true,quality:high});
-  i('heavy','死翼重装终结者',4,6,2,2,'先锋。部署时获得1点护甲。',[],{deathwing:true,guard:true,armor:1,quality:high});
-  i('plasmaterm','死翼等离子终结者',5,7,2,4,'无',[buff('等离子火力',2,4)],{deathwing:true,quality:high});
-  i('assaultterm','死翼突击终结者',5,8,4,0,'先锋。不屈。',[],{deathwing:true,guard:true,unyielding:true,quality:high});
-  i('deathmedic','死翼药剂师',5,6,2,2,'无',[healSkill('死翼救治',2,4,'ally',()=>true,v=>v.legionHonor?1:0)],{deathwing:true,quality:high});
-  i('ancient','死翼旗手',5,7,2,2,'己方回合结束时，随机一名其他友方死翼或内环单位获得1点护甲。',[],{deathwing:true,quality:high});
-  i('companion','内环伙伴',5,7,4,1,'每回合首次通过普通攻击击杀时获得1层荣誉。',[],{inner:true,quality:high});
-  i('swordguard','内环持剑卫士',6,9,4,1,'先锋。不屈。',[],{inner:true,guard:true,unyielding:true,quality:high});
-  i('deathchamp','死翼冠军',6,9,5,1,'无',[skill('死翼荣耀',2,'自身获得1层荣誉及2点护甲',(g,s,u)=>{honor(u);u.armor+=2;})],{deathwing:true,quality:high});
-  i('termchaplain','终结者牧师',6,9,4,2,'无',[skill('骑士授勋',3,'两名不同的其他友方步兵各获得1层荣誉',
+  i('candidate','内环候选者',2,4,2,2,'无',[],{inner:true,quality:low});
+  i('absolver','赦免者',2,4,3,1,'该单位首次击杀时获得1层荣誉。',[],{inner:true,quality:high});
+  i('veteran','黑暗天使荣誉老兵',3,5,3,2,'无',[skill('护甲加固',1,'自身获得1点护甲',(g,s,u)=>u.armor++)],{inner:true,quality:medium});
+  i('honourguard','剑卫荣誉卫队',3,5,2,1,'先锋。部署时获得1点护甲。',[],{inner:true,guard:true,armor:1,quality:high});
+  i('ravenchamp','鸦翼冠军',4,6,3,2,'紧急部署。击杀敌方单位后获得1点护甲。',[],{inner:true,rush:true,vehicle:true,quality:high});
+  i('heavy','死翼重装终结者',4,6,3,2,'先锋。部署时获得1点护甲。',[],{deathwing:true,guard:true,armor:1,quality:high});
+  i('plasmaterm','死翼等离子终结者',5,8,2,4,'无',[buff('等离子火力',2,4)],{deathwing:true,quality:high});
+  i('assaultterm','死翼突击终结者',5,9,4,0,'先锋。不屈。',[],{deathwing:true,guard:true,unyielding:true,quality:high});
+  i('deathmedic','死翼药剂师',5,8,2,3,'无',[healSkill('死翼救治',2,4,'ally',()=>true,v=>v.legionHonor?1:0)],{deathwing:true,quality:high});
+  i('ancient','死翼旗手',5,8,3,3,'己方回合结束时，随机一名其他友方死翼或内环单位获得1点护甲。',[],{deathwing:true,quality:high});
+  i('companion','内环伙伴',5,8,5,1,'每回合首次通过普通攻击击杀时获得1层荣誉。',[],{inner:true,quality:high});
+  i('swordguard','内环持剑卫士',6,10,4,1,'先锋。不屈。',[],{inner:true,guard:true,unyielding:true,quality:high});
+  i('deathchamp','死翼冠军',6,10,5,1,'无',[skill('死翼荣耀',2,'自身获得1层荣誉及2点护甲',(g,s,u)=>{honor(u);u.armor+=2;})],{deathwing:true,quality:high});
+  i('termchaplain','终结者牧师',6,10,5,2,'无',[skill('骑士授勋',3,'两名不同的其他友方步兵各获得1层荣誉',
     (g,s,u,targets)=>targets.forEach(honor),'allyInfPair',(g,s,u,v)=>v!==u&&card(v).inf)],{deathwing:true,quality:medium});
-  i('librarian','终结者智库馆长',6,8,3,3,'无',[skill('灵能封印',2,'指定敌军施加封印',(g,s,u,v)=>seal(v),'enemy')],{deathwing:true,quality:medium});
-  i('knight','死翼骑士',7,12,5,0,'先锋。不屈。部署时获得3点护甲。',[],{deathwing:true,guard:true,unyielding:true,armor:3,quality:high});
+  i('librarian','终结者智库馆长',5,9,3,4,'无',[skill('灵能封印',2,'指定敌军施加封印',(g,s,u,v)=>seal(v),'enemy')],{deathwing:true,quality:medium});
+  i('knight','死翼骑士',7,14,5,0,'先锋。不屈。部署时获得3点护甲。',[],{deathwing:true,guard:true,unyielding:true,armor:3,quality:high});
   i('master','死翼骑士大师',8,13,6,0,'先锋。每回合首次击杀敌方单位时获得1层荣誉。',[buff('骑士冲锋',2,3,'近战')],{deathwing:true,guard:true,quality:high});
-  i('asmodai','阿斯莫代',7,9,5,2,'普通攻击被封印的单位时额外造成2点伤害。',[skill('严厉审讯',3,'指定敌军承受3点技能伤害并施加封印',
+  i('asmodai','阿斯莫代',7,11,6,2,'普通攻击被封印的单位时额外造成2点伤害。',[skill('严厉审讯',3,'指定敌军承受3点技能伤害并施加封印',
     (g,s,u,v)=>{hit(g,s,v,3);if(g.find(foe(s),v.uid))seal(v);},'enemy')],{inner:true,quality:high});
-  i('ezekiel','以西结',8,10,3,5,'每回合首次使用主动技能后获得2点护甲。',[skill('双重封印',3,'封印两名不同的敌方单位',
+  i('ezekiel','以西结',8,13,3,6,'每回合首次使用主动技能后获得2点护甲。',[skill('双重封印',3,'封印两名不同的敌方单位',
     (g,s,u,targets)=>targets.forEach(seal),'enemyPair')],{inner:true,quality:high});
   i('dread','内环无畏机甲',9,16,7,4,'先锋。不屈。己方回合结束时自身恢复2点生命。',[],{inner:true,guard:true,unyielding:true,vehicle:true,quality:high});
-  i('raider','死翼兰德掠袭者',10,19,3,8,'先锋。部署时获得4点护甲。',[skill('死翼运输',3,'下一张部署的死翼单位费用−2，最低1',
+  i('raider','死翼兰德掠袭者',10,19,3,9,'先锋。部署时获得4点护甲。',[skill('死翼运输',3,'下一张部署的死翼单位费用−2，最低1',
     (g,s)=>{g.s[stateKey(s,'DeathwingDiscount')]=true;})],{deathwing:true,guard:true,vehicle:true,armor:4,quality:high});
   i('champion','内环冠军',12,26,10,2,'传奇步兵。初始护甲3。不屈。非先锋，无紧急部署。',[
     skill('无尽誓言',3,'获得1层荣誉，永久增加2点生命上限并恢复2点生命。荣誉已满时仍增加生命上限并治疗。',
@@ -135,12 +135,12 @@
   n('glory','骑士的荣耀',2,'指定友方单位获得1层荣誉。','ally',(g,s,u)=>honor(u));
   n('secret','不可告人的秘密',3,'封印指定敌军，然后抽取1张卡牌。','enemy',(g,s,u)=>{seal(u);g.draw(s);});
   n('stand','死翼坚守',4,'指定友方步兵永久获得先锋与2点护甲。','allyInf',(g,s,u)=>{u.permanentGuard=true;u.armor+=2;},(g,s,u)=>card(u).inf);
-  n('summons','内环召集令',5,'按当前抽牌阶段抽两张死翼或内环单位，第一张部署费用−1，最低1。',null,(g,s)=>{
+  n('summons','内环召集令',4,'按当前抽牌阶段抽两张死翼或内环单位，第一张部署费用−1，最低1。',null,(g,s)=>{
     const filter=c=>c.deathwing||c.inner;
     if(g.draw(s,{filter,discount:1}))g.draw(s,{filter});
   });
-  n('knights','卡利班骑士团',6,'所有在场友方步兵获得1层荣誉及1点护甲。',null,(g,s)=>g.units(s).filter(u=>card(u).inf).forEach(u=>{honor(u);u.armor++;}));
-  n('absolution','永恒的赦免',7,'所有在场友方单位恢复4点生命并获得一次不屈保护。',null,(g,s)=>g.units(s).forEach(u=>{heal(u,4);u.legionUnyielding=true;}));
+  n('knights','卡利班骑士团',5,'所有在场友方步兵获得1层荣誉及1点护甲。',null,(g,s)=>g.units(s).filter(u=>card(u).inf).forEach(u=>{honor(u);u.armor++;}));
+  n('absolution','永恒的赦免',6,'所有在场友方单位恢复4点生命并获得一次不屈保护。',null,(g,s)=>g.units(s).forEach(u=>{heal(u,4);u.legionUnyielding=true;}));
 
   Object.assign(LEADERS,{
     lion:{name:'狮王·莱恩·艾尔庄森',hp:42,m:4,r:2,cost:3,
