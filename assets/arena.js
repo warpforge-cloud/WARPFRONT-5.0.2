@@ -113,7 +113,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   const s=g.s, n=s.playerHand.length;
   if(s.playerFaction==='orks'||s.enemyFaction==='orks')window.WFOrkArt.preloadBoard();
   const row=side=>`<section class="wf-row ${side}" aria-label="${side==='p'?'我方':'敌方'}阵线">${g.units(side).map(u=>piece(g,side,u)).join('')||'<span class="wf-empty">'+(side==='p'?'拖动手牌至此部署':'敌方阵线')+'</span>'}</section>`;
-  const energy=(v,side)=>`<div class="wf-energy ${side}"><b>${v}</b>/${s.maxEnergy}</div>`;
+  const energy=(v,side)=>`<div class="wf-energy ${side}"><b>${v}</b>/${g.energyCap(side)}</div>`;
   return `<div id="arena" class="${busy?'playing':''}" data-zone="${s.playerFaction}">
    <div class="wf-sky"></div><div class="wf-ground"></div><div class="wf-grain"></div><div class="wf-line"></div>
    <div class="wf-callsign e">敌方　${factions[s.enemyFaction]}</div>${piece(g,'e')}

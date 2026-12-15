@@ -461,6 +461,10 @@ class WarpfrontGame {
   discard(side) { return side==='p'?this.s.playerDiscard:this.s.enemyDiscard; }
   leader(side) { return LEADERS[side==='p'?this.s.playerCommander:this.s.enemyCommander]; }
   energyKey(side) { return side==='p'?'energy':'enemyEnergy'; }
+  energyCap(side) {
+    const opening=side==='p'?this.s.playerOpeningEnergy:this.s.enemyOpeningEnergy;
+    return this.s.turn===1&&opening!=null?opening:this.s.maxEnergy;
+  }
   hpKey(side) { return side==='p'?'playerHP':'enemyHP'; }
   armorKey(side) { return side==='p'?'playerCmdArmor':'enemyCmdArmor'; }
   cmdUsedKey(side) { return side==='p'?'cmdUsed':'enemyCmdUsed'; }
@@ -917,8 +921,8 @@ class WarpfrontGame {
   drawCountForTurn() {
     return this.s.turn>=5?2:1;
   }
-  prepareEnemy() {
-    this.s.rangedBonusSide=null;this.s.enemyEnergy=this.s.maxEnergy;this.s.enemyCmdUsed=false;this.s.enemyCmdSkillUsed=false;
+  prepareEnemy(energy=this.energyCap('e')) {
+    this.s.rangedBonusSide=null;this.s.enemyEnergy=energy;this.s.enemyCmdUsed=false;this.s.enemyCmdSkillUsed=false;
     this.beginSide('e');
     const drawCount=this.drawCountForTurn();
     for(let i=0;i<drawCount;i++)if(!this.draw('e'))break;
@@ -946,10 +950,8 @@ class WarpfrontGame {
     if(this.s.turnBusy||this.s.playerHP<=0||this.s.enemyHP<=0)return;
     this.finishOrkSide?.('p');
     if(this.online){
-      const skip=this.s.enemySkipEnergy,cap=this.s.maxEnergy;
-      if(skip)this.s.maxEnergy=0;
-      this.prepareEnemy();
-      this.s.maxEnergy=cap;
+      const skip=this.s.enemySkipEnergy;
+      this.prepareEnemy(skip?0:this.energyCap('e'));
       if(skip){this.s.enemySkipEnergy=false;this.log('敌方声波骑士泰坦部署惩罚结算：本回合未获得能量。')}
       return;
     }
@@ -3157,12 +3159,12 @@ console.info('WARPFRONT 5.6 帝皇之子平衡补丁已加载。');
 <link rel="stylesheet" href="assets/online.css">
 <link rel="stylesheet" href="assets/orks.css?v=1">
 <script src="assets/ork-art.js?v=2"></script>
-<script src="assets/first-legion.js?v=4"></script>
+<script src="assets/first-legion.js?v=5"></script>
 <link rel="stylesheet" href="assets/first-legion.css">
 <script src="assets/first-legion-art.js"></script>
 <script src="assets/online.js?v=5"></script>
 <script src="assets/targets.js?v=2"></script>
-<script src="assets/arena.js?v=8"></script>
+<script src="assets/arena.js?v=9"></script>
 <script>(()=>{
 const {CARDS,LEADERS,initialGame,WarpfrontGame}=window.WARPFRONT_45;
 const {initialGameForFaction,EMPEROR_CARD_IDS,CATACHAN_CARD_IDS,ORK_CARD_IDS,ORK_LEADERS}=window.WARPFRONT_45;
@@ -3258,7 +3260,7 @@ function cardDetailModal(ci,unitKey){
  return '<div class="card-detail-overlay" role="presentation"><section class="card-detail-dialog" role="dialog" aria-modal="true" aria-label="'+esc(c.name)+'详情"><button class="card-detail-close" type="button" data-act="detail-close" aria-label="关闭详情">×</button><div class="card-artwork '+(official?'official-photo':'')+'">'+cardArtwork(ci)+'<div class="card-artwork-caption"><small>'+esc(factionLabel.toUpperCase())+' · '+type+'</small><b>'+esc(c.name)+'</b></div></div><div class="card-detail-content"><div class="card-detail-type"><span class="badge">'+esc(factionLabel)+'</span><span class="badge">'+esc(type)+'</span><span class="badge">'+esc(role)+'</span></div><div class="card-detail-stats"><div class="card-detail-stat"><span>部署费用</span><b>'+c.cost+'</b></div><div class="card-detail-stat"><span>生命</span><b>'+c.hp+'</b></div><div class="card-detail-stat"><span>近战</span><b>'+c.m+'</b></div><div class="card-detail-stat"><span>远程</span><b>'+c.r+'</b></div></div><section class="card-detail-section"><h3>被动技能</h3><div class="card-detail-copy">'+passiveMarkup+legionRules+'</div></section><section class="card-detail-section"><h3>主动技能</h3>'+skillMarkup+'</section><details class="card-detail-note"><summary>素材来源</summary>'+cardArtworkCredit(c,official)+'</details></div></section></div>';
 }
 
-function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${s.maxEnergy}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/9</div></div>`;}
+function renderStats(){const s=state();$('stats').innerHTML=`<div class="stat"><div class="statlabel">战役回合 · TURN</div><div class="statval">${s.turn.toString().padStart(2,'0')}</div></div><div class="stat"><div class="statlabel">我方能量 · ENERGY</div><div class="statval green">${s.energy}/${engine.energyCap('p')}</div></div><div class="stat"><div class="statlabel">当前手牌 · HAND</div><div class="statval">${s.playerHand.length}/9</div></div>`;}
 function setPage(p){page=p;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.tab===page));render();}
 function rulesView(){
 return `
@@ -3287,7 +3289,7 @@ return `
       <li>星界军使用 32 张卡牌：先手初始3张、后手初始4张；对应剩余29张或28张在牌库。</li>
       <li>帝皇之子使用 14 张卡牌：先手初始3张、后手初始4张；对应剩余11张或10张在牌库。</li>
       <li>卡塔昌丛林突击军使用 13 张卡牌：先手初始3张、后手初始4张；对应剩余10张或9张在牌库。</li>
-      <li>双方第 1 回合开始时拥有 <strong>1 点能量</strong>。</li>
+      <li>联机首回合先手有 <strong>1 点能量</strong>，后手有 <strong>2 点能量</strong>。人机首回合双方各有 1 点能量。</li>
       <li>起手保留一张阵营核心单位，其余起手从完整阵营牌库按现有抽牌权重抽取。双方每回合开始时都按阶段补牌：第1～4回合抽1张，第5回合起抽2张。手牌达到9张后，超出的抽牌仍会从牌库移除并销毁，不进入弃牌堆；牌库耗尽后，弃牌堆洗回牌库继续抽取。</li>
       <li>抽牌费用按回合阶段开放并加权：第1～2回合最高5费，第3～4回合最高6费，第5～6回合最高8费，第7～8回合最高10费，第9回合起开放全部12费；阶段内低费卡权重较高，高费卡权重随回合推进逐渐提高。暂时未开放的高费卡留在牌库，不会被销毁。</li>
     </ul>
@@ -3296,7 +3298,7 @@ return `
   <section class="rules-section" data-index="03">
     <h3><span>03</span>能量与部署 · DEPLOYMENT</h3>
     <ul>
-      <li>能量上限随回合数逐步增加：第 1 回合 1 点、第 2 回合 2 点，依此类推，最高 <strong>12 点</strong>。</li>
+      <li>从第 2 回合起，双方的能量上限等于回合数，最高 <strong>12 点</strong>。</li>
       <li>单位卡按卡面费用消耗能量并放入战场；计谋卡支付费用后立即结算效果，不占用战场单位位置。</li>
       <li>战场已满（6 个单位）或能量不足时，不能部署。</li>
       <li>新部署的单位本回合处于<strong>待命状态</strong>，不能立即攻击；等到下一次己方回合开始才会就绪。</li>

@@ -372,7 +372,7 @@
     if(before&&!this.find(s,id)&&source===foe(s)&&chief(this,source)==='azrael'&&!this.s[stateKey(source,'EnergyUsed')]){
       this.s[stateKey(source,'EnergyUsed')]=true;
       const energy=this.energyKey(source);
-      this.s[energy]=Math.min(this.s.maxEnergy,this.s[energy]+1);
+      this.s[energy]=Math.min(this.energyCap(source),this.s[energy]+1);
     }
     return result;
   };

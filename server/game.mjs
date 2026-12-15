@@ -108,7 +108,10 @@ function pvpOpening(state){
 
 export function start(players,first=randomInt(2)){
   const [a,b]=[players[first],players[1-first]];
-  return {first,active:'p',rev:0,state:pvpOpening(init(a.leader,b.leader,a.faction,b.faction))};
+  const state=pvpOpening(init(a.leader,b.leader,a.faction,b.faction));
+  state.enemyOpeningEnergy=2;
+  state.enemyEnergy=state.enemyOpeningEnergy;
+  return {first,active:'p',rev:0,state};
 }
 
 // The engine uses two asymmetric field names and player*/enemy* pairs elsewhere.

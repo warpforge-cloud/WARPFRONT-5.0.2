@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Game,init,apply,snapshot,other,CARDS,leaders} from '../server/game.mjs';
+import {Game,init,start,apply,snapshot,other,CARDS,leaders} from '../server/game.mjs';
 
 function setup(side,id,unit=false){
   const f=CARDS[id].faction||'cadia',l=leaders[f][0];
@@ -52,6 +52,31 @@ for(const side of ['p','e'])test('card and skill matrix '+side,()=>{
     }catch(e){throw Error(id+' '+c.name,{cause:e})}
   }
   console.log(side,CARDS.length,'cards',skills,'skill slots');
+});
+test('new PvP games give the second seat two energy on its first turn',()=>{
+  const players=[{faction:'cadia',leader:'steel'},{faction:'cadia',leader:'cadia'}];
+  for(const first of [0,1]){
+    let match=start(players,first);
+    assert.equal(match.state.playerCommander,players[first].leader);
+    assert.equal(match.state.energy,1);
+    const second=new Game(snapshot(match,'e').state);
+    assert.equal(second.energyCap('p'),2);
+    assert.equal(second.energyCap('e'),1);
+
+    apply(match,'p',{type:'end',rev:0});
+    match=JSON.parse(JSON.stringify(match));
+    assert.equal(snapshot(match,'e').state.energy,2);
+    const twoCostUnit=CARDS.findIndex(card=>card.name==='卡迪亚震击部队');
+    match.state.enemyHand[0]=twoCostUnit;
+    apply(match,'e',{type:'play',index:0,rev:1});
+    assert.equal(snapshot(match,'e').state.energy,0);
+    apply(match,'e',{type:'end',rev:2});
+    assert.equal(match.state.turn,2);
+    assert.equal(match.state.energy,2);
+    apply(match,'p',{type:'end',rev:3});
+    assert.equal(new Game(snapshot(match,'e').state).energyCap('p'),2);
+    assert.equal(match.state.enemyEnergy,2);
+  }
 });
 test('turn hooks, draw cap, guard, rejection and private log',()=>{
   const g=new Game(init('emperors','marbo','emperors','catachan'));
