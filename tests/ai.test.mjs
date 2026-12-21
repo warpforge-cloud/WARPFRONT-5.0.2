@@ -74,3 +74,25 @@ test('AI uses an affordable finishing skill before spending energy on deployment
   assert.equal(g.s.enemyEnergy, 0);
   assert.equal(g.s.enemyCmdSkillUsed, true);
 });
+
+test('AI spends its last energy on a lethal buff before deploying a guard', () => {
+  const g = new Game(init('steel', 'lion', 'cadia', 'angels'));
+  g.s.turn = g.s.maxEnergy = g.s.enemyEnergy = 4;
+  g.s.playerHP = 7;
+  g.s.enemyHand = [card('剑卫老兵')];
+  g.aiOpeningSkill();
+  assert.ok(g.s.playerHP <= 0);
+  assert.equal(g.s.enemyHand.length, 1);
+});
+
+test('AI can spend a tactic to break a guard and finish immediately', () => {
+  const g = new Game(init('steel', 'azrael', 'cadia', 'angels'));
+  g.s.turn = g.s.maxEnergy = g.s.enemyEnergy = 6;
+  g.s.playerHP = 2;
+  const guard = place(g, 'p', '手枪小子');
+  guard.hp = 3;
+  g.s.enemyHand = [card('等离子齐射')];
+  g.aiOpeningSkill();
+  assert.ok(g.s.playerHP <= 0);
+  assert.equal(g.units('p').length, 0);
+});

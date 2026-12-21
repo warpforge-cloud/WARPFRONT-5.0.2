@@ -50,7 +50,7 @@
   else if(k==='armor')u.armor+=n;
   else if(k==='heal')u.hp=Math.min(u.hp+n,u.hpMax||CARDS[u.card].hp);
   else{
-   const turn=g.s.turn+(side==='e'?1:0);
+   const turn=g.opponentTurn(side);
    u.orders ||= {};
    u.orders[k]={turn,amount:Math.max(n,u.orders[k]?.turn===turn?u.orders[k].amount:0)};
   }

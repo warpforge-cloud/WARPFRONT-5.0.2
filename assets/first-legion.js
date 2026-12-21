@@ -447,11 +447,19 @@
         if(marked(g,foe(s),u))v-=1.8+foes(g,s).filter(v=>v.ready&&v.card===ids.blackknight).length*.65;
         if(u.legionSealPending||u.legionSealed)v-=Math.min(5,g.skillList(u).length*2.5);
         if(u.legionWatcher)v+=2.4;
+        if(u.legionUnyielding)v+=1.8;
+        if(u.legionPlasma&&u.hp<=1)v-=power+u.armor;
+        if(s==='e'&&u.ready&&!u.stunnedThisTurn&&canAttack)v+=power*.55;
         if(base.rush&&u.ready)v+=1.5;
         total+=sign*v;
       }
     }
-    total+=g.hand('e').length*(g.hand('e').length>=8?2:3);
+    const cards=g.hand('e').length;
+    total+=Math.min(cards,6)*3+Math.max(0,cards-6);
+    if(!g.s.enemyCmdUsed){
+      total+=Math.max(g.leaderPower('e','近战'),g.leaderPower('e','远程'))*1.4;
+      if(g.s.enemyLegionLionParry)total+=2;
+    }
     return total;
   }
   function bestAction(g,actions){
@@ -480,7 +488,7 @@
     for(const u of g.units('e'))for(const [index,sk] of g.skillList(u).entries()){
       for(const target of targets(g,'e',sk.target)){
         if(!g.canSkill('e',u,index,target))continue;
-        if(u.card===ids.champion&&index===1&&wound(u)<5)continue;
+        if(u.card===ids.champion&&index===1&&wound(u)<5&&g.s.playerHP>g.unitPower(u,'e','近战')*2)continue;
         if(u.card===ids.champion&&index===2&&(!u.ready||u.stunnedThisTurn))continue;
         if(u.card===ids.hellblaster&&(!u.ready||u.hp<=1))continue;
         const run=b=>{

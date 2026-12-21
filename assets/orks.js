@@ -399,7 +399,7 @@
     if(faction(this,'e')!=='orks')return aiDeploy.call(this);
     for(let step=0;step<9;step++){
       const units=this.units('e'), foes=this.units('p'), hand=this.hand('e');
-      const threatened=foes.filter(v=>v.ready).length;
+      const threatened=foes.filter(v=>!v.stunTurns).length;
       const areaThreat=foes.some(v=>[25,26,28,34,40,63,ids.burna,ids.stompa].includes(v.card));
       const options=hand.flatMap((id,index)=>{
         const c=CARDS[id],cost=this.handCardCost('e',index);
@@ -414,7 +414,7 @@
         const guards=this.guards('e').length;
         let value=(c.hp*.6+c.m*.8+c.r*.8)/cost;
         if(c.guard&&!guards)value+=this.s.turn<5?16:8+threatened;
-        if(c.tide&&hand.length<=8&&!this.orkCardMeta('e').hand[index]?.spent)value+=3;
+        if(c.tide&&hand.length<=9&&!this.orkCardMeta('e').hand[index]?.spent)value+=3;
         if(c.mob)value+=units.filter(u=>u.ready).length*.7;
         if(id===ids.banner)value+=units.filter(u=>ork(u)&&infantry(u)).length*1.5;
         if(id===ids.mek&&units.some(vehicle))value+=2;
@@ -424,6 +424,10 @@
         if(commander(this,'e')==='zagstruk'&&cost<c.cost)value+=1;
         if(commander(this,'e')==='ghazghkull'&&units.length===2&&this.s.enemyEnergy-cost>=3)value+=2;
         if(areaThreat&&units.length>=3&&c.hp<=4)value-=6;
+        const remaining=this.s.enemyEnergy-cost;
+        const followUp=hand.some((other,j)=>j!==index&&this.handCardCost('e',j)===remaining&&
+          CARDS[other].kind!=='tactic'&&slots(this,'e')>=2);
+        if(followUp)value+=1.25;
         return [{index,score:value}];
       });
       const best=options.sort((a,b)=>b.score-a.score)[0];

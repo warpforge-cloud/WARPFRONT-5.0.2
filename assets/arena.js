@@ -225,7 +225,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   replay(old,[{g,kind,actor:a.actor,side:'p',target,label}]);
  }
  // Only instrument the live instance for this turn. AI search branches emit no events.
- function enemyFrames(g){
+ function enemyFrames(g,opening=false){
   const frames=[],restore=[];
   let inside=false;
   for(const name of ['attack','useSkill','commanderSkill','deploy','playTactic']){
@@ -255,7 +255,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
     frames.push({g:clone(g),kind:'skill',side:'e',actor:cmd,label:g.leader('e').skill.split(/[：:]/)[0]});
    return result;
   };
-  try{g.endTurn()}finally{
+  try{if(opening)g.runEnemyTurn();else g.endTurn()}finally{
    restore.forEach(f=>f());
    if(ownPhase)g.aiCommanderSkillPhase=commanderPhase;else delete g.aiCommanderSkillPhase;
   }
@@ -356,16 +356,21 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   await sleep(kind==='turn'?360:side==='e'?305:250);
  }
  async function replay(old,frames){
+  const owner=game();
   busy=true;q('#arena').classList.add('playing');
   try{
    if(!frames){
     toast('敌方回合');toneFx(130,65,.29,'triangle',.06);await sleep(270);
     frames=enemyFrames(game());
    }
-   for(const item of frames){await frame(old,item);old=item.g}
+   for(const item of frames){
+    if(game()!==owner||!q('#arena'))break;
+    await frame(old,item);
+    old=item.g;
+   }
   }finally{
    busy=false;
-   if(end(game().s))redraw();
+   if(game()!==owner||end(game().s))redraw();
    else if(q('#arena')){
     q('#arena').classList.remove('playing');
     const btn=q('[data-ui=end]');btn.disabled=false;btn.textContent='结束回合';
@@ -509,5 +514,11 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   release();clear();last=event.g.s;
   return replay(old,[event]);
  }
- return {view,play,onlineFrame,toast};
+ function opening(){
+  const g=game(),old=clone(g);
+  const frames=enemyFrames(g,true);
+  frames.unshift({g:old,kind:'turn',side:'e',label:'敌方先手 · 我方后手'});
+  return replay(old,frames);
+ }
+ return {view,play,onlineFrame,toast,opening};
 };

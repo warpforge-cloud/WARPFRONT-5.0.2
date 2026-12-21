@@ -155,5 +155,5 @@ window.createOnline=function({rosters,arena,getGame,setGame,render,onBoard,prime
     }
   });
   if(session)connect({type:'resume',...session});
-  return {active,allowed,status,command,refresh};
+  return {active,allowed,status,command,refresh,resuming:()=>!!session};
 };

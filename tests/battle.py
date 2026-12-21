@@ -108,6 +108,7 @@ def play(page, pf, ef):
     page.select_option('#pf', pf)
     page.select_option('#ef', ef)
     page.locator('[data-act=apply]').tap()
+    page.wait_for_function("!document.querySelector('#arena.playing')")
     assert page.evaluate("current().s.playerFaction") == pf
     result = page.evaluate("""async ()=>{
       const g=current(),s=g.s,Q=sel=>document.querySelector(sel);
@@ -155,7 +156,8 @@ def play(page, pf, ef):
     assert result.get('result') in ['战役胜利','战役失败']
     assert min(result[k] for k in ['deploys','skills','attacks']) > 0
     page.locator('[data-act=reset]').tap()
-    assert page.evaluate("current().s.turn===1&&current().s.playerHand.length===3")
+    page.wait_for_function("!document.querySelector('#arena.playing')")
+    assert page.evaluate("current().s.turn===1 && current().s.playerHand.length===(current().s.aiFirst?5:3)")
 
 if __name__ == '__main__':
     with sync_playwright() as p:
@@ -166,8 +168,17 @@ if __name__ == '__main__':
         page.on('pageerror',lambda e: (print(e,flush=True), errors.append(str(e))))
         page.route('https://wf.test/**',route)
         page.add_init_script("let seed=54321; Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)")
+        page.add_init_script("""const originalRandom=crypto.getRandomValues.bind(crypto);
+          crypto.getRandomValues=array=>array.length===1 ? array.fill(200) : originalRandom(array);""")
         for pf,ef in [('cadia','emperors'),('emperors','catachan'),('catachan','cadia')]:
             play(page,pf,ef)
+        page.evaluate("() => { crypto.getRandomValues=a=>a.fill(0) }")
+        page.evaluate("document.getElementById('resetBtn').click()")
+        page.wait_for_function("!document.querySelector('#arena.playing')")
+        assert page.evaluate("current().s.aiFirst && current().s.energy===2 && current().s.turn===1 && current().s.playerHand.length===5")
+        page.locator('[data-ui=end]').tap()
+        page.wait_for_function("!document.querySelector('#arena.playing')")
+        assert page.evaluate("current().s.turn===2 && current().s.energy===2")
         touch_regression(page)
         ork_art_regression(page)
         assert not errors, errors
