@@ -1,2 +1,5 @@
 node_modules/
 rooms.sqlite*
+.wrangler/
+cloudflare-dist/
+__pycache__/

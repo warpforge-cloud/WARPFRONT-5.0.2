@@ -28,10 +28,11 @@
   function unit(f,code,name,cost,hp,m,r,passive,skills=[],tags={}){
     add(f,code,{name,cost,hp,m,r,passive,skills,inf:!tags.vehicle,...tags});
   }
+  let nextTile=0;
   function add(f,code,entry){
     const id=CARDS.length;
     ids[code]=id;
-    CARDS.push({faction:f,legionArt:pools.angels.length+pools.inner.length,
+    CARDS.push({faction:f,legionArt:nextTile++,
       sc:entry.skills[0]?.cost||0,skill:entry.skills.map(s=>s.name+'：'+s.desc).join('；')||'无主动技能。',...entry});
     CARD_CLASSIFICATION[id]={type:entry.kind==='tactic'?'tactic':entry.vehicle?'vehicle':'infantry',role:entry.guard?'defense':entry.kind==='tactic'?'command':'assault'};
     pools[f].push(id);
@@ -51,7 +52,7 @@
   a('tactical','战术星际战士',2,5,2,2,'无',[],{quality:low});
   a('assault','突击仲裁者',2,4,3,1,'部署当回合近战+1。',[],{quality:medium});
   a('intercessor','仲裁者',3,5,2,3,'无',[buff('精准火力',1,2)],{quality:medium});
-  a('infiltrator','渗透者',3,4,2,3,'部署时获得隐身，首次普通攻击后解除。',[],{quality:medium});
+  a('infiltrator','渗透者',3,4,2,3,'部署时获得隐身，首次普通攻击后解除。',[],{deploymentStealth:true,quality:medium});
   a('incinerator','焚灭者',3,5,2,3,'无',[skill('烈焰覆盖',2,'随机两个不同敌方单位各受到2点技能伤害',
     (g,s)=>sample(foes(g,s)).forEach(u=>hit(g,s,u,2)),'none',(g,s)=>foes(g,s).length>0)],{quality:high});
   a('outrider','游骑兵小队',3,4,2,2,'紧急部署。',[],{rush:true,vehicle:true,quality:high});
@@ -131,7 +132,7 @@
       (g,s,u)=>{u.legionAim=true;},'none',(g,s,u)=>!u.legionAim)
   ],{inner:true,unyielding:true,armor:3,quality:high});
   n('silence','沉默誓言',1,'指定友方单位获得2点护甲。','ally',(g,s,u)=>{u.armor+=2;});
-  n('watcher','黑暗守望者',3,'指定友方单位抵消下一次受到的3点伤害。','ally',(g,s,u)=>{u.legionWatcher=true;});
+  n('watcher','黑暗守望者',3,'指定友方单位抵消下一次受到的3点伤害。','ally',(g,s,u)=>{u.legionWatcher=true;},(g,s,u)=>!u.damageReductionDisabled);
   n('glory','骑士的荣耀',2,'指定友方单位获得1层荣誉。','ally',(g,s,u)=>honor(u));
   n('secret','不可告人的秘密',3,'封印指定敌军，然后抽取1张卡牌。','enemy',(g,s,u)=>{seal(u);g.draw(s);});
   n('stand','死翼坚守',4,'指定友方步兵永久获得先锋与2点护甲。','allyInf',(g,s,u)=>{u.permanentGuard=true;u.armor+=2;},(g,s,u)=>card(u).inf);
@@ -140,7 +141,7 @@
     if(g.draw(s,{filter,discount:1}))g.draw(s,{filter});
   });
   n('knights','卡利班骑士团',5,'所有在场友方步兵获得1层荣誉及1点护甲。',null,(g,s)=>g.units(s).filter(u=>card(u).inf).forEach(u=>{honor(u);u.armor++;}));
-  n('absolution','永恒的赦免',6,'所有在场友方单位恢复4点生命并获得一次不屈保护。',null,(g,s)=>g.units(s).forEach(u=>{heal(u,4);u.legionUnyielding=true;}));
+  n('absolution','永恒的赦免',6,'所有在场友方单位恢复4点生命并获得一次不屈保护。',null,(g,s)=>g.units(s).forEach(u=>{heal(u,4);if(!u.damageReductionDisabled)u.legionUnyielding=true;}));
 
   Object.assign(LEADERS,{
     lion:{name:'狮王·莱恩·艾尔庄森',hp:42,m:4,r:2,cost:3,
@@ -156,6 +157,38 @@
   const roster=['lion','azrael','belial'];
   api.LEGION_POOLS=pools;
   api.LEGION_LEADERS=roster;
+  api.ARMY_LEADERS={angels:roster,inner:roster};
+  const armyCommanders=Object.create(null);
+  api.registerArmy=function(f,setup,displayRoles={}){
+    if(Object.hasOwn(pools,f))throw Error('Duplicate army '+f);
+    pools[f]=[];
+    const commanders=Object.create(null),localIds=Object.create(null);
+    function register(create,code,...args){
+      if(Object.hasOwn(localIds,code))throw Error('Duplicate card '+code);
+      localIds[code]=CARDS.length;
+      create(f,f+'.'+code,...args);
+      return localIds[code];
+    }
+    setup({
+      unit:(...args)=>register(unit,...args),
+      tactic:(...args)=>register(tactic,...args),
+      skill,ids:localIds,commanders,foe,card,heal,hit,sample,hpMax,slots,chief,prefix,proto,CARDS
+    });
+    // Presentation is kept separate from role-based targeting and scout checks.
+    for(const [code,role] of Object.entries(displayRoles)){
+      if(!Object.hasOwn(localIds,code)||!Object.hasOwn(CARD_ROLE_LABELS,role))throw Error('Bad role '+f+'.'+code);
+      CARD_CLASSIFICATION[localIds[code]].displayRole=role;
+    }
+    for(const [key,leader] of Object.entries(commanders)){
+      if(Object.hasOwn(LEADERS,key))throw Error('Duplicate commander '+key);
+      const {run,valid=()=>true,...info}=leader;
+      LEADERS[key]=info;
+      armyCommanders[key]={run,valid};
+    }
+    api.ARMY_LEADERS[f]=Object.keys(commanders);
+  };
+  api.FACTION_NAMES={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人',
+    angels:'黑暗天使',inner:'黑暗天使·内环',plague:'死亡守卫',custodes:'禁军联合军团'};
   const init=api.initialGameForFaction;
   api.initialGameForFaction=function(pc,ec,pf,ef){
     const state=init(pools[pf]?'steel':pc,pools[ef]?'cadia':ec,pools[pf]?'cadia':pf,pools[ef]?'cadia':ef);
@@ -167,6 +200,8 @@
         [key+'Hand']:[],[key+'Deck']:pools[f].slice(),[key+'Discard']:[]});
       for(let j=0;j<count;j++)g.draw(s);
     }
+    const names=api.FACTION_NAMES;
+    g.s.logs[0]='第1回合开始。我方'+names[g.s.playerFaction]+'，敌方'+names[g.s.enemyFaction]+'；先手初始3张、后手初始4张。';
     return g.s;
   };
 
@@ -299,18 +334,33 @@
   const commander=proto.commanderSkill;
   proto.canLegionCommander=function(s,target=null){
     const name=chief(this,s);
-    if(!roster.includes(name))return null;
-    if(this.s[this.cmdSkillKey(s)]||this.s.turn<(this.s[stateKey(s,'Cooldown')]||0)||this.s[this.energyKey(s)]<3)return false;
+    const custom=armyCommanders[name];
+    if(!custom&&!roster.includes(name))return null;
+    const leader=LEADERS[name];
+    if(this.s[this.cmdSkillKey(s)]||this.s.turn<(this.s[stateKey(s,'Cooldown')]||0)||this.s[this.energyKey(s)]<leader.cost)return false;
+    if(custom){
+      if(!leader.target||leader.target==='none')return target===null&&custom.valid(this,s,null);
+      const side=enemyTarget(leader.target)?foe(s):s;
+      const valid=u=>custom.valid(this,s,u);
+      if(target===null)return this.units(side).some(valid);
+      const unit=this.find(side,target);
+      return !!unit&&valid(unit);
+    }
     if(name==='belial')return target===null?this.units(s).some(veteran):veteran(this.find(s,target))===true;
     return target===null&&(name!=='azrael'||this.units(s).length>0);
   };
   proto.commanderSkill=function(s,target=null){
     const name=chief(this,s),valid=this.canLegionCommander(s,target);
     if(valid===null)return commander.call(this,s);
-    if(!valid||name==='belial'&&target===null)return false;
-    this.s[this.energyKey(s)]-=3;
+    const leader=LEADERS[name];
+    if(!valid||leader.target&&leader.target!=='none'&&target===null)return false;
+    this.s[this.energyKey(s)]-=leader.cost;
     this.s[this.cmdSkillKey(s)]=true;
     this.s[stateKey(s,'Cooldown')]=this.s.turn+2;
+    if(armyCommanders[name]){
+      const side=enemyTarget(leader.target)?foe(s):s;
+      armyCommanders[name].run(this,s,target===null?null:this.find(side,target));
+    }
     if(name==='lion')this.s[stateKey(s,'LionMelee')]=this.s[stateKey(s,'LionParry')]=true;
     if(name==='azrael')this.units(s).forEach(u=>{u.armor+=2;});
     if(name==='belial'){const u=this.find(s,target);heal(u,3);extra(u);}
@@ -356,7 +406,7 @@
   };
   proto.legionKill=function(s,u){award(this,s,u,true);};
   proto.legionShield=function(u,damage,mode){
-    if(damage<=0)return damage;
+    if(damage<=0||u.damageReductionDisabled)return damage;
     if(u.card===ids.lazarus&&mode==='技能'&&!u.legionLazarusUsed){
       u.legionLazarusUsed=true;
       damage=Math.max(0,damage-2);
@@ -388,7 +438,7 @@
   proto.beginSide=function(s){
     begin.call(this,s);
     for(const u of this.units(s)){
-      if(card(u).unyielding)u.legionUnyielding=true;
+      if(card(u).unyielding&&!u.damageReductionDisabled)u.legionUnyielding=true;
       if(u.legionSealPending){u.legionSealed=true;delete u.legionSealPending;}
       if(pools[card(u).faction])u.skillUsesByIndex={};
       if(u.card===ids.darkshroud)sample(this.units(s).filter(v=>v!==u)).forEach(v=>v.armor++);
@@ -431,6 +481,17 @@
     if(!isPair(kind))return pool.map(u=>u.uid);
     return pool.flatMap((u,j)=>pool.slice(j+1).map(v=>[u.uid,v.uid]));
   }
+  // Same public board effects for the deployment planner and combat search.
+  proto.armyPositionValue=function(u){
+    let value=u.rotShellReady?1:0;
+    if(u.plagueStacks){
+      value-=1.2*u.plagueStacks;
+      if(u.hp+u.armor<=u.plagueStacks)value-=2;
+    }
+    if(u.hostTriad)value+=.65;
+    if(u.hostLinked&&card(u).hostBranch==='sister')value++;
+    return value;
+  };
   function boardValue(g){
     let total=(g.s.enemyHP-g.s.playerHP)*3+(g.s.enemyCmdArmor-g.s.playerCmdArmor);
     for(const s of ['p','e']){
@@ -446,23 +507,35 @@
         if(u.ready&&canAttack)v+=power*.55;
         if(marked(g,foe(s),u))v-=1.8+foes(g,s).filter(v=>v.ready&&v.card===ids.blackknight).length*.65;
         if(u.legionSealPending||u.legionSealed)v-=Math.min(5,g.skillList(u).length*2.5);
+        v+=g.armyPositionValue(u);
         if(u.legionWatcher)v+=2.4;
+        if(u.legionUnyielding)v+=1.8;
+        if(u.legionPlasma&&u.hp<=1)v-=power+u.armor;
+        if(s==='e'&&u.ready&&!u.stunnedThisTurn&&canAttack)v+=power*.55;
         if(base.rush&&u.ready)v+=1.5;
         total+=sign*v;
       }
     }
-    total+=g.hand('e').length*(g.hand('e').length>=8?2:3);
+    const cards=g.hand('e').length;
+    total+=Math.min(cards,6)*3+Math.max(0,cards-6);
+    if(!g.s.enemyCmdUsed){
+      total+=Math.max(g.leaderPower('e','近战'),g.leaderPower('e','远程'))*1.4;
+      if(g.s.enemyLegionLionParry)total+=2;
+    }
     return total;
   }
   function bestAction(g,actions){
     const base=boardValue(g);
     let best=null;
     for(const action of actions){
-      const trial=new Game({...g.s,logs:[]});
+      const trial=api.planningCopy(g);
       const result=action.run(trial);
       if(!result)continue;
       const spent=g.s.enemyEnergy-trial.s.enemyEnergy;
-      const gain=boardValue(trial)-base;
+      // Trading the Beacon for one unit leaves hand size unchanged. Give it
+      // a small fallback value only if the legal draw actually succeeded.
+      const refilled=action.refill&&trial.hand('e').length===g.hand('e').length;
+      const gain=boardValue(trial)-base+(refilled ? .75 : 0);
       const score=gain/Math.max(1,spent)+action.bonus;
       if(gain>.09&&(!best||score>best.score))best={...action,score};
     }
@@ -473,14 +546,14 @@
     if(leader&&g.canLegionCommander('e')){
       for(const target of targets(g,'e',g.leader('e').target)){
         if(!g.canLegionCommander('e',target))continue;
-        const unit=g.find('e',target);
+        const unit=g.find(enemyTarget(g.leader('e').target)?'p':'e',target);
         actions.push({run:b=>b.commanderSkill('e',target),bonus:unit&&!unit.stunnedThisTurn?1:0});
       }
     }
     for(const u of g.units('e'))for(const [index,sk] of g.skillList(u).entries()){
       for(const target of targets(g,'e',sk.target)){
         if(!g.canSkill('e',u,index,target))continue;
-        if(u.card===ids.champion&&index===1&&wound(u)<5)continue;
+        if(u.card===ids.champion&&index===1&&wound(u)<5&&g.s.playerHP>g.unitPower(u,'e','近战')*2)continue;
         if(u.card===ids.champion&&index===2&&(!u.ready||u.stunnedThisTurn))continue;
         if(u.card===ids.hellblaster&&(!u.ready||u.hp<=1))continue;
         const run=b=>{
@@ -505,7 +578,10 @@
         if(this.handCardCost('e',index)>this.s.enemyEnergy)continue;
         const c=CARDS[id];
         if(c.kind==='tactic'){
-          for(const target of targets(this,'e',c.target))actions.push({run:g=>g.playTactic('e',index,target),bonus:0});
+          for(const target of targets(this,'e',c.target))actions.push({
+            run:g=>g.playTactic('e',index,target),bonus:0,
+            refill:id===ids['custodes.beacon']&&this.hand('e').length<=6&&slots(this,'e')>0
+          });
         }else if(slots(this,'e')){
           const risk=c.guard&&!this.guards('e').length&&(this.s.enemyHP<20||this.units('p').length>=2);
           actions.push({run:g=>g.deploy('e',index),bonus:risk?6:c.rush?1:0});

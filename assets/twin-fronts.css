@@ -1,0 +1,216 @@
+/* Expedition colours follow their owner even in a mixed battle. */
+body[data-player-faction=plague], [data-faction=plague] {
+  --accent:#cee090; --plate:#37402b; --deep:#182019; --trim:#9d975f;
+}
+body[data-player-faction=custodes], [data-faction=custodes] {
+  --accent:#ffe6a1; --plate:#503429; --deep:#24171a; --trim:#c19a57;
+}
+#arena[data-zone=plague] { --land:0%; --tint:#41462c; --sun:#bcda82; }
+#arena[data-zone=custodes] { --land:0%; --tint:#65372a; --sun:#ffc886; }
+#arena[data-zone=plague] .wf-sky {
+  background:linear-gradient(#0b120b59,transparent 40%,#141910d9),url(plague-theatre.webp) center/cover;
+}
+#arena[data-zone=custodes] .wf-sky {
+  background:linear-gradient(#23120b62,transparent 40%,#1c0f0fda),url(custodes-theatre.webp) center/cover;
+}
+.wf-chief-icon { float:left;width:4em;height:4em;object-fit:cover;margin-right:1em;border:1px solid var(--trim); }
+.wf-branch,.wf-conditions {
+  position:absolute;top:3%;font-size:clamp(9px,min(1.15cqw,2.3cqh),15px);
+  line-height:1.25;display:flex;flex-direction:column;gap:1px;align-items:start;
+}
+.wf-conditions {left:-4%;}
+.wf-flags:not(:empty)+.wf-conditions {top:12%;}
+.wf-branch {right:3%;}
+.wf-branch,.wf-conditions span {padding:.06em .25em;background:#1b201fef;color:var(--accent,#ffefc1);}
+.wf-conditions[data-infected=true] span:first-child {background:#495727;color:#edffad;}
+/* Keep the deployed card's tactical border and legal-target glow unobstructed. */
+#arena :is(.wf-piece,.wf-card)[data-faction=plague] {
+  border-color:#9a995e;
+  background:linear-gradient(122deg,#d6d995,#5e622e 9%,#4c3827 38%,#b49755 58%,#26321f 88%,#c8b378);
+}
+#arena :is(.wf-piece,.wf-card)[data-faction=custodes] {
+  border-color:#e1bc72;
+  background:linear-gradient(122deg,#fff8bb,#a36231 18%,#5b1a17 41%,#ffd57c 65%,#8e5b24 87%,#f7da8d);
+}
+#arena [data-faction=plague]:is(.wf-card,.wf-unit):before{ background:#172016; }
+#arena [data-faction=custodes]:is(.wf-card,.wf-unit):before{ background:#28191a; }
+#arena[data-zone=plague] .wf-line {background:linear-gradient(90deg,transparent,#ddff8580,transparent);box-shadow:0 0 18px #b5c56b;}
+#arena[data-zone=custodes] .wf-line {box-shadow:0 0 18px #ffab68;}
+#arena .wf-branch {font-weight:700;border-radius:1px;box-shadow:0 1px 3px #0009;letter-spacing:.02em;}
+#arena :is(.wf-branch,.wf-corps).sister {color:#ffe8e0;background:#661c23ed;}
+#arena :is(.wf-branch,.wf-corps).sun {color:#eef5ff;background:#233949ed;}
+#arena :is(.wf-branch,.wf-corps).gold {color:#ffedb4;background:#65461cef;}
+#arena .wf-traits {color:var(--accent);font-size:.9em;}
+#arena .wf-conditions span {text-shadow:0 1px 2px #020401;}
+#arena .wf-flags:empty {display:none;}
+.wf-insignia {display:block;margin:auto;position:relative;height:100%;aspect-ratio:1;}
+.wf-insignia.plague {
+  background:radial-gradient(circle at 50% 31%,transparent 0 15%,currentColor 16% 19%,transparent 20%),
+             radial-gradient(circle at 30% 65%,transparent 0 15%,currentColor 16% 19%,transparent 20%),
+             radial-gradient(circle at 70% 65%,transparent 0 15%,currentColor 16% 19%,transparent 20%);
+  color:#def196;
+}
+.wf-insignia.custodes {
+  background:radial-gradient(circle,#4a2015 0 14%,#ffe098 15% 25%,transparent 26%),
+    repeating-conic-gradient(#ffdf8c 0deg 5deg,transparent 5deg 15deg);
+  clip-path:polygon(50% 0,59% 20%,90% 7%,80% 38%,100% 50%,77% 58%,84% 89%,57% 70%,50% 100%,43% 70%,16% 89%,23% 58%,0 50%,20% 38%,10% 7%,41% 20%);
+}
+body[data-player-faction] .brand-mark:has(.wf-insignia){display:flex;}
+body[data-player-faction] .brand-mark .wf-insignia{height:30px;width:30px;}
+/* Keep configuration tied directly to the commander's current card data. */
+[data-faction=plague]{--theatre:url(plague-theatre.webp);}
+[data-faction=custodes]{--theatre:url(custodes-theatre.webp);}
+body[data-player-faction] :is(.faction-banner,.config-faction):is([data-faction=plague],[data-faction=custodes]),
+#wf-room:is([data-faction=plague],[data-faction=custodes]) {
+  background:linear-gradient(101deg,var(--deep),transparent 145%),
+    linear-gradient(transparent -10%,var(--deep) 82%),
+    var(--theatre) center top/auto 170px no-repeat, var(--deep);
+  border-color:var(--trim);
+}
+body[data-player-faction] .config-kicker{color:var(--accent);font-weight:700;margin-bottom:6px;}
+.wf-pickers {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+.wf-pickers label {min-width:0;color:#bdc8ba;font-size:12px;}
+.wf-pickers select {
+  width:100%;display:block;min-width:0;min-height:40px;
+  padding:6px; margin:4px 0 0; border-radius:2px;
+  font:inherit;font-size:15px;color:#f1efdd;color-scheme:dark;
+  border:1px solid var(--trim);background:#0a0e0dea;
+}
+.wf-command-brief {
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--trim);
+  font-size:14px;line-height:1.5;display:flow-root;
+}
+.wf-command-brief img {
+  width:72px;height:85px;object-fit:cover;
+  border:1px solid var(--trim);float:left;object-position:50% 32%;margin:0 12px 6px 0;
+  border-radius:18px 18px 2px 2px;box-shadow:0 4px 9px #0007;
+}
+.wf-command-brief small{display:block;margin:2px 0 7px;color:var(--accent);font-size:12px;}
+.wf-command-brief p,.rules-faction .wf-command-brief p {margin:.35em 0;color:#e2e1d6;font-size:13px;}
+.wf-command-brief strong {color:var(--accent);}
+p.wf-doctrine {
+  margin:10px 0 0;padding-top:8px;border-top:1px solid #fff2;color:#c5c8bd;
+  font-size:13px;line-height:1.6;
+}
+.rules-faction{border-left:2px solid var(--trim);padding:10px 14px;margin:7px 0;background:var(--deep);}
+.rules-faction summary{font-size:14px;color:var(--accent);cursor:pointer;}
+.rules-faction[open] summary{font-weight:700;}
+@media (min-width:680px) {
+  .config-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:860px) {
+  .config-grid{gap:8px;}
+  body[data-player-faction] .config-faction{padding:10px;}
+  .wf-command-brief img{width:54px;height:68px;}
+  .wf-pickers select{font-size:14px;padding:5px 2px;}
+}
+@media (max-width:400px) {
+  #wf-room .room-join:has(select){flex-direction:column;}
+}
+.wf-army-picker>.row {margin-bottom:8px;}
+.wf-army-doctrine summary,.wf-glossary summary{
+  margin-top:10px;cursor:pointer;line-height:1.45;font-size:13px;color:var(--accent);
+}
+.wf-army-doctrine .wf-doctrine,.wf-glossary .wf-doctrine {margin-top:5px;padding-top:6px;}
+.wf-glossary{margin:10px 0;}
+#wf-room .wf-army-doctrine .wf-command-brief p {font-size:13px;margin:.3em 0;}
+@media (max-height:430px) {
+  #wf-room p {margin:7px 0;}
+  #wf-room .room-join {margin:7px 0;}
+}
+body[data-player-faction] .card-detail-type .badge.card-state {color:var(--accent);background:var(--plate);}
+body[data-player-faction] .card-detail-type {padding-right:30px;}
+body[data-player-faction] .wf-legion-detail {
+  border-color:var(--trim);background:linear-gradient(147deg,var(--deep),#111715 80%);
+}
+body[data-player-faction] .wf-legion-detail .card-artwork {
+  width:100%;aspect-ratio:1;height:auto;min-height:0;align-self:center;
+  border-radius:0;background:#0c100d;
+}
+body[data-player-faction] .wf-legion-detail .card-artwork-caption {right:12px;}
+body[data-player-faction] .wf-legion-detail .card-artwork-caption small {color:#e4e6dc;letter-spacing:.09em;}
+@media (min-width:660px),(orientation:landscape) {
+  body[data-player-faction] .wf-legion-detail {
+    width:min(860px,95vw);display:grid;grid-template-columns:min(42%,88dvh) minmax(0,1fr);overflow:hidden;
+  }
+  body[data-player-faction] .wf-legion-detail .card-detail-content {max-height:inherit;overflow:auto;overscroll-behavior:contain;}
+}
+@media (orientation:portrait) {
+  body.in-match #view.wf-landscape .wf-legion-detail {
+    width:min(860px,95dvh);grid-template-columns:min(42%,88dvw) minmax(0,1fr);overflow:hidden;
+  }
+  body.in-match #view.wf-landscape .wf-legion-detail .card-artwork {min-height:0;height:auto;}
+  body.in-match #view.wf-landscape .wf-legion-detail .card-detail-content {max-height:inherit;overflow:auto;}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .wf-army-picker{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;}
+  .wf-army-picker>.row{margin:0;}
+  .wf-army-picker .config-grid{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .wf-army-picker .config-submit{grid-column:2;grid-row:1;margin:0;min-height:36px;padding:8px;}
+  body:has(.wf-army-picker) .topstats {display:none;}
+  .wf-army-picker .wf-command-brief {margin-top:8px;padding-top:6px;}
+  .wf-army-picker .wf-command-brief p {font-size:12px;}
+  .wf-army-picker .config-kicker {margin-bottom:3px;}
+}
+#arena [data-faction=plague] .wf-art,#arena [data-faction=custodes] .wf-art {
+  background:radial-gradient(circle,var(--plate),var(--deep));
+}
+.wf-illustration .wf-insignia {height:65%;opacity:.6;}
+#arena .wf-rotate {right:calc(var(--right) + 66px);}
+#arena .wf-flags {z-index:1;}
+#arena .wf-piece.guard.ready:after {left:59%;}
+#arena .wf-chief .wf-conditions {font-size:clamp(9px,min(1.1cqw,2cqh),13px);}
+#arena .wf-chief[data-faction=custodes] .wf-conditions span {
+  color:#ffefc3;background:linear-gradient(#724526,#472512);border:1px solid #d7b074;
+}
+@container (orientation:portrait) {
+  #arena .wf-skill {font-size:clamp(11px,3.2cqw,18px);}
+  #arena .wf-flags:not(:empty)+.wf-conditions {top:max(12%,11px);}
+}
+/* Use a narrower card before letting the next card cover the health value. */
+.wf-hand.compact {
+  --w:min(11.25cqw,21cqh,(70cqw - var(--edge) - var(--right)) / var(--n) - .8cqw);
+  --space:.4cqw;
+}
+#arena .wf-hand.compact .wf-card {
+  width:var(--w);height:min(24.2cqh,var(--w) * 1.27);
+}
+#arena .wf-hand.compact .wf-card i {font-size:clamp(10px,calc(var(--w) * .20),25px);}
+#arena .wf-hand.compact .wf-card strong {font-size:clamp(9px,calc(var(--w) * .115),17px);}
+#arena .wf-hand.compact .wf-stats {width:106%;left:-3%;font-size:clamp(10px,calc(var(--w) * .175),25px);}
+@container (orientation:portrait){
+  .wf-hand.compact {--w:calc(93cqw / var(--n) - .8cqw);}
+  #arena .wf-card small {font-size:clamp(9px,2.5cqw,16px);}
+}
+@container (max-aspect-ratio:3/5) and (max-width:520px) {
+  .wf-hand.packed {
+    --w:min(17.5cqw,7.8cqh);
+    width:calc(5 * var(--w) + 5cqw);flex-wrap:wrap;row-gap:1.2cqh;
+  }
+  #arena:has(.wf-hand.packed) .wf-chief[data-side=p] {top:60%;}
+  #arena:has(.wf-hand.packed) .wf-deck {bottom:25%;}
+}
+/* The catalog uses the same five sheets as the battlefield and dossiers. */
+.wf-catalog-grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,286px),1fr));gap:8px;
+}
+body[data-player-faction] .wf-catalog-grid .wf-catalog-entry {
+  margin:0;padding:0;content-visibility:auto;contain-intrinsic-size:auto 98px;
+  background:linear-gradient(120deg,var(--plate),var(--deep) 68%);
+}
+body[data-player-faction] .wf-catalog-entry .detail-btn {
+  width:100%;height:100%;display:grid;grid-template-columns:78px minmax(0,1fr);
+  align-items:center;gap:10px;margin:0;padding:8px;cursor:pointer;
+  border:0;background:transparent;color:var(--text);text-align:left;transform:none;
+}
+body[data-player-faction] .wf-catalog-entry .detail-btn:is(:hover,:focus-visible) {
+  background:#fff1;outline:1px solid var(--accent);outline-offset:-1px;
+}
+.wf-catalog-art {
+  position:relative;display:block;aspect-ratio:1;border:1px solid var(--trim);background:var(--deep);
+}
+.wf-catalog-copy {min-width:0;display:block;}
+.wf-catalog-copy .class-tags {margin-top:4px;}
+.wf-catalog-copy .row {gap:3px;}
+.wf-catalog-copy .row .badge {color:var(--accent);white-space:nowrap;}
+.wf-catalog-info {display:block;margin-top:5px;font-size:12px;font-weight:400;line-height:1.5;}

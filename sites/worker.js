@@ -102,7 +102,8 @@ export default {
       try{
         await ensureRoomSchema(env.DB);
         const row=await env.DB.prepare('SELECT count(*) AS n FROM rooms').first();
-        return Response.json({ok:typeof row.n==='number',service:'warpfront-rooms'},{headers:{'Cache-Control':'no-store'}});
+        return Response.json({ok:typeof row.n==='number',service:'warpfront-rooms',
+          build:typeof buildRevision==='string'?buildRevision:undefined, factions:Object.keys(leaders).length, cards:CARDS.length},{headers:{'Cache-Control':'no-store'}});
       }catch(e){
         console.error(e);
         return Response.json({ok:false,reason:env.DB?'database_unavailable':'database_not_bound'},{status:503,headers:{'Cache-Control':'no-store'}});

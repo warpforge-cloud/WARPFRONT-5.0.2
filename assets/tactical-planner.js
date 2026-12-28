@@ -2,14 +2,47 @@
 (function installTacticalPlanner(api) {
   const Game = api.WarpfrontGame;
   const proto = Game.prototype;
+  // Deal with the original first/second pools, then restore the human's bottom seat.
+  api.soloSecond = function(pc,ec,pf,ef) {
+    const original=api.initialGameForFaction(ec,pc,ef,pf);
+    const state={};
+    for(const [key,value] of Object.entries(original)){
+      const swapped=key.replace(/^(player|enemy)(?=[A-Z])/,prefix=>prefix==='player'?'enemy':'player');
+      state[swapped]=value;
+    }
+    state.logs=original.logs.map(line=>line.replace(/我方|敌方/g,word=>word==='我方'?'敌方':'我方'));
+    state.aiFirst=true;
+    state.playerOpeningEnergy=state.energy=2;
+    return state;
+  };
   const win = 1000000;
   const modes = ['近战', '远程'];
 
+  // Simulations are short-lived trees of plain records. Keep their mutable
+  // children independent without serializing the battle log for every move.
+  function copyRecord(value) {
+    if (!value || typeof value !== 'object') return value;
+    if (Array.isArray(value)) {
+      const copy = value.slice();
+      for (let i = 0; i < copy.length; i++)
+        if (copy[i] && typeof copy[i] === 'object') copy[i] = copyRecord(copy[i]);
+      return copy;
+    }
+    const copy = {};
+    for (const key in value) {
+      const item = value[key];
+      copy[key] = item && typeof item === 'object' ? copyRecord(item) : item;
+    }
+    return copy;
+  }
+  const silent = () => {};
   function trialGame(g) {
-    const trial = new Game({...g.s, logs: []});
-    trial.log = () => {};
+    const trial = Object.create(proto);
+    trial.s = copyRecord({...g.s, logs: []});
+    trial.log = silent;
     return trial;
   }
+  api.planningCopy = trialGame;
 
   function score(g) {
     if (g.s.enemyHP <= 0) return -win;
@@ -31,6 +64,14 @@
           CARDS[u.card].cost * .7 + g.skillList(u).length * 1.4 +
           (guards.some(v => v.uid === u.uid) ? 3 : 0);
         let adjusted = value + (g.orkThreat?.(side,u)||0);
+        // A protected support unit can be worth more than a larger attacker.
+        adjusted += (u.legionUnyielding ? 2 : 0) + (u.legionWatcher ? 3 : 0);
+        adjusted += (u.legionExtra || 0) * strength;
+        adjusted += g.armyPositionValue(u);
+        if (u.hidden || u.card === 36) adjusted += 1.5;
+        if (u.legionSealPending || u.legionSealed) adjusted -= g.skillList(u).length * 1.7;
+        if (u.card === 50 || u.card === 65 || u.card === 64 || u.card === 43)
+          adjusted += Math.min(4, g.units(side).filter(v => v !== u && CARDS[v.card].inf).length);
         if (u.stunTurns || u.stunnedThisTurn) adjusted -= strength * 1.3;
         if (u.silenceTurns || u.silencedThisTurn) adjusted -= g.skillList(u).length * 1.2;
         for (const [kind, order] of Object.entries(u.orders || {})) {
@@ -83,7 +124,7 @@
     reply.finishOrkSide?.('e');
     reply.s.rangedBonusSide = null;
     reply.finishEnemyEffects();
-    reply.s.turn++;
+    if(!reply.s.aiFirst)reply.nextRound();
     reply.s.cmdUsed = false;
     reply.beginSide('p');
     // First look for direct lethal, including a sequence that breaks Vanguard.
@@ -132,7 +173,11 @@
     if (lethal) return [lethal];
     let bestValue = replyValue(g);
     let frontier = [{game: g, line: []}];
-    for (let depth = 0; depth < 4 && frontier.length; depth++) {
+    const readyDamage = g.units('e').filter(u => u.ready).reduce((sum,u) =>
+      sum + (1 + (u.legionExtra || 0)) * Math.max(...modes.map(m => g.unitPower(u,'e',m))), 0);
+    const pressure = readyDamage + Math.max(...modes.map(m => g.leaderPower('e',m)));
+    const race = pressure >= g.s.playerHP + g.s.playerCmdArmor;
+    for (let depth = 0; depth < (race ? 9 : 4) && frontier.length; depth++) {
       const next = [];
       const seen = new Set();
       for (const node of frontier) {
@@ -149,6 +194,11 @@
         }
       }
       frontier = next.sort((a, b) => b.rank - a.rank).slice(0, 3);
+      if (race && next.length > 3) {
+        const fastest = next.reduce((best, n) =>
+          attackOrder(n.game,'e') < attackOrder(best.game,'e') ? n : best);
+        if (!frontier.includes(fastest)) frontier.push(fastest);
+      }
       for (const node of frontier.slice(0, bestValue < -win / 4 ? 3 : 1)) {
         let after = node.game;
         if (after.s.enemyEnergy > 0 && after.units('e').length < g.units('e').length &&
@@ -170,7 +220,7 @@
     let line = [];
     const initialSize = this.units('e').length;
     let boardSize = initialSize;
-    for (let step = 0; step < 8 && this.s.enemyHP > 0 && this.s.playerHP > 0; step++) {
+    for (let step = 0; step < 10 && this.s.enemyHP > 0 && this.s.playerHP > 0; step++) {
       if (!line.length) line = attackPlan(this);
       if (!line) break;
       const {actor, target, mode, after} = line.shift();
@@ -307,7 +357,7 @@
     if (c.kind === 'tactic') {
       const index = this.hand('e').indexOf(id);
       if (index < 0) return value;
-      const trial = new Game(this.s);
+      const trial = trialGame(this);
       const target = c.target ? trial.chooseTacticTarget('e', c) : null;
       if (!trial.playTactic('e', index, target)) return -100;
       const gain = score(trial) - score(this);
@@ -346,7 +396,73 @@
     return value >= 6 ? {trySkill, cost, value} : null;
   }
 
+  // Before reserving energy for a guard, try a lethal attack or one enabling
+  // action. Recheck the actual attack after effects with random outcomes.
+  function finishingAttack(g) {
+    if (g.s.playerMarboHidden) return null;
+    const life = g.s.playerHP + g.s.playerCmdArmor;
+    const actors = g.units('e').filter(u => u.ready && !u.stunnedThisTurn).map(u => u.uid);
+    if (!g.s.enemyCmdUsed) actors.push('commander');
+    for (const actor of actors) {
+      for (const mode of modes) {
+        const power = actor === 'commander' ? g.leaderPower('e',mode) :
+          g.unitPower(g.find('e',actor),'e',mode);
+        if (power < life) continue;
+        const next = trialGame(g);
+        if (next.attack('e',actor,'commander',mode) === '' &&
+            next.s.playerHP <= 0 && next.s.enemyHP > 0) return {actor,mode};
+      }
+    }
+    return null;
+  }
+
+  function tryFinish(g) {
+    if (g.s.playerHP + g.s.playerCmdArmor > 20) return false;
+    function strike(move) {
+      g.attack('e',move.actor,'commander',move.mode);
+      return g.s.playerHP <= 0 || g.s.enemyHP <= 0;
+    }
+    const direct = finishingAttack(g);
+    if (direct) return strike(direct);
+    if (!g.s.enemyEnergy) return false;
+    const options = [];
+    if (!g.s.enemyCmdSkillUsed && g.leader('e').cost <= g.s.enemyEnergy) {
+      const type = g.leader('e').target;
+      const targets = !type || type === 'none' ? [null] :
+        g.units(type === 'enemy' ? 'p' : 'e').map(u=>u.uid);
+      for (const target of targets) options.push(b=>b.commanderSkill('e',target));
+    }
+    for (const [index,id] of g.hand('e').entries()) {
+      if (g.handCardCost('e',index) > g.s.enemyEnergy) continue;
+      const c = CARDS[id];
+      if (c.kind === 'tactic') {
+        const targets = !c.target || c.target === 'none' ? [null] :
+          g.units(c.target === 'enemy' ? 'p' : 'e').map(u=>u.uid);
+        for (const target of targets) options.push(b=>b.playTactic('e',index,target));
+      } else if (c.rush || id === 32 || id === 118 || id === 131) {
+        options.push(b=>b.deploy('e',index));
+      }
+    }
+    for (const u of g.units('e')) {
+      for (const [i,skill] of g.skillList(u).entries()) {
+        if (skill.target && skill.target !== 'none') continue;
+        if (g.canSkill('e',u,i,null)) options.push(b=>b.useSkill('e',u.uid,null,i));
+      }
+    }
+    for (const run of options.slice(0,32)) {
+      const trial = trialGame(g);
+      if (!run(trial) || trial.s.enemyHP <= 0) continue;
+      if (trial.s.playerHP > 0 && !finishingAttack(trial)) continue;
+      if (!run(g)) continue;
+      if (g.s.playerHP <= 0 || g.s.enemyHP <= 0) return true;
+      const move = finishingAttack(g);
+      return move ? strike(move) : false;
+    }
+    return false;
+  }
+
   proto.aiOpeningSkill = function() {
+    if (this.s.enemyHP > 0 && this.s.playerHP > 0 && tryFinish(this)) return;
     if (!this.s.enemyEnergy || this.s.enemyHP <= 0 || this.s.playerHP <= 0) return;
     const allies = this.units('e');
     const foes = this.units('p');
@@ -358,6 +474,16 @@
       const plan = decisiveSkill(this, trySkill, before);
       if (plan && (!best || plan.value > best.value)) best = plan;
     };
+    // Compare targeted removal and board clears before spending on units.
+    for (const [index,id] of this.hand('e').entries()) {
+      const c=CARDS[id];
+      if (c.kind !== 'tactic' || this.handCardCost('e',index)>this.s.enemyEnergy) continue;
+      if (c.target === 'enemy') {
+        for (const foe of foes) consider(g=>g.playTactic('e',index,foe.uid));
+      } else if (!c.target || c.target === 'none') {
+        consider(g=>g.playTactic('e',index,null));
+      }
+    }
     if (this.s.enemyCommander === 'artillery') consider(g => g.commanderSkill('e'));
     for (const unit of allies) {
       // The demolition engineer's skill sacrifices its own unit, so leave it to the regular skill phase.

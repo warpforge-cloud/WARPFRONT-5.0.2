@@ -8,12 +8,15 @@ for(const [a,la] of Object.entries(leaders))for(const [b,lb] of Object.entries(l
   while(!over(state)&&actions<160){
     const view=active==='p'?'e':'p';
     const g=new Game(perspective(state,view));
+    // The AI always evaluates from seat e after the perspective swap.
+    g.s.aiFirst=view==='e';
     g.aiOpeningSkill?.();
     if(!over(g.s)){
       g.aiDeployPhase();g.aiCommanderSkillPhase();g.aiUnitSkillPhase();g.aiAttackPhase();g.aiCommanderAttackPhase();
     }
     assert.ok(!g.s.logs.some(m=>m.includes('环节异常')),g.s.logs[0]);
     assert.ok(g.units('e').length<=6&&g.hand('e').length<=9&&g.s.enemyEnergy>=0);
+    delete g.s.aiFirst;
     state=perspective(g.s,view);
     if(!over(state)){
       const live=new Game(state);

@@ -1,17 +1,15 @@
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {ruleScripts} from './rule-source.mjs';
 import {randomInt} from 'node:crypto';
 
 // Only execute shipped rule scripts. No browser UI or network input is evaluated.
 const source = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const rules = [...source('index.html').matchAll(/<script data-rules>([\s\S]*?)<\/script>/g)];
-if (rules.length !== 4) throw Error('Check engine script boundaries');
 const context=vm.createContext({window:{}});
-for(const [,code] of rules) vm.runInContext(code,context);
-for(const file of ['field-orders','tactical-planner','orks','first-legion','targets'])
-  vm.runInContext(source('assets/'+file+'.js'),context,{filename:file});
-export const {CARDS, WarpfrontGame:Game, initialGameForFaction:init,LEGION_POOLS,LEGION_LEADERS}=context.window.WARPFRONT_45;
-export const leaders={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:['ghazghkull','zagstruk','grukk'],angels:LEGION_LEADERS,inner:LEGION_LEADERS};
+for(const {filename,code} of ruleScripts(source('index.html'),source))
+  vm.runInContext(code,context,{filename});
+export const {CARDS, WarpfrontGame:Game, initialGameForFaction:init,LEGION_POOLS,LEGION_LEADERS,ARMY_LEADERS,planningCopy}=context.window.WARPFRONT_45;
+export const leaders={cadia:['steel','cadia','artillery'],emperors:['emperors'],catachan:['marbo','straken'],orks:['ghazghkull','zagstruk','grukk'],...ARMY_LEADERS};
 export const other=s=>s==='p'?'e':'p';
 export const over=s=>s.playerHP<=0||s.enemyHP<=0;
 
@@ -122,7 +120,7 @@ function opposite(k){
 export function perspective(state,side){
   if(side==='p')return structuredClone(state);
   const out={};
-  for(const [k,v] of Object.entries(state))out[opposite(k)]=structuredClone(v);
+  for(const [k,v] of Object.entries(structuredClone(state)))out[opposite(k)]=v;
   if(out.rangedBonusSide)out.rangedBonusSide=other(out.rangedBonusSide);
   for(const u of [...out.playerUnits,...out.enemyUnits]){
     if(u.tempArmorSide)u.tempArmorSide=other(u.tempArmorSide);
@@ -176,7 +174,10 @@ function validate(g,a,target,mode){
 // Speculate only on a clone. A failed skill must never partially spend resources.
 export function apply(match,side,request){
   check(match.active===side&&request.rev===match.rev&&!over(match.state));
-  const g=new Game(match.state), local=new Game(perspective(g.s,side));
+  const g=new Game(match.state);
+  // Validation is read-only. A pass needs no local view, and the canonical
+  // first seat already has its own view on the speculative clone.
+  const local=request.type==='end'||side==='p'?g:new Game(perspective(g.s,side));
   const {type,actor,index,target=null,mode}=request;
   const event={side,kind:'skill',label:''};
   let ok;

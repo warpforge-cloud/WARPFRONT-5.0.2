@@ -1,11 +1,10 @@
-window.createOnline=function({rosters,arena,getGame,setGame,render,onBoard,primeAudio}){
+window.createOnline=function({rosters,factions,preloadArmy,brief,arena,getGame,setGame,render,onBoard,primeAudio}){
   const {WarpfrontGame:Game,LEADERS}=window.WARPFRONT_45;
   const key='wf.room.v1';
   const dialog=document.createElement('dialog');
   dialog.id='wf-room';
   document.body.append(dialog);
   const q=s=>dialog.querySelector(s);
-  const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人',angels:'黑暗天使',inner:'黑暗天使·内环'};
   let socket,session,current,solo,heartbeat,reconnect,deadline,waiting=false,lastReply,delay=500;
   let queue=Promise.resolve();
   try{session=JSON.parse(sessionStorage.getItem(key))}catch{}
@@ -23,6 +22,7 @@ window.createOnline=function({rosters,arena,getGame,setGame,render,onBoard,prime
     b.textContent=status();b.disabled=!allowed();
   }
   function open(message=''){
+    delete dialog.dataset.faction;
     if(!dialog.open)dialog.showModal();
     dialog.innerHTML=`<div class="room-title">WARPFRONT　/　双人对战</div>
       <h2>在线联机</h2>
@@ -34,12 +34,16 @@ window.createOnline=function({rosters,arena,getGame,setGame,render,onBoard,prime
   function lobby(){
     const me=current.players[current.seat],peer=current.players[1-current.seat];
     const opts=(keys,selected,label)=>keys.map(k=>'<option value="'+k+'" '+(k===selected?'selected':'')+'>'+label(k)+'</option>').join('');
+    const expanded=q('.wf-army-doctrine')?.open;
+    if(dialog.dataset.faction!==me.faction)preloadArmy(me.faction);
+    dialog.dataset.faction=me.faction;
     const disabled=me.ready?'disabled':'';
     if(!dialog.open)dialog.showModal();
     dialog.innerHTML=`<div class="room-title">房间码　/　${current.seat?'加入者':'房主'}</div><h2>${current.code}</h2>
       <p>我方 · 在线 · ${me.ready?'已准备':'选择出战阵容'}</p>
       <div class="room-join"><select aria-label="派系" ${disabled}>${opts(Object.keys(factions),me.faction,k=>factions[k])}</select>
       <select aria-label="指挥官" ${disabled}>${opts(rosters[me.faction],me.leader,k=>LEADERS[k].name)}</select></div>
+      <details class="wf-army-doctrine" ${expanded?'open':''}><summary>指挥官与阵营机制</summary>${brief(me.faction,me.leader)}</details>
       <p role="status">${peer?'对方 · '+(peer.online?'在线':'离线')+' · '+factions[peer.faction]+' / '+LEADERS[peer.leader].name+' · '+(peer.ready?'已准备':'未准备'):'等待好友加入…'}</p>
       <button data-room="ready">${me.ready?'取消准备':'准备战斗'}</button> <button data-room="leave">离开房间</button>`;
   }
@@ -155,5 +159,5 @@ window.createOnline=function({rosters,arena,getGame,setGame,render,onBoard,prime
     }
   });
   if(session)connect({type:'resume',...session});
-  return {active,allowed,status,command,refresh};
+  return {active,allowed,status,command,refresh,resuming:()=>!!session};
 };

@@ -24,10 +24,16 @@
   window.WFLegionArt={
     card(c){
       if(!Number.isInteger(c.legionArt))return;
-      const tile=c.legionArt%12;
-      return {image:board(Math.floor(c.legionArt/12)),position:tile%4*100/3+'% '+Math.floor(tile/4)*50+'%'};
+      // The last six tactics from each new army share the final sheet.
+      let art=c.legionArt;
+      if(art>=84&&art<90)art+=24;
+      else if(art>=90&&art<114)art-=6;
+      const tile=art%12;
+      return {image:board(Math.floor(art/12)),position:tile%4*100/3+'% '+Math.floor(tile/4)*50+'%'};
     },
     commander(id){
+      if(['plagueMarshal','bellAbbot','rotArchitect','helian','veyra','seviro'].includes(id))
+        return {path:'assets/legion/'+id+'.webp',label:'原创指挥官插画'};
       if(commanders.includes(id))return {path:'assets/legion/'+id+'.webp',label:'原创指挥官插画',
         source:'https://www.warhammer.com/en-US/shop/warhammer-40000/space-marines/dark-angels'};
     }

@@ -74,3 +74,45 @@ test('AI uses an affordable finishing skill before spending energy on deployment
   assert.equal(g.s.enemyEnergy, 0);
   assert.equal(g.s.enemyCmdSkillUsed, true);
 });
+
+test('AI spends its last energy on a lethal buff before deploying a guard', () => {
+  const g = new Game(init('steel', 'lion', 'cadia', 'angels'));
+  g.s.turn = g.s.maxEnergy = g.s.enemyEnergy = 4;
+  g.s.playerHP = 7;
+  g.s.enemyHand = [card('剑卫老兵')];
+  g.aiOpeningSkill();
+  assert.ok(g.s.playerHP <= 0);
+  assert.equal(g.s.enemyHand.length, 1);
+});
+
+test('AI can spend a tactic to break a guard and finish immediately', () => {
+  const g = new Game(init('steel', 'azrael', 'cadia', 'angels'));
+  g.s.turn = g.s.maxEnergy = g.s.enemyEnergy = 6;
+  g.s.playerHP = 2;
+  const guard = place(g, 'p', '手枪小子');
+  guard.hp = 3;
+  g.s.enemyHand = [card('等离子齐射')];
+  g.aiOpeningSkill();
+  assert.ok(g.s.playerHP <= 0);
+  assert.equal(g.units('p').length, 0);
+});
+
+test('planning copies isolate nested orders, instance bonuses, decks and logs', async () => {
+  const {planningCopy} = await import('../server/game.mjs');
+  const g = new Game(init('plagueMarshal', 'helian', 'plague', 'custodes'));
+  const guard = place(g, 'e', '禁军盾卫');
+  guard.orders = {mute: {turn: 3, amount: 1}};
+  g.s.enemyLegionCards.hand[0] = {discount: 1};
+  const before = JSON.stringify(g.s);
+  const trial = planningCopy(g);
+  const branch = planningCopy(trial);
+  branch.units('e')[0].orders.mute.turn++;
+  branch.s.enemyLegionCards.hand[0].discount++;
+  branch.s.enemyDeck.pop();
+  branch.log('test');
+  assert.equal(trial.units('e')[0].orders.mute.turn, 3);
+  assert.equal(trial.s.enemyLegionCards.hand[0].discount, 1);
+  assert.equal(trial.s.enemyDeck.length, g.s.enemyDeck.length);
+  assert.equal(branch.s.logs.length, 0);
+  assert.equal(JSON.stringify(g.s), before);
+});

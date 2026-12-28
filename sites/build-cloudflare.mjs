@@ -1,11 +1,9 @@
+import {workerRules} from '../server/rule-source.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync,cpSync,rmSync} from 'node:fs';
 const read = path => readFileSync(path,'utf8');
 const html = read('index.html');
-const scripts = [...html.matchAll(/<script data-rules>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-if (scripts.length !== 4) throw Error('Check engine script boundaries');
-const assets = ['field-orders','tactical-planner','orks','first-legion','targets'].map(x=>read('assets/'+x+'.js'));
-const rules = 'const ruleWindow=(()=>{const window={};\n'+[...scripts,...assets].join('\n;\n')+'\nreturn window})();\n';
+const rules=workerRules(html,read);
 const gameSource = read('server/game.mjs');
 const start = gameSource.indexOf('export const {CARDS');
 if (start < 0) throw Error('Missing game exports');
@@ -22,7 +20,11 @@ mkdirSync(out+'/public',{recursive:true});
 cpSync('assets',out+'/public/assets',{recursive:true});
 const siteHtml=html.includes('src="assets/room-transport.js"')?html:html.replace('<script src="assets/online.js','<script src="assets/room-transport.js"></script>\n<script src="assets/online.js');
 if(!siteHtml.includes('src="assets/room-transport.js"')) throw Error('Missing HTTP room transport');
-const transportVersion=createHash('sha256').update(read('assets/room-transport.js')).digest('hex').slice(0,12);
-writeFileSync(out+'/public/index.html',siteHtml.replace('src="assets/room-transport.js"','src="assets/room-transport.js?v='+transportVersion+'"'));
+// Older cached rule bundles cannot resolve newly added IDs. Fingerprint every
+// local module and stylesheet served by both the Worker and the relay page.
+const versioned=siteHtml.replace(/((?:src|href)=")(assets\/[\w./-]+\.(?:js|css))(?:\?v=[^"]*)?"/g,
+  (_,attr,path)=>attr+path+'?v='+createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,12)+'"');
+const revision=createHash('sha256').update(versioned).update(rules).update(game).update(worker).digest('hex').slice(0,12);
+writeFileSync(out+'/public/index.html',versioned.replace('<head>','<head>\n<meta name="wf-build" content="'+revision+'">'));
 writeFileSync(out+'/public/_headers','/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n');
-writeFileSync(out+'/worker.mjs',random+rules+game+'\n'+worker);
+writeFileSync(out+'/worker.mjs','const buildRevision="'+revision+'";\n'+random+rules+game+'\n'+worker);
