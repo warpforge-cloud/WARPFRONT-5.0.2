@@ -328,3 +328,16 @@ test('Combined army AI forms all three branches from a legal, affordable hand', 
   assert.equal(g.hand('e').length, 1);
   assert.equal(g.hand('e')[0], id('万夫长近卫'));
 });
+
+test('AI trades a spare point for a unit via Solar Beacon, never for an empty draw', () => {
+  for (const valid of [true, false]) {
+    const g = fixture();
+    g.s.enemyEnergy = 1;
+    hand(g, 'e', '太阳信标');
+    g.s.enemyDeck = [id(valid ? '太阳哨兵' : '静默领域')];
+    g.orkCardMeta('e').deck = [null];
+    g.aiDeployPhase();
+    assert.deepEqual([...g.hand('e')], [id(valid ? '太阳哨兵' : '太阳信标')]);
+    assert.equal(g.s.enemyEnergy, valid ? 0 : 1);
+  }
+});

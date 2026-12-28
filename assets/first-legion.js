@@ -532,7 +532,10 @@
       const result=action.run(trial);
       if(!result)continue;
       const spent=g.s.enemyEnergy-trial.s.enemyEnergy;
-      const gain=boardValue(trial)-base;
+      // Trading the Beacon for one unit leaves hand size unchanged. Give it
+      // a small fallback value only if the legal draw actually succeeded.
+      const refilled=action.refill&&trial.hand('e').length===g.hand('e').length;
+      const gain=boardValue(trial)-base+(refilled ? .75 : 0);
       const score=gain/Math.max(1,spent)+action.bonus;
       if(gain>.09&&(!best||score>best.score))best={...action,score};
     }
@@ -575,7 +578,10 @@
         if(this.handCardCost('e',index)>this.s.enemyEnergy)continue;
         const c=CARDS[id];
         if(c.kind==='tactic'){
-          for(const target of targets(this,'e',c.target))actions.push({run:g=>g.playTactic('e',index,target),bonus:0});
+          for(const target of targets(this,'e',c.target))actions.push({
+            run:g=>g.playTactic('e',index,target),bonus:0,
+            refill:id===ids['custodes.beacon']&&this.hand('e').length<=6&&slots(this,'e')>0
+          });
         }else if(slots(this,'e')){
           const risk=c.guard&&!this.guards('e').length&&(this.s.enemyHP<20||this.units('p').length>=2);
           actions.push({run:g=>g.deploy('e',index),bonus:risk?6:c.rush?1:0});
