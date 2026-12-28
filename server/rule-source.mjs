@@ -19,7 +19,7 @@ export function ruleScripts(html, read) {
 
 export function workerRules(html, read) {
   const sources=ruleScripts(html,read).map(s=>s.code);
-  // A legacy CommonJS export in the HTML is not a Worker global.
-  const bundle=sources.join('\n;\n').replace(/^if \(typeof module !== 'undefined' && module.exports\) module.exports=.*$/m,'');
+  // The two legacy CommonJS exports in the HTML have no target in an ES module.
+  const bundle=sources.join('\n;\n').replace(/^[ \t]*if \(typeof module !== 'undefined' && module\.exports\) module\.exports\s*=.*$/gm,'');
   return 'const ruleWindow=(()=>{const window={};\n'+bundle+'\nreturn window})();\n';
 }

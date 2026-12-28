@@ -12,7 +12,7 @@ test('Only tagged game modules are available to both server engines, in browser 
   assert.deepEqual(known,['field-orders','tactical-planner','orks','first-legion','death-guard','golden-host','targets'].map(id=>'assets/'+id+'.js'));
   assert.throws(()=>ruleScripts(html+'<script src="assets/orks.js" data-wf-engine></script>',read));
   assert.throws(()=>ruleScripts(html+'<script src="../example.js" data-wf-engine></script>',read));
-  assert.ok(!workerRules(html,read).includes('module.exports='));
+  assert.ok(!workerRules(html,read).includes('module.exports'));
 });
 
 test('Twin Fronts use disjoint card pools and real opening labels in both seats',()=>{
