@@ -18,11 +18,31 @@
   const win = 1000000;
   const modes = ['近战', '远程'];
 
+  // Simulations are short-lived trees of plain records. Keep their mutable
+  // children independent without serializing the battle log for every move.
+  function copyRecord(value) {
+    if (!value || typeof value !== 'object') return value;
+    if (Array.isArray(value)) {
+      const copy = value.slice();
+      for (let i = 0; i < copy.length; i++)
+        if (copy[i] && typeof copy[i] === 'object') copy[i] = copyRecord(copy[i]);
+      return copy;
+    }
+    const copy = {};
+    for (const key in value) {
+      const item = value[key];
+      copy[key] = item && typeof item === 'object' ? copyRecord(item) : item;
+    }
+    return copy;
+  }
+  const silent = () => {};
   function trialGame(g) {
-    const trial = new Game({...g.s, logs: []});
-    trial.log = () => {};
+    const trial = Object.create(proto);
+    trial.s = copyRecord({...g.s, logs: []});
+    trial.log = silent;
     return trial;
   }
+  api.planningCopy = trialGame;
 
   function score(g) {
     if (g.s.enemyHP <= 0) return -win;
@@ -47,6 +67,7 @@
         // A protected support unit can be worth more than a larger attacker.
         adjusted += (u.legionUnyielding ? 2 : 0) + (u.legionWatcher ? 3 : 0);
         adjusted += (u.legionExtra || 0) * strength;
+        adjusted += g.armyPositionValue(u);
         if (u.hidden || u.card === 36) adjusted += 1.5;
         if (u.legionSealPending || u.legionSealed) adjusted -= g.skillList(u).length * 1.7;
         if (u.card === 50 || u.card === 65 || u.card === 64 || u.card === 43)
@@ -336,7 +357,7 @@
     if (c.kind === 'tactic') {
       const index = this.hand('e').indexOf(id);
       if (index < 0) return value;
-      const trial = new Game(this.s);
+      const trial = trialGame(this);
       const target = c.target ? trial.chooseTacticTarget('e', c) : null;
       if (!trial.playTactic('e', index, target)) return -100;
       const gain = score(trial) - score(this);
@@ -406,7 +427,9 @@
     if (!g.s.enemyEnergy) return false;
     const options = [];
     if (!g.s.enemyCmdSkillUsed && g.leader('e').cost <= g.s.enemyEnergy) {
-      const targets = g.s.enemyCommander === 'belial' ? g.units('e').map(u=>u.uid) : [null];
+      const type = g.leader('e').target;
+      const targets = !type || type === 'none' ? [null] :
+        g.units(type === 'enemy' ? 'p' : 'e').map(u=>u.uid);
       for (const target of targets) options.push(b=>b.commanderSkill('e',target));
     }
     for (const [index,id] of g.hand('e').entries()) {

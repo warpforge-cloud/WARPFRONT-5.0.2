@@ -105,9 +105,9 @@ test('non-Ork commanders, both seats, use limits, Marbo cooldown and Fulgrim hea
     const g=new Game(init(leader,leader,f,f));
     g.s.turn=g.s.maxEnergy=g.s.energy=g.s.enemyEnergy=5;
     const u=g.spawn(side,leader==='belial'?CARDS.findIndex(c=>c.name==='死翼重装终结者'):24,true);
-    g.spawn(other(side),0,true);
+    const opponent=g.spawn(other(side),0,true);
     const m={active:side,state:g.s,rev:0};
-    const cast={type:'skill',actor:'commander',index:0,target:leader==='belial'?u.uid:null};
+    const cast={type:'skill',actor:'commander',index:0,target:g.leader(side).target==='enemy'?opponent.uid:g.leader(side).target?.startsWith('ally')?u.uid:null};
     exercise(side,m,cast);
     const s=snapshot(m,side).state;
     assert.equal(s.playerCmdSkillUsed,true);

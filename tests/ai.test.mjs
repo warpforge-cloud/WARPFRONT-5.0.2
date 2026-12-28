@@ -96,3 +96,23 @@ test('AI can spend a tactic to break a guard and finish immediately', () => {
   assert.ok(g.s.playerHP <= 0);
   assert.equal(g.units('p').length, 0);
 });
+
+test('planning copies isolate nested orders, instance bonuses, decks and logs', async () => {
+  const {planningCopy} = await import('../server/game.mjs');
+  const g = new Game(init('plagueMarshal', 'helian', 'plague', 'custodes'));
+  const guard = place(g, 'e', '禁军盾卫');
+  guard.orders = {mute: {turn: 3, amount: 1}};
+  g.s.enemyLegionCards.hand[0] = {discount: 1};
+  const before = JSON.stringify(g.s);
+  const trial = planningCopy(g);
+  const branch = planningCopy(trial);
+  branch.units('e')[0].orders.mute.turn++;
+  branch.s.enemyLegionCards.hand[0].discount++;
+  branch.s.enemyDeck.pop();
+  branch.log('test');
+  assert.equal(trial.units('e')[0].orders.mute.turn, 3);
+  assert.equal(trial.s.enemyLegionCards.hand[0].discount, 1);
+  assert.equal(trial.s.enemyDeck.length, g.s.enemyDeck.length);
+  assert.equal(branch.s.logs.length, 0);
+  assert.equal(JSON.stringify(g.s), before);
+});

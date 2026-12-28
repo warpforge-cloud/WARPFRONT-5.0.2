@@ -8,6 +8,10 @@ window.wfLegal=function legal(g,a,key,mode){
    return !guards.length||guards.some(x=>x.uid===target)||(u?g.canBypass(u,mode):g.s.playerMarboBypass);
   }
   if(!a.target||side!==(a.target.startsWith('enemy')?'e':'p')||(!v&&u?.card!==19))return false;
+  if(a.type==='play'&&v){
+    const tactic=C[g.hand('p')[a.index]]?.legionTactic;
+    if(tactic&&!tactic.valid(g,'p',v))return false;
+  }
   if(a.type==='skill'&&a.actor===cmd)return !!v&&g.canLegionCommander?.('p',target);
   if(a.type==='skill'&&v&&u){
    const cap=v.hpMax||C[v.card].hp;

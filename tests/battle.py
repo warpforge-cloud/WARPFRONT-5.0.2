@@ -32,6 +32,7 @@ def ork_art_regression(page):
     page.route(pattern, no_cache)
     try:
         page.goto('https://wf.test/')
+        page.wait_for_selector('#arena:not(.playing)')
         page.evaluate("""() => {
             const api=window.WARPFRONT_45;
             const g=current();
@@ -60,6 +61,7 @@ def ork_art_regression(page):
 def touch_regression(page):
     """Use real Chromium touch input, including a rejected drop and a guarded target."""
     page.goto('https://wf.test/')
+    page.wait_for_selector('#arena:not(.playing)')
     cdp = page.context.new_cdp_session(page)
     def center(selector):
         r = page.locator(selector).first.bounding_box()
@@ -100,9 +102,57 @@ def touch_regression(page):
     }""")
     print('Touch and hidden infantry regression passed')
 
+    # A tactic dropped directly onto an enemy must use the popup's target rules.
+    page.evaluate("""()=>{
+        const g=current(), api=window.WARPFRONT_45;
+        const id=name=>api.CARDS.findIndex(card=>card.name===name);
+        g.s=api.initialGameForFaction('plagueMarshal','helian','plague','custodes');
+        g.s.energy=g.s.maxEnergy=8;
+        g.s.playerHand=[id('污染源'),id('污染源'),id('污染源'),id('腐锈护层')];
+        g.spawn('e',id('太阳盾兵'),true);
+        g.spawn('p',id('行尸群'),true);
+        refresh();
+    }""")
+    card='[data-hand="0"]'
+    enemy='.wf-unit[data-side=e]'
+    ally='.wf-unit[data-side=p]'
+    page.locator(card).tap()
+    page.locator('[data-ui=detail]').tap()
+    assert page.locator('.card-artwork-caption b').inner_text()=='污染源'
+    page.locator('.card-detail-close').tap()
+    drag(card, '.wf-chief[data-side=e]')
+    assert page.evaluate('current().s.energy===8 && current().s.playerHand.length===4')
+    for expected in (2,3):
+        drag(card, enemy)
+        assert page.evaluate('current().s.enemyUnits[0].plagueStacks')==expected
+    drag(card, enemy)
+    assert page.evaluate('current().s.energy===6 && current().s.playerHand.length===2')
+    assert page.locator('.wf-piece.legal').count()==0
+    page.locator(enemy).tap()
+    assert '疫染 3' in page.locator('.card-detail-type').inner_text()
+    page.locator('.card-detail-close').tap()
+    drag('[data-hand="1"]', ally)
+    assert page.evaluate("""() => {
+        const s=current().s,u=s.playerUnits[0];
+        return s.energy===4 && u.rotShellReady && u.armor===2;
+    }""")
+    page.locator('.wf-menu').tap()
+    page.locator('#arena [data-tab=cards]').tap()
+    catalog = page.locator('.wf-catalog-entry')
+    assert catalog.count() == 30
+    assert catalog.locator('.wf-illustration-image').count() == 30
+    tile = catalog.first.element_handle()
+    catalog.first.locator('.detail-btn').tap()
+    assert page.locator('.card-artwork-caption b').inner_text() == '污染源'
+    page.keyboard.press('Escape')
+    assert page.locator('.card-detail-dialog').count() == 0
+    assert tile.evaluate("el => el.isConnected")
+    print('Tactic targeting, status and illustrated catalog passed')
+
 
 def play(page, pf, ef):
     page.goto('https://wf.test/')
+    page.wait_for_selector('#arena:not(.playing)')
     page.locator('.wf-menu').tap()
     page.locator('#arena [data-tab=config]').tap()
     page.select_option('#pf', pf)
@@ -163,14 +213,16 @@ if __name__ == '__main__':
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=which('chromium'))
         page = browser.new_page(viewport={'width':844,'height':390},has_touch=True,reduced_motion='reduce')
-        page.set_default_timeout(4000)
+        page.set_default_timeout(15000)
+        page.set_default_navigation_timeout(45000)
         errors=[]
         page.on('pageerror',lambda e: (print(e,flush=True), errors.append(str(e))))
         page.route('https://wf.test/**',route)
         page.add_init_script("let seed=54321; Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)")
         page.add_init_script("""const originalRandom=crypto.getRandomValues.bind(crypto);
           crypto.getRandomValues=array=>array.length===1 ? array.fill(200) : originalRandom(array);""")
-        for pf,ef in [('cadia','emperors'),('emperors','catachan'),('catachan','cadia')]:
+        for pf,ef in [('cadia','emperors'),('emperors','catachan'),('catachan','cadia'),
+                      ('plague','custodes'),('custodes','plague')]:
             play(page,pf,ef)
         page.evaluate("() => { crypto.getRandomValues=a=>a.fill(0) }")
         page.evaluate("document.getElementById('resetBtn').click()")

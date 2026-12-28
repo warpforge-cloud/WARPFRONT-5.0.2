@@ -1,8 +1,7 @@
 /* One viewport, one live game. Replay snapshots are presentation-only. */
-window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,toneFx,impactNoise,redraw,detail,toggle}){
+window.createArena=function({factions,branches,leaderPortrait,network,game,art,esc,primeAudio,playCombatSound,toneFx,impactNoise,redraw,detail,toggle}){
  const {CARDS:C,WarpfrontGame:Game}=window.WARPFRONT_45;
  const viewRoot=document.getElementById('view'), q=s=>viewRoot.querySelector(s);
- const factions={cadia:'星界军',emperors:'帝皇之子',catachan:'卡塔昌',orks:'兽人',angels:'黑暗天使',inner:'黑暗天使·内环'};
  const online=()=>network().active(), allowed=()=>network().allowed();
  const cmd='commander', id=v=>v===cmd?cmd:Number(v);
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,23 +66,37 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   return '<div class="wf-art" style="--hue:'+(i*31%60-30)+'deg">'+cache.get(i).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key)+'</div>';
  }
  function factionSeal(f,leader){
+  if(f==='custodes'||f==='plague')return '<span class="wf-insignia '+f+'" aria-hidden="true"></span>';
   if(f==='angels'||f==='inner')return '<span class="wf-legion-mark" aria-hidden="true">⚔</span>';
   if(f==='orks')return '<span class="wf-ork-mark" aria-hidden="true"></span>';
   if(['marbo','straken'].includes(leader))return '<span class="wf-portrait '+leader+'" aria-hidden="true"></span>';
   return f==='catachan'?'<svg viewBox="0 0 100 90" fill="#d1c78d"><path d="M8 8L32 21 83 76 75 81 17 27ZM92 8L68 21 17 76 25 81 83 27ZM50 8Q10 10 35 49L40 65H60L65 49Q90 10 50 8"/><path fill="#191911" d="M31 29L47 34 44 43 34 40ZM69 29L53 34 56 43 66 40ZM50 43L46 52H54Z"/></svg>':`<img alt="" src="assets/${f==='emperors'?'chaos-star-mark.webp':'aquila.webp'}">`;
  }
  function seal(faction,leader){
-  const portrait=window.WFLegionArt?.commander(leader)||window.WFOrkArt?.commander(leader)||window.WFCommanderArt?.get(leader);
+  const portrait=leaderPortrait(leader);
   const image=portrait?'<span class="wf-chief-photo" role="img" aria-label="'+esc(portrait.label)+'" style="background-image:url('+portrait.path+')"></span>':'';
   return factionSeal(faction,leader)+image;
  }
  const stats=(m,r,h)=>`<span class="wf-stats"><b title="近战">${m}</b><b title="远程">${r}</b><b title="生命">${h}</b></span>`;
  function status(u,s){
-  return [...legionStatus(u,s),u.hidden&&'隐身',u.card===36&&'掩护',(u.stunTurns||u.stunnedThisTurn)&&'眩晕',
+  return [u.plagueStacks&&'疫染 '+u.plagueStacks,u.rotShellReady&&!u.damageReductionDisabled&&'朽壳',...legionStatus(u,s),u.hidden&&'隐身',u.card===36&&'掩护',(u.stunTurns||u.stunnedThisTurn)&&'眩晕',
    (u.silenceTurns||u.silencedThisTurn)&&'封锁',u.poisonPending&&'中毒',u.blastActive&&'爆炸',
    u.blastPending&&'蓄能',(u.breakthroughActive||u.card===39)&&'突破',u.flank&&'侧翼',
    u.raptorBoostPending&&'献血',u.phoenixLimitUsed&&'极限已用',
    C[u.card].mob&&!u.orkMobUsed&&'群聚',u.guardDisabledThroughTurn>=s.turn&&'失守',...Object.entries(u.orders||{}).map(([k,v])=>v.turn>=s.turn&&(k==='mute'?'干扰':'压制'))].filter(Boolean);
+ }
+ const branchLabel={sun:'太阳',gold:'禁军',sister:'修女'};
+ const formation=u=>u?.hostTriad?'三军齐聚':u?.hostLinked?'联阵':'';
+ const unitStatus=(u,s)=>[
+  formation(u),
+  ...status(u,s),u.damageReductionDisabled&&'减伤失效',
+  C[u.card].rotShell&&!u.rotShellReady&&!u.damageReductionDisabled&&'朽壳已用',
+  u.legionM&&'近战 +'+u.legionM,u.legionR&&'远程 +'+u.legionR,u.legionAll&&'双攻 +'+u.legionAll
+ ].filter(Boolean);
+ function cooldown(s,side){
+  const prefix=side==='p'?'player':'enemy';
+  const until=s[prefix+'LegionCooldown']||s[prefix+'OrkCooldownUntil']||s[prefix+'MarboCooldownUntil']||0;
+  return until>s.turn?'第 '+until+' 回合可用':'';
  }
  function piece(g,side,u){
   const s=g.s,p=side==='p',f=p?s.playerFaction:s.enemyFaction;
@@ -92,22 +105,31 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   const power=t=>u?g.unitPower(u,side,t):g.leaderPower(side,t);
   const guard=u&&g.guards(side).some(x=>x.uid===u.uid);
   const states=u?status(u,s):[s[p?'playerMarboHidden':'enemyMarboHidden']&&'隐身'].filter(Boolean);
+  const branch=c.hostBranch;
+  if(!u&&f==='custodes')states.push(formation(g.units(side).find(v=>v.hostLinked)));
+  if(branch)states.push(branches[branch]);
+  const badges=states.filter(Boolean).slice(0,2).map(text=>{
+   if(branch&&text===branches[branch])return '<span class="wf-corps '+branch+'">'+branchLabel[branch]+'</span>';
+   return '<span>'+esc(text)+'</span>';
+  }).join('');
   const ready=p&&allowed()&&(u?u.ready&&!u.stunnedThisTurn:!s.cmdUsed);
-  const orkSkill=g.canLegionCommander?.(side)??g.canOrkCommanderSkill?.(side);
-  const skill=p&&allowed()&&(u?g.skillList(u).some((sk,i)=>g.canSkill(side,u,i)):(orkSkill??(s.energy>=c.cost&&!s.playerCmdSkillUsed&&(s.playerCommander!=='emperors'||g.units('p').some(x=>x.hp>=3))&&s.turn>=(s.playerMarboCooldownUntil||0))));
-  return `<button data-piece="${key}" data-side="${side}" data-faction="${f}" aria-label="${esc(c.name)} 生命${hp}" class="wf-piece ${u?'wf-unit':'wf-chief'} ${guard?'guard':''} ${ready?'ready':''}">
+  const commanderReady=!u&&p&&(g.canLegionCommander?.(side)??g.canOrkCommanderSkill?.(side));
+  const skill=p&&allowed()&&(u?g.skillList(u).some((sk,i)=>g.canSkill(side,u,i)):(commanderReady??(s.energy>=c.cost&&!s.playerCmdSkillUsed&&(s.playerCommander!=='emperors'||g.units('p').some(x=>x.hp>=3))&&s.turn>=(s.playerMarboCooldownUntil||0))));
+  return `<button data-piece="${key}" data-side="${side}" data-faction="${f}" aria-label="${esc(c.name)} 生命${hp}${guard?' 先锋':''}${armor?' 护甲'+armor:''} ${esc(states.join(' '))}" class="wf-piece ${u?'wf-unit':'wf-chief'} ${guard?'guard':''} ${ready?'ready':''}">
    ${u?artBox(u.card):`<div class="wf-seal">${seal(f,p?s.playerCommander:s.enemyCommander)}</div>`}
    <strong>${esc(c.name)}</strong>${stats(power('近战'),power('远程'),hp)}
    ${!u?`<i class="wf-bar" style="--hp:${Math.max(0,100*hp/(s[p?'playerMaxHP':'enemyMaxHP']||45))}%"></i>`:''}
-   <span class="wf-flags">${guard?'<em>先锋</em>':''}${armor?'⬡'+armor:''}${legionStatus(u,s).length?legionStatus(u,s).slice(0,2).join(' '):states[0]||''}</span>
+   <span class="wf-flags">${guard?'<em>先锋</em>':''}${armor?'⬡'+armor:''}</span>
+   ${badges?`<span class="wf-conditions" data-infected="${!!u?.plagueStacks}">${badges}</span>`:''}
    ${skill?'<i class="wf-skill">✦</i>':''}</button>`;
  }
  function handCard(i,j,n,s){
   const g=game(),c=C[i],t=c.kind==='tactic',cost=g.handCardCost?.('p',j)??c.cost;
   const melee=g.handCardMelee?.('p',j)??c.m;
+  const branch=branches[c.hostBranch];
   const tide=c.tide&&!g.s.playerOrkCards?.hand[j]?.spent;
   return `<button data-faction="${c.faction||'cadia'}" data-hand="${j}" aria-label="${esc(c.name)} ${cost}能量" class="wf-card ${s.energy>=cost&&(t||s.playerUnits.length<6)?'payable':''}" style="--i:${j-(n-1)/2};--abs:${Math.abs(j-(n-1)/2)}">
-  ${artBox(i)}<i>${cost}</i>${tide?'<span class="wf-tide">狂潮</span>':''}<strong>${esc(c.name)}</strong>${t?'<small>计 谋</small>':stats(melee,c.r,c.hp)}</button>`;
+  ${artBox(i)}<i>${cost}</i>${tide?'<span class="wf-tide">狂潮</span>':''}${branch?`<span class="wf-branch ${c.hostBranch}" title="${branch}">${branchLabel[c.hostBranch]}</span>`:''}<strong>${esc(c.name)}</strong>${t?'<small>计 谋</small>':stats(melee,c.r,c.hp)}</button>`;
  }
  function markup(g){
   const s=g.s, n=s.playerHand.length;
@@ -126,7 +148,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
    ${row('e')}${row('p')}
    <aside class="wf-rail">${energy(s.enemyEnergy,'e')}<button data-ui="end" ${busy||end(s)||!allowed()?'disabled':''}>${busy?'结算中':online()?network().status():'结束回合'}</button>${energy(s.energy,'p')}</aside>
    <div class="wf-mode">${['近战','远程'].map((m,i)=>`<button data-ui="mode" data-mode="${m}" aria-pressed="${m===mode}">${i?'◎':'⚔'} ${m}</button>`).join('')}</div>
-   <div class="wf-hand" style="--n:${Math.max(1,n)}">${s.playerHand.map((i,j)=>handCard(i,j,n,s)).join('')}</div>
+   <div class="wf-hand${n>=6?' compact':''}${n>=7?' packed':''}" style="--n:${Math.max(1,n)}">${s.playerHand.map((i,j)=>handCard(i,j,n,s)).join('')}</div>
    <button data-ui="deck" class="wf-deck">牌库 <b>${s.playerDeck.length}</b></button>
    <div class="wf-toast" role="status"></div><div class="wf-fx"></div>
    ${end(s)&&!busy?`<div class="wf-cover"><div class="wf-box"><h2>${s.playerHP<=0?'战役失败':'战役胜利'}</h2>第 ${s.turn} 回合　${s.playerHP} / ${s.enemyHP}<p>${online()?'<button data-room="leave">返回人机对战</button>':'<button data-act="reset">再战</button><button data-tab="config">配置</button>'}<button data-ui="log">战报</button></p></div></div>`:''}
@@ -159,14 +181,25 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   const c=leader?g.leader(side):C[i];
   const more=leader?'':`<button data-ui="detail" data-card="${i}">卡牌详情</button>`;
   if((side==='e'||!allowed())&&!leader)return detail(i,key);
-  const skills=leader?[{name:c.skill,cost:c.cost}]:hand?[]:g.skillList(u);
+  const skills=leader?[{name:c.skill,cost:c.cost}]:g.skillList(hand?{card:i}:u);
   const actions=side!=='p'||!allowed()?'':`<div>${['近战','远程'].map(m=>`<button data-ui="attack" data-mode="${m}" ${node(key).classList.contains('ready')?'':'disabled'}>${m} ${u?g.unitPower(u,side,m):g.leaderPower(side,m)}</button>`).join('')}${more}</div>`+
    skills.map((sk,j)=>`<button class="wf-cast" data-ui="skill" data-index="${j}" ${(leader?node(key).querySelector('.wf-skill'):g.canSkill(side,u,j))?'':'disabled'}>✦ ${esc(sk.name.split(/[：:]/)[0])} · ${sk.dynamicCost?'动态':sk.cost} 能量</button>`).join('');
   const leaderId=side==='p'?s.playerCommander:s.enemyCommander;
-  const portrait=leader?(window.WFLegionArt?.commander(leaderId)||window.WFOrkArt?.commander(leaderId)||window.WFCommanderArt?.get(leaderId)):null;
-  popup(`<h3>${esc(c.name)}${u?'　'+status(u,s).join(' '):''}</h3>
-    ${portrait?'<a class="wf-chief-credit" href="'+esc(portrait.source)+'" target="_blank" rel="noopener noreferrer">'+esc(portrait.label)+'</a>':''}
-    ${hand?`<p>${esc(c.effectText||c.passive||c.desc||c.skill||'')}</p><button data-ui="play">${c.kind==='tactic'?'施展':'部署'} · ${g.handCardCost?.('p',uid)??c.cost}</button>${more}`:`<p>${esc(c.passive||'')}</p>${skills.map(sk=>'<p>'+esc(sk.name)+(sk.desc&&sk.desc!==sk.name?' '+esc(sk.desc):'')+'</p>').join('')}${actions}`}`);
+  const portrait=leader?leaderPortrait(leaderId):null;
+  const tags=[branches[c.hostBranch],...(u?unitStatus(u,s):[]),leader&&cooldown(s,side),
+   leader&&formation(g.units(side).find(v=>v.hostLinked))].filter(Boolean);
+  const passive=c.effectText||c.passive||c.desc;
+  const descriptions=skills.map(sk=>{
+   const fee=hand&&!sk.passive?' · '+(sk.dynamicCost?'动态':sk.cost)+' 能量':'';
+   const info=sk.desc&&sk.desc!==sk.name?' '+esc(sk.desc):'';
+   return '<p>'+esc(sk.name)+fee+info+'</p>';
+  }).join('');
+  popup(`${portrait?`<img class="wf-chief-icon" src="${esc(portrait.path)}" alt="">`:''}
+    <h3>${esc(c.name)}</h3>
+    ${tags.length?`<span class="wf-traits">${esc(tags.join(' · '))}</span>`:''}
+    ${portrait?.source?'<a class="wf-chief-credit" href="'+esc(portrait.source)+'" target="_blank" rel="noopener noreferrer">'+esc(portrait.label)+'</a>':''}
+    ${passive&&passive!=='无'&&passive!=='无。'?'<p>'+esc(passive)+'</p>':''}${descriptions}
+    ${hand?`<button data-ui="play">${c.kind==='tactic'?'施展':'部署'} · ${g.handCardCost?.('p',uid)??c.cost}</button>${more}`:actions}`);
  }
 
  const legal=(a,key)=>window.wfLegal(game(),a,key,mode);
@@ -422,6 +455,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   if(!drag)return;
   clearTimeout(drag.timer);drag.ghost?.remove();drag.line?.remove();
   drag.el.classList.remove('lift');q('.wf-row.p')?.classList.remove('drop');
+  drag.tacticTargets?.forEach(el=>el.classList.remove('legal','over'));
   drag=null;
  }
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){release();clear()}});
@@ -442,7 +476,7 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
    release();clear();
    const uid=id(key.slice(1));
    if(uid===cmd)open(key);
-   else detail(hand?game().s.playerHand[uid]:game().find(key[0],uid).card);
+   else detail(hand?game().s.playerHand[uid]:game().find(key[0],uid).card,key);
   },480);
  });
  function update(e,d){
@@ -452,8 +486,14 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   d.target=piece?.dataset.piece;
   if(d.hand){
    d.ghost.style.translate=(x-d.from.x)+'px '+(y-d.from.y-18)+'px';
-   d.drop=!!hit?.closest('.wf-row.p,.wf-chief[data-side=p]');
-   q('.wf-row.p').classList.toggle('drop',d.drop);
+   const home=!!hit?.closest('.wf-row.p,.wf-chief[data-side=p]');
+   const targeted=d.tacticTargets?.includes(piece);
+   if(d.tacticTargets){
+    q('.over')?.classList.remove('over');
+    if(targeted)piece.classList.add('over');
+   }
+   d.drop=home||targeted;
+   q('.wf-row.p').classList.toggle('drop',home);
   }else{
    q('.over')?.classList.remove('over');
    const valid=piece?.classList.contains('legal');
@@ -471,9 +511,17 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
    clearTimeout(d.timer);
    if(!allowed()||d.tapOnly||d.key[0]==='e')return release();
    if(d.hand){
+    const index=Number(d.el.dataset.hand),g=game(),card=C[g.s.playerHand[index]];
+    // Dragging a targeted tactic directly onto a highlighted enemy follows the
+    // same validation as selecting it via the popup. Empty home drops still aim.
+    if(card?.kind==='tactic'&&card.target&&g.handCardCost('p',index)<=g.s.energy){
+     const action={type:'play',index,target:card.target,chosen:[]};
+     d.tacticTargets=[...viewRoot.querySelectorAll('[data-piece]')].filter(el=>legal(action,el.dataset.piece));
+     d.tacticTargets.forEach(el=>el.classList.add('legal'));
+    }
     const ghost=d.ghost=d.el.cloneNode(true);
     ghost.className='wf-card floating';
-    Object.assign(ghost.style,{left:(d.from.x-d.el.offsetWidth/2)+'px',top:(d.from.y-d.el.offsetHeight/2)+'px'});
+    Object.assign(ghost.style,{width:d.el.offsetWidth+'px',height:d.el.offsetHeight+'px',left:(d.from.x-d.el.offsetWidth/2)+'px',top:(d.from.y-d.el.offsetHeight/2)+'px'});
     q('#arena').append(ghost);impactNoise(.055,.12,2800,'bandpass');
    }else{
     if(!d.el.classList.contains('ready')){release();return toast('本回合不能攻击 · 点击查看技能')}
@@ -520,5 +568,5 @@ window.createArena=function({network,game,art,esc,primeAudio,playCombatSound,ton
   frames.unshift({g:old,kind:'turn',side:'e',label:'敌方先手 · 我方后手'});
   return replay(old,frames);
  }
- return {view,play,onlineFrame,toast,opening};
+ return {view,play,onlineFrame,toast,opening,unitStatus};
 };

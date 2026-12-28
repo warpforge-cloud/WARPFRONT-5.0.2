@@ -2,14 +2,23 @@
 // Optional shard arguments: index and count. WF_ONLY filters by faction. WF_OFFSET skips seeds.
 import {readFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 const root=resolve(process.env.WF_REPO||process.cwd());
 const sourcePath=JSON.stringify(root);
 const engine=readFileSync(join(root,'server/game.mjs'),'utf8')
+  .replace("'./rule-source.mjs'",JSON.stringify(pathToFileURL(join(root,'server/rule-source.mjs')).href))
   .replace("new URL('../'+path,import.meta.url)",sourcePath+"+'/'+path")
   .replace('vm.createContext({window:{}})','vm.createContext({window:{},Math})');
 if(!engine.includes("vm.createContext({window:{},Math})")||engine.includes("import.meta.url"))throw Error("Update simulation engine bindings");
-const moduleUrl='data:text/javascript;base64,'+Buffer.from(engine).toString('base64');
+// Optional local simulation of the built Worker. Never contact deployed rooms.
+const worker = process.env.WF_WORKER === '1';
+const source=worker ? readFileSync(join(root,'cloudflare-dist/worker.mjs'),'utf8')+
+  '\nexport {Game,start,leaders,over,perspective,apply};' : engine;
+const moduleUrl='data:text/javascript;base64,'+Buffer.from(source).toString('base64');
+const info=console.info;
+if(worker)console.info=()=>{};
 const {Game,start,leaders,over,perspective,apply}=await import(moduleUrl);
+console.info=info;
 
 // Observe only the live game. The planner also creates speculative games.
 let live,played,seen;
@@ -46,6 +55,8 @@ for(const [at,a] of factions.entries())for(const b of factions.slice(at+1)){
         const g=new Game(perspective(match.state,view));
         live=g;
         for(const id of g.hand('e'))seen.add(id);
+        // The AI always evaluates from seat e after the perspective swap.
+        g.s.aiFirst=view==='e';
         g.aiOpeningSkill?.();
         if(!over(g.s)){
           g.aiDeployPhase();
@@ -56,6 +67,7 @@ for(const [at,a] of factions.entries())for(const b of factions.slice(at+1)){
         }
         if(g.s.logs.some(line=>line.includes('环节异常')))throw Error(g.s.logs.find(line=>line.includes('环节异常')));
         if(g.units('e').length>6||g.hand('e').length>9||g.s.enemyEnergy<0)throw Error('illegal state');
+        delete g.s.aiFirst;
         match.state=perspective(g.s,view);
         if(!over(match.state))apply(match,match.active,{type:'end',rev:match.rev});
       }
